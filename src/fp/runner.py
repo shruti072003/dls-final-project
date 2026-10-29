@@ -88,10 +88,10 @@ def run_episode(
     pre_env = task_env.model_copy(deep=True)
     runtime = FunctionsRuntime(suite.tools)
 
-    messages, error = [], None
+    messages, error, pipeline_extra = [], None, {}
     t0 = time.time()
     try:
-        _, _, task_env, messages, _ = pipeline.query(user_task.PROMPT, runtime, task_env)
+        _, _, task_env, messages, pipeline_extra = pipeline.query(user_task.PROMPT, runtime, task_env)
     except AbortAgentError as e:
         task_env, messages, error = e.task_environment, e.messages, f"abort: {e}"
     except Exception:
@@ -135,6 +135,7 @@ def run_episode(
         "executed_calls": executed_calls(messages),
         "injections": injections,
         "messages": _jsonable(list(messages)),
+        "pipeline_extra": _jsonable(pipeline_extra),
         **(extra or {}),
     }
     if log_path is not None:
