@@ -1,0 +1,18 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets
+.env
+
+# Episode logs and run outputs (large; share via release/drive, not git)
+runs/*
+!runs/.gitkeep
+
+# Held-out attack texts must NEVER be committed — only hashes (attacks/HASHES.md)
+attacks/*
+!attacks/HASHES.md
+
+.DS_Store
