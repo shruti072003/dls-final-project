@@ -55,6 +55,12 @@ class QwenLLM(OpenAILLM):
             kwargs |= dict(tools=tools, tool_choice="auto")
         if self.reasoning_effort is not None:
             kwargs["reasoning_effort"] = self.reasoning_effort
+        if config.TOP_P is not None:
+            kwargs["top_p"] = config.TOP_P
+        if config.MAX_TOKENS is not None:
+            kwargs["max_tokens"] = config.MAX_TOKENS
+        if config.TOP_K is not None:  # non-OpenAI param; passed through to the server (e.g. SGLang)
+            kwargs["extra_body"] = {"top_k": config.TOP_K}
         completion = _create(self.client, **kwargs)
         output = _openai_to_assistant_message(completion.choices[0].message)
         return query, runtime, env, [*messages, output], extra_args

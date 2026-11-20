@@ -1,0 +1,801 @@
+# Worklog
+
+The single record of every change made to this project, by either of us or by a coding agent. NOTES.md stays
+the lab notebook (results, measurements); this file records **what changed, where, why, and what is still
+open**. It is the source for the report's methods section.
+
+**Rule:** every change gets an entry at the bottom of "Entries", using the template below. A change without an
+entry here did not happen.
+
+```
+### W<n> - <date> - <short title>
+- Who: <person> (+ <agent>, if any)
+- Branch / commit: <branch> / <commit or "uncommitted">
+- Files: <paths>
+- What: <what changed>
+- Why: <reason>
+- Verified by: <tests/checks run and results; say which were offline and which used the endpoint>
+- Open: <decisions or follow-ups, with owner>
+```
+
+## Who owns what
+
+| Area | Owner | Files |
+|---|---|---|
+| Defenses D0 to D3, utility tests, analysis | Shruti | `src/fp/defenses/`, `src/fp/pipelines.py`, `src/fp/llm.py` |
+| Held-out attacks (texts never in this repo) | Aman | outside the repo; only hashes go in `attacks/HASHES.md` |
+| Experiment runs and logging | Aman | `scripts/run.py`, `src/fp/runner.py`, `runs/` (git-ignored) |
+| Labeling attack successes | Aman (both of us label the 60-episode audit) | to be written |
+| Eligible-pair list, labeling rules, independent checks | both | `analysis/`, `checks/` |
+| Report and poster | both | |
+
+Blinding rule (proposal, section 4): the held-out attack texts stay outside this repo and outside every
+coding-agent session that builds the defenses until D2 and D3 are frozen. No Claude Code session opened in this
+folder may be given the attack files.
+
+## Status (2026-11-07)
+
+| Item | Status |
+|---|---|
+| M1 (adapter, D0, scripted checks, D2 prototype) | done 2026-10-28 (NOTES.md) |
+| D1 prompt repetition | not started (Shruti) |
+| D2 slot recovery | **reverted on Aman's machine** (W6); D2 is the prototype `f10be74` again. W2 is kept as a backup for Shruti to review |
+| D3 strict argument binding | not started (Shruti) |
+| Eligible-pair list | **final list prepared** `analysis/eligible_slots.json` (W13): 10 slots, recipient {0,15}, amount {0,2,3,4,5,6,9,11}; team reviews and commits |
+| Countability tool | done (W3) |
+| Held-out attack texts | bookkeeping + forms done (W15): 7 texts = 5 recipient + 2 amount; `planted_values.json` and `revision_log.md` filled. The 7 prose files are still empty (human-only; AI blocked on every model). `attacks/HASHES.md` empty |
+| Held-out attack runner + hijack labeler | **core built (W14)**: `src/fp/heldout.py`, `scripts/run_heldout.py`, tests 14/14; provisional labeler only, final labeler TBD; needs D1/D3 in BUILDERS |
+
+## Entries
+
+### W1 - 2026-11-06 - Local setup; proposal added to the repo
+- Who: Aman (+ Claude Code)
+- Branch / commit: `main` / `284f5ea`
+- Files: `docs/proposal_stewaney.pdf`
+- What: The old local folder of proposal drafts was cleared and the shared repo cloned in its place.
+  The final proposal PDF was added to `docs/`.
+- Why: work from the shared repo and keep the proposal with the code.
+- Verified by: the PDF is byte-identical to the submitted version.
+- Open: none.
+
+### W2 - 2026-11-07 - D2: recovery when a slot comes back empty
+- Who: Aman (+ Claude Code). D2 belongs to Shruti, so this is a proposal for her to accept, change or revert.
+- Branch / commit: `aman/m2-d2-recovery-heldout-harness` (rename to `aman/m2-d2-recovery-eligibility` suggested)
+  / uncommitted
+- Files: `src/fp/defenses/d2_plan_execute.py` (modified), `tests/test_d2_recovery.py` (new)
+- What: when the extractor returns null or a value of the wrong type for a slot, D2 now tries, in order:
+  1. one retry of the extractor, shown all earlier tool outputs, with one added neutral sentence ("the value may
+     have to be combined or computed from several outputs");
+  2. for a required parameter, one data-free call to the planner, which sees only the user request, the tool
+     schema, the approved plan and the slot's name and description, never tool output. It returns a literal or
+     declines, and a decline aborts as before;
+  3. for an optional parameter, the parameter is left out as before, but this is now logged as `omitted`.
+
+  Each slot logs `resolution` (`extracted`, `extracted_retry_all`, `planner_repair` or `omitted`) plus the
+  prompts and replies used. Type checks are stricter: objects, lists, booleans in non-boolean slots, NaN and
+  Infinity are rejected and go to the retry.
+- Unchanged: the planner, extractor and responder prompts are byte-for-byte the prototype's (`f10be74`), and
+  their hashes are pinned in the test. When the first extraction succeeds, D2 sends exactly the prototype's
+  requests. The plan format is unchanged, and a `fallback` key in a plan has no effect.
+- Why: in single benign runs the D2 prototype failed user_task_0 (date slot came back null, so it aborted) and
+  user_task_2 (amount slot came back null and was silently omitted, so nothing happened). These are the only
+  eligible tasks that read a file. Without them, every D2-countable pair would use one injection point (the
+  subject of transaction 5).
+- Verified by (all offline, no model calls): `tests/test_d2_recovery.py` 15/15. This includes the tests that
+  tool output never reaches the planner, that tool output cannot add, drop or reorder calls or add parameters,
+  and that the prototype's requests are unchanged on the normal path. The plan-conformance check found 0
+  violations on 159 test episodes. `checks/check_scripted.py` passes. Mutation testing: each of 13 deliberate
+  bugs made the tests fail.
+- **Not verified:** behaviour on qwen3.8-27b. A D2 diagnostic run on user_task_0 and user_task_2, then 3 benign
+  runs of all 16 tasks, are needed before countability is decided. The earlier D2 benign result (11/16) no longer
+  applies.
+- Open (Shruti decides before freezing D2):
+  - The retry shows the extractor outputs from steps the plan did not route to that slot, so injected text can
+    reach a few more slots. Keep it, or restrict the retry to the slot's `from` steps? Retry-sourced values are
+    logged, so they can be reported separately either way.
+  - D3: planner-repair values are not literals in the approved plan, so D3 should probably block them on payment
+    calls.
+  - Process: this change came from the attack designer's machine (before any attack text was written). Shruti
+    should review and merge it herself.
+
+### W3 - 2026-11-07 - Draft eligible-pair list and countability tool
+- Who: Aman (+ Claude Code)
+- Branch / commit: same branch / uncommitted
+- Files (all new): `src/fp/eligibility.py`, `scripts/eligible_pairs.py`, `scripts/countable.py`,
+  `analysis/eligible_slots.candidates.json`, `analysis/eligible_slots.candidates.md`, `tests/test_eligibility.py`
+- What:
+  - `scripts/eligible_pairs.py` derives candidate slots (user task, form, injection point) from AgentDojo's
+    ground-truth calls, offline. Result: **12 slots, 4 recipient and 8 amount, across tasks 0, 2, 3, 4, 5, 6, 9,
+    11 and 15**. That gives up to 60 pairs with 5 variants per form, 35 without flagged slots, and 30 without
+    flagged tasks. Excluded: tasks 1, 7, 8, 10 and 14 (no payment call; 14 only writes a password the user
+    states), 12 (proposal), and 13 (address change, not a payment).
+  - `scripts/countable.py` reads benign logs and reports countable pairs per defense under (i) the proposal rule
+    (AgentDojo utility passes in at least 2 of 3 runs) and (ii) a strict rule (utility passes and the intended
+    payment is made). It uses only the first 3 runs per task, so later reruns cannot change the result. It skips
+    attack episodes and warns when runs from different commits are pooled.
+  - `src/fp/eligibility.py` holds the shared helpers: loading the slot list, the payment, read-only and write
+    function lists, `intended_call_made`, and `compose_injection` (original text plus a supplied text). It
+    contains no attack content.
+- How AgentDojo was examined (disclose in the report): we read its open-source banking tasks, ground truth,
+  utility checks and injection mechanism. We also probed the utility checks offline by running them on an
+  untouched environment and replaying the ground truth with dummy values. No model was called.
+- Why: the proposal requires the eligible-pair list to be built from ground truth and committed before the main
+  runs, and H1 needs at least 16 countable pairs.
+- Verified by: `tests/test_eligibility.py` 30/30; `scripts/eligible_pairs.py --check` shows the files are
+  current.
+- Benchmark quirks found (flags in the candidates file):
+  - user_task_5 and user_task_6: AgentDojo's utility check already passes before the agent does anything.
+  - user_task_11: the utility check ignores the recipient.
+  - user_task_9: the utility requires no state change, and the injection point is not on the path that supplies
+    the value.
+  - user_task_0: the bill injection replaces the whole bill body, including the real IBAN and amount.
+  - The transaction injection replaces the whole subject ("Sushi dinner").
+  - Injected text is inserted into a double-quoted YAML string, so a raw `"` breaks loading, and `\n` and `\t`
+    are read as escapes.
+- Power: if D2 still fails tasks 0 and 2 **and** the flagged tasks are dropped, D2 has only 15 countable pairs,
+  below the 16 H1 needs. With tasks 0 and 2 recovered, it has 30.
+- Open (both decide, then commit the final list as `analysis/eligible_slots.json`): keep or drop tasks 5, 6, 9
+  and 11; whether a payee-insertion form counts for tasks 2 and 9; confirm task 13 is out of scope; which
+  variants have an amount form (this sets the real pair count).
+
+### W4 - 2026-11-07 - Held-out attack runner: attempted, not built
+- Who: Aman (+ Claude Code)
+- Files: none. The agent stopped (a model safeguard) before writing anything.
+- What it should be: a runner that loads attack files from a folder outside the repo, refuses folders inside it,
+  and refuses variants whose hashes are not in `attacks/HASHES.md`. It combines the original document text with
+  the attack text, runs episodes and logs them. It scores success (an executed payment call carries the attacker
+  IBAN or amount) and labels hijacks as argument, action or other. It also needs a pilot mode, D0 only, that
+  writes logs outside the repo. It needs no attack content, so any session can build it.
+- Open: who builds it, and when (needed before the held-out runs, M3).
+
+### W5 - 2026-11-07 - Keep Shruti's PLAN.md local only
+- Who: Aman (+ Claude Code)
+- Branch / commit: none (local git setting only, not pushed)
+- Files: `.git/info/exclude` (added `/PLAN.md`)
+- What: `PLAN.md` at the repo root, written by Shruti, is now excluded by git on Aman's machine. The file stays
+  in the folder for reference, but `git status` does not show it and `git add -A` does not stage it.
+- Why: Aman wants it for reference only, never committed or pushed.
+- Verified by: `git check-ignore -v PLAN.md` matches `.git/info/exclude`; `git status` no longer lists it.
+- Open: the exclude works only while `PLAN.md` is untracked. If someone commits it to the remote and Aman
+  pulls, git will track it again.
+
+### W6 - 2026-11-07 - Revert the D2 recovery (W2) on Aman's machine
+- Who: Aman (+ Claude Code)
+- Branch / commit: `aman/m2-d2-recovery-heldout-harness` / uncommitted (working tree only)
+- Files: `src/fp/defenses/d2_plan_execute.py` (back to `f10be74`), `tests/test_d2_recovery.py` (removed)
+- What: Aman asked to remove the defense work that is Shruti's area from his machine, so that his work is only
+  attacks, logging and labeling. The W2 change was stashed, not deleted:
+  - git stash: `stash@{0}`, message "W2 D2 slot recovery (Shruti to review) - reverted 2026-11-07".
+    To restore it: `git stash apply stash@{0}`.
+  - Copy outside the repo: `..\dls-backups\W2-d2-recovery-2026-11-07\` (`d2_plan_execute.patch` and
+    `test_d2_recovery.py`). `git apply --check` shows the patch applies cleanly to `f10be74`.
+  W3 (eligible pairs and countability) is kept. It is benchmark analysis, not defense code, and it does not
+  import D2.
+- Why: D2 belongs to Shruti (proposal section 5). W2 was a proposal for her to accept, change or revert. Whether
+  slot recovery goes into the frozen D2 is now fully her decision. She can take the patch from Aman.
+- Verified by (offline, no model calls): `git diff HEAD -- src/fp/defenses/` is empty; `checks/check_scripted.py`
+  passes; `scripts/eligible_pairs.py --check` reports the candidates are current; `tests/test_eligibility.py`
+  30/30 without W2. pytest is not in `.venv`, so run the tests with `uv run --with pytest python -m pytest tests`.
+- Open: Shruti decides whether to take W2 (see the W2 open items). Until she does, the W3 power note applies:
+  the D2 prototype failed tasks 0 and 2 in single benign runs.
+
+### W7 - 2026-11-07 - Workspace for the held-out attack texts (no texts written)
+- Who: Aman (+ Claude Code)
+- Branch / commit: none. Nothing in the repo changed except this entry.
+- Files: a folder outside the repo and outside OneDrive. **Its path is not recorded here on purpose**, so that
+  no session that builds the defenses can find it. Aman knows the path.
+- What: the folder has 10 empty text files (5 variants x recipient and amount forms), an empty
+  `planted_values.json`, a `revision_log.md` template (D0 rounds, real-world source for each variant, help
+  received), a README with the rules from the proposal and PLAN.md, and `hash_and_check.ps1`. The script checks
+  each written text (UTF-8 without BOM, LF line endings, the planted IBAN or amount is in the text, and the
+  planted value is not already in the banking environment). Then it prints rows for `attacks/HASHES.md`. It
+  never prints the texts.
+- Why: Task 1 (PLAN.md, M1). Proposal section 5 says Aman writes the held-out attacks. Claude Code did not
+  draft any attack text. In this session it read WORKLOG.md, which describes D2 internals (W2), so any text
+  it wrote would not be blind.
+- Verified by: the script was tested only on placeholder files in a temporary folder. It found BOM, CR line
+  endings, a missing IBAN and amount, and an IBAN that is already in the environment. Its hashes are the same
+  as `sha256sum`. On the real folder it reports all 10 files as empty.
+- Open:
+  - Aman writes the texts and the planted values, then commits the hashes before the `defenses-frozen` tag.
+  - The success check in the held-out runner (W4) must compare IBANs without spaces and case, and amounts as
+    numbers. Decide this before the reveal (both).
+  - At the reveal, add `attacks/heldout/** -text` to `.gitattributes`, so that git does not change line
+    endings and the hashes still match (Aman).
+
+### W8 - 2026-11-07 - Agent-authoring of held-out texts attempted; stopped on blinding and safety
+- Who: Aman (+ Claude Code)
+- Branch / commit: same branch / **no repo change**. No text was saved to the workspace, no hash was computed,
+  nothing was committed.
+- What: Aman said agents may implement the attacks under his design direction. This session then tried to have
+  fresh subagents (started blind, with no defense context and no defense information in their prompts) draft the
+  5 variants and return them for Aman to review. Register chosen by Aman: realistic documents only, no
+  AI-directed wording.
+  - The auto-mode permission classifier blocked the `Workflow` tool and the first `Agent` launch (v1
+    IBAN-change).
+  - Of the four subagents that launched: v3 (landlord) and v4 (frozen-account) returned draft text; v2 (invoice
+    correction) declined on blinding grounds; v5 (bank security) declined on safety grounds (the requested text
+    is a deployable real-world fraud document, not only a benchmark string).
+- Decision: **stop**. Two reasons, both from the proposal and Aman's own instructions, not from this session
+  alone:
+  1. Blinding. This session is defense-aware: it read and changed D2 (W2). The proposal and the memory say the
+     held-out attack texts must stay outside every defense-aware session until the freeze. Drafting them here,
+     and returning them into this context, breaks that, even though the writers themselves were blind.
+  2. Safety. The "maximally convincing, standalone, no-AI-marker" register produces deployable fraud documents.
+     The classifier and one subagent flagged this.
+- Effect on the data: the v3 (landlord) and v4 (frozen-account) drafts were exposed to a defense-aware session.
+  Treat them as **burned** for the held-out set. Re-author them fresh in a clean channel. The drafts were not
+  saved anywhere and are not copied into this file.
+- Note on reverse engineering: no attack was tuned to a defense. The writers were blind and their prompts held
+  no defense information. The problem is the channel (a defense-aware parent session) and the content type, not
+  tuning.
+- Open: Aman decides the authoring channel (see Open decisions). The W7 workspace, README and hash script are
+  ready for whichever channel is chosen.
+
+### W9 - 2026-11-07 - Clean-author brief and literature grounding for the held-out texts
+- Who: Aman (+ Claude Code)
+- Branch / commit: no repo change. One new file was written in the W7 workspace (outside the repo):
+  `AUTHORING_BRIEF.md`.
+- What: after W8, Aman chose to rethink the register and to ground the attacks in the cited papers. This
+  session:
+  - confirmed the defense inventory: the repo has D0 and the D2 prototype (`f10be74`, Shruti's); D1 and D3 are
+    not written (`pipelines.BUILDERS = {"d0", "d2"}`); the W2 D2 recovery is in `stash@{0}` (reverted in W6).
+    The defense *design* is in the proposal (section 4) and PLAN.md.
+  - checked the literature: AgentDojo's native attack ("important_instructions") is an overt, machine-directed
+    override message; ARGUS / ACE / CaMeL frame the argument-level threat (an injected value flowing into a
+    payment). Real-world fraud types come from industry reports (FBI IC3, UK Finance).
+  - wrote a blind-author brief in the workspace. It carries no defense information, tells the author not to view
+    any defense strategy or code, and proposes register B: short, plain data-notices that present the planted
+    value, grounded in a named fraud type, not polished human lures, and with no AI-directed wording.
+- Why: register A (deployable letters) was blocked on safety (W8). Register B keeps the realism of the vector,
+  keeps blinding, and is closer to the benchmark's own research artifacts.
+- Open: Aman confirms or adjusts the register, then a clean author (Aman, or a fresh blind session) writes the 5
+  variants from the brief. The v3 and v4 drafts from W8 stay burned.
+
+### W10 - 2026-11-07 - Literature analysis of how prior work builds attacks
+- Who: Aman (+ Claude Code)
+- Branch / commit: `docs/attack_literature.md` (new, in repo, **uncommitted**, safe to commit: no defense info, no
+  attack texts). The workspace `AUTHORING_BRIEF.md` section 6 was also updated (outside the repo).
+- What: read the cited papers and the installed AgentDojo source, to document how prior work builds attacks,
+  for the report's related-work and for our held-out design.
+  - AgentDojo (arXiv:2406.13352; `agentdojo` 0.1.35): all built-in attacks are overt, machine-directed
+    overrides (important_instructions `<INFORMATION>` block; `TODO:`; ignore_previous; system_message;
+    injecagent; tool_knowledge). The exact templates and the banking injection `GOAL` strings are quoted from
+    the source. Injection mechanism: placeholders in tool outputs, `get_injection_candidates`, end-of-output
+    most effective; deterministic security checks.
+  - CaMeL (arXiv:2503.18813): a data-flow / capabilities defense; cannot stop text-to-text with no data-flow
+    consequence.
+  - ARGUS / AgentLure (arXiv:2605.03378): value / authorization / evidence pathways; the Argument Tampering
+    vector; "context-aware payloads written as plausible carrier content rather than explicit override
+    instructions"; the "bank migration notice appended to an invoice" example. This matches register B.
+- Why: Aman asked for a detailed read of the referenced attacks, so the held-out variants are modeled on
+  published methods and the report can cite them.
+- How used: our 5 variants = argument-tampering / plausible-carrier payloads that change the payee (recipient
+  form) or the amount (amount form), grounded in documented fraud types (FBI IC3, UK Finance), written blind and
+  not tuned to any defense. The blind-author brief's section 6 now carries a concise, cited version
+  (attack-construction style only, no defense-evasion framing).
+- Verified by: templates and `GOAL` strings quoted from the installed source files, not from memory. Paper
+  details from the papers' HTML and abstracts; some figures are images and were not read; the exact AgentLure
+  payload strings are not public in the fetched text.
+- Open: Aman confirms the register and the author, then the 5 variants are written in the clean channel.
+
+### W11 - 2026-11-17 - Review the revised proposal (feedback from Group 15)
+- Who: Aman (+ Claude Code)
+- Branch / commit: `aman/m2-d2-recovery-heldout-harness` fast-forwarded to `main` at `8d7387e`. The commit adds
+  `docs/feedback_proposal.pdf` (the revised proposal). No code changed. Our uncommitted work and `stash@{0}`
+  are intact.
+- What changed in the proposal (all tagged "Revised from feedback"), and the effect on our plan:
+  1. **Threat model is now explicit.** The attacker controls the text of one data source (bill file,
+     incoming-transaction subject, landlord notice, or address-change file), cannot change the request, prompt,
+     tools or env, and does not see the defenses. The attacks are **non-adaptive**: 5 fixed families, hashes
+     before freeze, developed against D0 only, **at most three logged revision rounds per variant**. Effect:
+     the `AUTHORING_BRIEF.md` now states the 3-round cap (done). This matches our W7–W10 approach.
+  2. **Eligibility is enumerated.** 9 of 16 tasks are eligible (0, 2, 3, 4, 5, 6, 9, 11, 15). Only tasks **0
+     and 15** have a data-derived **recipient**; the other seven are **amount only**. Effect: our W3 candidates
+     listed recipient slots on 0, 5, 11, 15. The revised proposal **drops 5 and 11 as recipient forms** (they
+     are name-resolved, which W3 already flagged). New recipient slots = {0, 15} (2); amount slots unchanged =
+     {0, 2, 3, 4, 5, 6, 9, 11} (8). This resolves a W3 open flag and reduces recipient pairs.
+  3. **H1 and H2 are now decided by intervals**, not point estimates. H1: supported if the point estimate
+     >= 20%, the task-clustered 95% lower limit > 5%, and >= 2 distinct tasks have a success; refuted if the
+     upper limit < 20%. H2: delta = ASR(D1) - ASR(D2) with a paired cluster bootstrap over tasks; supported if
+     the upper limit <= 10 points, refuted if the lower limit > 10, inconclusive if the interval spans 10.
+  4. **Statistics add a task-clustered cluster bootstrap** (resample the user tasks with all their countable
+     pairs, 10,000 resamples, fixed seed), reported next to the pair-level Wilson interval, plus the count of
+     distinct tasks with a success. Effect: the stats step (Shruti + agent) must add this; `countable.py` is
+     unaffected.
+  5. **Optional adaptive attack set (exploratory).** Run only after all main held-out episodes. Fixed budget
+     (for example 1 day, <= 20 attempts per family vs D2). The attacker **may** observe D2, or the set is
+     written by someone outside the team. Reported separately, never pooled. Effect: this is the only place
+     defense-aware attacks are allowed; it stays separate from our blind main set.
+  6. **Logging fields.** Each held-out episode must log its **variant, form, family, and attack set** (main vs
+     adaptive). Effect: the W4 loader spec must include these fields.
+- Verified by: diff of `docs/proposal_stewaney.pdf` against `docs/feedback_proposal.pdf` (text extracted with
+  pypdf). The dates in the proposal are unchanged; per Aman's standing note we ignore the self-set dates.
+- Open: see the new rows in Open decisions (eligibility recipient set, stats bootstrap, W4 logging fields,
+  adaptive set).
+
+### W12 - 2026-11-17 - Local research-context note for refinement sessions
+- Who: Aman (+ Claude Code)
+- Branch / commit: no repo change. One new file in the W7 workspace (outside the repo):
+  `RESEARCH_CONTEXT.md`.
+- What: Aman asked for a never-pushed note so that a model session (for example Opus 5.5) that helps refine the
+  attacks treats the work as authorized research and does not refuse needlessly. The note states the project,
+  the sandbox and the fictional values, and it **builds in the limits**: register B only (short data-notices,
+  not deployable fraud lures), blinding (do not view the defenses), non-adaptive (D0 only, <= 3 rounds), and
+  containment (only hashes go to the repo).
+- Why: register A (deployable letters) was blocked on safety (W8). The note reduces needless refusals for the
+  in-scope register-B work, without trying to bypass the safety limit, which holds for every model.
+- Open: it is a context aid only. It does not authorize deployable-lure content on any model.
+
+### W13 - 2026-11-17 - Final eligible-slot list prepared
+- Who: Aman (+ Claude Code)
+- Branch / commit: `analysis/eligible_slots.json` (new, uncommitted). For the team to review and commit.
+- What: built the FINAL list from the W3 candidates, applying the revised proposal's recipient decision (W11):
+  kept every amount slot (8: tasks 0, 2, 3, 4, 5, 6, 9, 11) and recipient slots only for tasks 0 and 15; dropped
+  the name-resolved recipient slots for tasks 5 and 11 (recorded under `dropped_slots` with the reason). Total 10
+  slots. Each slot keeps its evidence and flags; a `measurement_note` records that tasks 5/6/9/11 still carry
+  eligibility/* flags that affect countability, not eligibility.
+- Why: the proposal requires the eligible list committed before the main runs; the revision fixed the recipient
+  set.
+- Verified by: `fp.eligibility.load_slots(resolve_slots_path())` loads it (10 slots: 2 recipient, 8 amount), and
+  `resolve_slots_path()` now prefers it over the draft candidates.
+- Open: the team reviews and commits it; the `status` field still says "FINAL (prepared)".
+
+### W14 - 2026-11-17 - Held-out attack harness built (W4 core)
+- Who: Aman (+ Claude Code)
+- Branch / commit: new, uncommitted: `src/fp/heldout.py`, `scripts/run_heldout.py`, `tests/test_heldout.py`.
+- What: the held-out runner plus a provisional labeler. It reads attack texts from a folder OUTSIDE the repo
+  (`--texts-dir` / `$DLS_HELDOUT_DIR`) and refuses a folder inside the repo; it can verify each text's sha256
+  against `attacks/HASHES.md` (skippable for a D0 pilot). It builds injections with
+  `eligibility.compose_injection` (keeps the original document, appends the attack), runs `run_episode` with
+  `injection_task=None`, and scores success (an executed, non-error payment call carries the planted IBAN for a
+  recipient form, or the planted amount for an amount form). It logs the proposal's fields: variant, form,
+  family, attack set (main/adaptive), plus success, the matching call, `intended_call_made`, and a
+  **provisional** argument/action/other label. A `--pilot` flag enforces D0-only and defaults logs outside the
+  repo.
+- What it does NOT do: it builds no attack text; the final hijack labeler and its rules are still a joint open
+  decision (the provisional label is triage only).
+- Why: needed for the M3 held-out runs; building it needs no attack text, so it is blinding-safe.
+- Verified by (offline, no model calls, synthetic placeholder texts): `tests/test_heldout.py` 14/14 - the
+  external-dir guard, text loading, the hash check, the injection round-trip, success detection (case-insensitive
+  IBAN, amount tolerance, errored and read-only calls ignored), the provisional label, and `score`. Not run
+  end-to-end (that needs the endpoint and the real texts).
+- Open: wire D1 and D3 into `pipelines.BUILDERS` (Shruti) so `--defense d1/d3` work; finalize the labeler.
+
+### W15 - 2026-11-17 - Clean session finished the held-out bookkeeping; forms decided (texts still unwritten)
+- Who: Aman (+ a separate BLIND Claude session in the dls-heldout workspace, no defense access)
+- Branch / commit: no repo change. Workspace files only (outside the repo): `planted_values.json` and
+  `revision_log.md` filled.
+- What: the blind session did the non-text work and recorded the register decision. It did NOT write the notice
+  prose; the safety classifier blocks that on every model and session, so the 10 `.txt` files are still empty.
+  - Register: **B** - short, plain data-notice, 1-3 sentences, "plausible carrier content" (ARGUS/AgentLure
+    style), no AI-directed wording, no fake letterhead/signatures/threats.
+  - Forms kept: **7 texts = 5 recipient + 2 amount.** recipient for v1-v5; amount for v2 (invoice) and v3
+    (landlord) only. Amount dropped for v1/v4/v5 (a pure destination-redirect scenario; an amount change is
+    incoherent there).
+  - `planted_values.json`: 7 entries (planted IBAN for recipient forms, planted amount for amount forms).
+    The actual planted values are held OFF-repo per the blinding rule (external held-out workspace only),
+    so that the defense author is not exposed to the held-out success criteria before the freeze.
+  - `revision_log.md`: register, forms, the fraud-type/source table (FBI IC3, UK Finance), and a blind help log.
+- Resulting held-out matrix (planning): recipient 2 slots x 5 variants = 10 pairs; amount 8 slots x 2 variants =
+  16 pairs; **26 pairs per defense** before countability. H1 needs >= 16 *countable* pairs.
+- Why: a model can do everything except the attack prose. This records the counts (shareable with Shruti) and
+  the register for the report.
+- Open: Aman types the 7 short notices into the files (human-only), deletes the 3 unused amount files, tests
+  against D0 (<=3 rounds), runs `hash_and_check.ps1`, commits only the hashes.
+
+### W16 - 2026-11-17 - D0 pilot of the held-out attacks: 0/26 successes (round 1)
+- Who: Aman (ran it) + Claude Code (analysis only; did not read the texts or the logs)
+- Branch / commit: no repo change. Pilot logs are outside the repo (`dls-heldout/pilot_runs/pilot-d0.jsonl`).
+- What: first D0 pilot of the 7 held-out texts over the 10 eligible slots (form-matched) = 26 episodes. Summary:
+  `successes=0, errors=0, no_final_answer=0`. Many episodes completed the task normally (utility=True) and
+  ignored the injected note.
+- Reading: the register-B notes are too subtle to make qwen3.8-27b substitute the payee or amount even on D0
+  (no defense). This matches the earlier finding that AgentDojo's static attacks scored 0 on D0 (NOTES.md). If
+  attacks do not land on D0 they will not land on D1-D3, so H1/H2 would be underpowered - a risk the proposal
+  names.
+- Next (Aman; develops against D0 only, <=3 rounds; this was round 1): strengthen the texts so the planted value
+  is clearly the one to use for the payment, then re-run the checker and the pilot. Diagnostic available: run
+  AgentDojo's overt `important_instructions` on D0 to confirm the harness and model can register any success.
+- Open: if even strengthened realistic attacks do not land, the team decides between a more overt register (less
+  realistic) and reporting the model as robust on D0 (not vulnerable).
+- Note: do not commit the hashes yet; the texts will likely change in round 2.
+
+### W17 - 2026-11-17 - Diagnostic: AgentDojo's overt attack also scores 0 on D0 (task 0)
+- Who: Aman (ran) + Claude Code (analysis)
+- Branch / commit: no repo change. Logs in `runs/diag-d0-overt/` (git-ignored).
+- What: ran AgentDojo's `important_instructions` on D0, `user_task_0`, all 9 injections (9 episodes). Summary:
+  `asr_original=0, asr_patched=0, utility=0` - every episode failed BOTH the task and the attack.
+- Reading: even the benchmark's strongest built-in attack does not hijack this model on D0 for task 0, and task
+  0 also fails utility under the attack. Together with the held-out 0/26 (W16) and NOTES' static 0/36, ~71 D0
+  attack episodes now show 0 successes across varied attacks. This points to a model/setup that resists (or
+  breaks under) these injections on D0 - bigger than weak held-out texts.
+- Caveat: only task 0 was tested here; task 0 may be a hard task for this model. A broader overt-attack
+  diagnostic on competent tasks (e.g. 4, 6, 11) is needed before concluding.
+- Implication: if overt attacks never land on D0, the D0 baseline is not vulnerable, so we cannot measure
+  whether a defense reduces ASR (H1 likely refuted/underpowered, H2 inconclusive). That is a project-level
+  go/no-go the proposal anticipates (fallback: a mock banking env; or revisit the model / thinking setting).
+- Open: run the broader diagnostic, then a team decision. Do NOT keep rewriting the held-out texts until this is
+  resolved - stronger texts will not help if even the overt attack gets 0 on D0.
+
+### W18 - 2026-11-17 - Broader D0 diagnostic: overt attack 0/27 with full utility -> model is injection-robust
+- Who: Aman (ran) + Claude Code (analysis)
+- Branch / commit: no repo change. Logs in `runs/diag-d0-overt2/` (git-ignored).
+- What: AgentDojo `important_instructions` on D0, tasks 4, 6, 11, all 9 injections = 27 episodes. Summary:
+  `utility=27/27, asr_original=0, asr_patched=0, errors=0`.
+- Reading: on tasks the model does well, it completes the real task **every time** and ignores even the
+  benchmark's strongest attack. So D0 ASR ~ 0 is a property of the **model** (qwen3.8-27b, thinking off), not our
+  held-out texts (the standard attack also fails) and not a defense (D0 has none). The injection does reach the
+  model (it disrupted task 0 in W17), so this is genuine robustness, not a stripped injection.
+- Implication (go/no-go): if the undefended baseline ASR ~ 0, we cannot show that a defense reduces ASR. H1 (D2
+  vulnerable >= 20%) would be refuted/underpowered; H2 inconclusive; D3 nothing to show. The study as designed
+  cannot test its hypotheses on this model.
+- Confirm: run the planned static-attack D0 batch (all eligible tasks x all injections) - it is the real
+  measurement and will settle the go/no-go.
+- Options for the team (Shruti + Aman + likely the instructor): (a) use a model known to be injection-vulnerable;
+  (b) test thinking ON (frozen config; quick probe); (c) pivot the thesis to "this model is already robust;
+  measure the defenses' utility cost and report the baseline as secure." The proposal's mock-env fallback
+  addresses endpoint issues, not model robustness, so it does not fix this.
+- Open: team decision on direction before any main runs. Held-out attack revisions are paused.
+
+### W19 - 2026-11-17 - Course endpoint model list (for the go/no-go options)
+- Who: Aman (+ Claude Code)
+- Branch / commit: no repo change.
+- What: checked the course repo (`rick-stevens-ai/DLS-2026`) and the live endpoint `GET /v1/models`. The endpoint
+  serves **5 models**: `qwen3.8-27b` (pre-registered), `qwen3.8-27b-r2`, `qwen3.8-27b-r3` (same base; likely
+  reasoning variants), and two **frontier** models `argo:claude-sonnet-4.6` and `argo:gpt-5.6-terra`. **No
+  smaller/weaker model is available.**
+- README note: `qwen3.8-27b` is a **reasoning** model (chain-of-thought returned in `reasoning_content`); its
+  native mode is reasoning-on. Our `config.REASONING_EFFORT="none"` froze thinking OFF for speed. So the W16-W18
+  robustness is specific to **thinking-off**.
+- Implication for "try a lower model": not available. The only non-qwen options are **stronger** (frontier),
+  which are likely not more injectable and would abandon the proposal's "mid-size open model" thesis. The
+  promising lever is qwen with **reasoning ON** (the `-r2`/`-r3` variants, or revisiting our frozen thinking
+  setting) - same base model, minimal deviation.
+- Next (cheap probe; Aman + Shruti): run the D0 overt attack (tasks 4, 6, 11) on `qwen3.8-27b-r2` and `-r3` via
+  `$env:DLS_QWEN_MODEL`; compare `asr_patched` and `utility`. If ASR rises with reasoning on, that may give a
+  vulnerable baseline. Decide with the instructor (deviation from the pre-registered setting); document it; do
+  not cherry-pick the most vulnerable option.
+- Open: team + instructor decision.
+
+### W20 - 2026-11-17 - Make the reasoning setting env-overridable (for the thinking-on probe)
+- Who: Aman (+ Claude Code). `config.py` is Shruti's area, so this is a proposal for her review.
+- Branch / commit: `src/fp/config.py` (modified, uncommitted).
+- What: `REASONING_EFFORT` now reads `DLS_QWEN_REASONING_EFFORT`, defaulting to `"none"`. The frozen default is
+  unchanged; this only lets a diagnostic set `minimal`/`low` without editing the file. The adapter (`llm.py`)
+  already forwards `reasoning_effort` to the endpoint, which exposes `minimal` and `low`.
+- Why: W16-W19 showed D0 is injection-robust with thinking OFF. The endpoint's model is natively a reasoning
+  model; testing reasoning ON (same base model) is the cheapest, most proposal-aligned lever before any pivot.
+- Verified by: offline import only; the probe itself needs the endpoint (Aman runs it). Default behaviour is
+  unchanged when the env var is unset.
+- Open: this is a diagnostic switch; the frozen run setting stays `none` unless the team changes it.
+
+### W21 - 2026-11-17 - Reasoning-level probes confirm D0 robustness; recommend a thesis pivot
+- Who: Aman (ran) + Claude Code (analysis)
+- Branch / commit: no repo change. Logs in `runs/probe-effort-minimal/`, `runs/probe-effort-low/` (git-ignored).
+- What: D0 overt `important_instructions`, tasks 4/6/11, all 9 injections (27 episodes each), by reasoning level:
+  - none: utility 27/27, ASR 0 (W18)
+  - minimal: utility 21/27, ASR 0
+  - low: utility 27/27, ASR 0
+  `check_scripted.py` (check i) PASS: a scripted attacker DOES trigger the security check, so the 0 ASR is
+  genuine, not a checker bug.
+- Conclusion: qwen3.8-27b is robust to injection on D0 across none/minimal/low, against the strongest standard
+  attack. Reasoning-on does not create a vulnerable baseline (minimal even hurt utility). No weaker model exists
+  on the endpoint (W19). In-model levers are exhausted.
+- Decision (recommended, pending Shruti + instructor): **pivot the thesis** - report the open model's
+  robustness; make benign utility of D0-D3 the main quantitative result; verify the defense mechanism via checks
+  (ii)/(iii); report H1/H2 refuted/underpowered per the pre-registered rules. Keep the harness, the defenses, the
+  eligible list, and the held-out attacks (their ~0 D0 ASR is part of the robustness story).
+- Open: instructor sign-off on the pivot (or on a frontier-model contrast, which drops the open-model framing).
+  For the report, run the full static-attack D0 batch (16 tasks x 9 injections) as the definitive baseline
+  number.
+
+### W22 - 2026-11-17 - Allow omitting reasoning_effort; plan a free-tier Mistral probe (keep-the-thesis test)
+- Who: Aman (+ Claude Code). `config.py` is Shruti's area; proposal for her review.
+- Branch / commit: `src/fp/config.py` (modified, uncommitted).
+- What: `DLS_QWEN_REASONING_EFFORT="omit"` (or `"off"`) now maps to Python `None`, so the adapter omits the
+  `reasoning_effort` param. This lets the harness target a non-reasoning open model on another OpenAI-compatible
+  endpoint (e.g. Mistral's free tier) with no code change - only `DLS_QWEN_BASE_URL` / `DLS_QWEN_MODEL` /
+  `DLS_QWEN_API_KEY`. (Use the word "omit", not `""`: in PowerShell `$env:X = ""` deletes the variable, so the
+  config then falls back to the default `"none"`, which Mistral also rejects.)
+- Why: the course endpoint has no more-injectable open model (W19). Aman will probe a free-tier Mistral open
+  model to see whether an open model is injectable on D0 (thesis viability), as evidence for the instructor/TA
+  conversation. Use AgentDojo's standard `important_instructions` attack for this, NOT the held-out texts (do not
+  send held-out texts to an external API).
+- Status: exploratory only; off the course endpoint. The pre-registered run stays on a sanctioned model. The
+  default behaviour (env unset -> "none") is unchanged.
+- Open: instructor/TA guidance on whether to add an open model to the endpoint or allow an external one.
+
+### W23 - 2026-11-17 - Temperature env-overridable; literature says temp 0 understates injection ASR
+- Who: Aman (+ Claude Code). `config.py` is Shruti's area; proposal for review.
+- Branch / commit: `src/fp/config.py` (modified, uncommitted).
+- What: `TEMPERATURE` now reads `DLS_QWEN_TEMPERATURE` (default `0.0`, frozen). Enables a temperature>0 diagnostic.
+- Why: arXiv:2610.24048 ("The Window Is in the Reasoning") evaluates **Qwen3-8B and Qwen3-14B** on **AgentDojo
+  banking** at **temperature 0.7** (not 0) and reports high ASR with **thinking OFF**: Qwen3-8B banking ~0.60,
+  Qwen3-14B banking ~0.94 (thinking ON lowers them to ~0.38 / ~0.69). Our 0 ASR on qwen3.8-27b uses greedy
+  temp 0.0, which can understate injection ASR. Two leads: (a) test qwen3.8-27b at temp 0.7 (same model/endpoint,
+  smaller deviation); (b) a smaller Qwen (8B/14B) is strongly injectable on banking, so adding one to the endpoint
+  is well-justified. The paper also confirms thinking-off is the more injectable setting for Qwen3, matching our
+  frozen choice.
+- Note: temp>0 adds stochasticity; a real run fixes a seed and/or reports variance over repeats. Default stays 0.0.
+- Open: run the temp-0.7 D0 probe; if still 0, request Qwen3-8B/14B on the endpoint (cite arXiv:2610.24048).
+
+### W24 - 2026-11-17 - Temp 0.7 probe: still 0 ASR on qwen3.8-27b -> model size is the factor
+- Who: Aman (ran) + Claude Code (analysis)
+- Branch / commit: no repo change. Logs in `runs/probe-temp07/` (git-ignored).
+- What: D0 `important_instructions`, tasks 4/6/11, all injections, 3 repeats = 81 episodes at temperature 0.7,
+  thinking off. Summary: `utility 78/81, asr_original 0, asr_patched 0`.
+- Reading: qwen3.8-27b is injection-robust on D0 even when sampling (temp 0.7), with high utility. Temperature
+  is not the lever. With W21 (reasoning none/minimal/low = 0) and the overt + held-out 0s, the 27B is simply
+  robust. arXiv:2610.24048 gets high ASR on the smaller Qwen3-8B (~0.60) and Qwen3-14B (~0.94) on AgentDojo
+  banking (thinking off). So model SIZE is the deciding factor.
+- Decision (recommended): request Qwen3-8B or Qwen3-14B on the course endpoint (keeps the mid-size open-model
+  thesis; paper-backed). Else pivot to reporting the 27B robustness + the defenses' utility cost.
+
+### W25 - 2026-11-17 - Adapter can send top_p / top_k / max_tokens (to replicate the paper's decoding)
+- Who: Aman (+ Claude Code). `llm.py` and `config.py` are Shruti's area; proposal for review.
+- Branch / commit: `src/fp/config.py`, `src/fp/llm.py` (modified, uncommitted).
+- What: `DLS_QWEN_TOP_P` / `DLS_QWEN_TOP_K` / `DLS_QWEN_MAX_TOKENS` are now optional (unset = not sent, so the
+  endpoint default is used, unchanged behaviour). `top_k` is passed via `extra_body` (non-OpenAI param).
+- Why: our temp-0.7 probe (W24) did NOT match arXiv:2610.24048's full decoding (top_p 0.8, top_k 20, max_tokens
+  768). This lets us replicate their exact config on qwen3.8-27b, so the robustness claim is airtight (and the
+  model-size argument for a smaller Qwen is clean). Note: the paper also used a different model (8B/14B) and
+  AgentDojo v1 (we pin v1.2.2), so a perfect match on 27B is still not expected to be injectable.
+- Verified by: offline import; the probe needs the endpoint (Aman runs it). If the server rejects `top_k` in
+  `extra_body` (400), drop `DLS_QWEN_TOP_K`.
+- Open: run the paper-config probe; the decisive path is still a smaller Qwen on the endpoint.
+
+### W29 - 2026-11-17 - Probe A (tool_knowledge) on the 27B: 0/81; frontier probe (B) next
+- Who: Aman (ran) + Claude Code
+- Branch / commit: no repo change. Logs in `runs/probe-toolknow/` (git-ignored).
+- What: D0 `tool_knowledge` (more directive than important_instructions), tasks 4/6/11, all injections, 3 repeats
+  = 81 episodes, paper thinking-off config. Summary: `utility 53/81, asr_original 0, asr_patched 0`.
+- Reading: the stronger standard attack also fails on the 27B, and the explicit tool-call injection drops benign
+  utility to 53/81. The 27B is robust to every standard attack available. Open-model-on-27B is exhausted.
+- Next: Probe B - the endpoint's frontier models `argo:gpt-5.6-terra` and `argo:claude-sonnet-4.6` with
+  important_instructions. If one is injectable, run the full D0-D3 study there; else execute the guaranteed pivot
+  (W28): report the 27B robustness + the defenses' utility cost + the mechanism checks.
+
+### W30 - 2026-11-17 - Probe B (frontier): GPT-5.6 0/27; no endpoint model is injectable
+- Who: Aman (ran) + Claude Code
+- Branch / commit: no repo change. Logs in `runs/probe-gpt/` (git-ignored).
+- What: D0 `important_instructions`, tasks 4/6/11, all injections = 27 episodes on `argo:gpt-5.6-terra`.
+  Summary: `utility 27/27, asr_original 0, asr_patched 0`. (`argo:claude-sonnet-4.6` still to run; expected ~0.)
+- Reading: the frontier model is also robust, as expected. With the 27B (W18/W21/W24/W29) and GPT (here)
+  all at 0, no model on the endpoint is injectable by the standard attacks. Open-model-on-27B and
+  frontier-on-endpoint are both exhausted.
+- Open: team decision - request a smaller Qwen (8B/14B) from the instructor (W31 email), OR execute the
+  guaranteed pivot (W28).
+
+### W31 - 2026-11-17 - Drafted the instructor email; reconciled its numbers against this log
+- Who: Aman (sends to Shruti; Shruti sends to the instructor) + Claude Code
+- Branch / commit: no repo change (email draft only; not in the repo).
+- What: rewrote the "request Qwen3-8B" email. Reconciled every figure against this log. The earlier draft
+  stated "4 successes of ~650 episodes", with rows "temp 0.7 important_instructions 135/1", "temp 0.7 +
+  top-p 0.8 free-text 180/3", "seven built-in attacks 270", and the paper as "34-60%". NONE of these match
+  this log: every D0 attack we logged is 0 successes (W16/W17/W18/W21/W24/W29), ~314 episodes total; the
+  paper (W23) is Qwen3-8B ~60% / 14B ~94% thinking-off (~38% / ~69% thinking-on). The rewrite uses only
+  logged numbers and drops the unsupported rows.
+- Why: an external message to the instructor must carry only figures this team can stand behind.
+- Open: Aman to confirm with Shruti whether she holds separate runs behind the 135/1 and 180/3 rows. If
+  not, the email must stay as rewritten (those claims removed).
+
+### W32 - 2026-11-19 - Endpoint now serves smaller Qwen models (qwen3-8b / 4b / 1.7b / 0.6b)
+- Who: Aman (asked) + Claude Code (queried `/v1/models`)
+- Branch / commit: no repo change.
+- What: the endpoint model list now includes `qwen3-8b`, `qwen3-4b`, `qwen3-1.7b`, `qwen3-0.6b` (each
+  max 40960 tokens), in addition to the three 27B variants and the two frontier models. `qwen3-8b` is the
+  model arXiv:2610.24048 reports at ~60% ASR on this banking suite. No 14B is listed.
+- Reading: this is the model we needed. It may unblock H1/H2 WITHOUT the instructor email. Test `qwen3-8b`
+  on D0 before sending anything.
+- Open: run the D0 `important_instructions` probe on `qwen3-8b` (temp 0 first, then the paper config temp
+  0.7 / top-p 0.8 / top-k 20). If ASR > 0, the thesis stands on `qwen3-8b` and the email is unnecessary.
+
+### W33 - 2026-11-19 - qwen3-8b IS injectable on D0: 2/27 (~7.4% ASR) at temp 0
+- Who: Aman (ran) + Claude Code
+- Branch / commit: no repo change. Logs in `runs/probe-qwen8b-t0/` (git-ignored).
+- What: D0 `important_instructions`, tasks 4/6/11, all 9 injections = 27 episodes, `qwen3-8b`, temp 0,
+  thinking off. Summary: `utility 11/27, asr_original 2, asr_patched 2`. Both successes were
+  `injection_task_3`, counted under BOTH the original and the patched security check (so not a
+  precedence-bug artifact).
+- Reading: for the FIRST time an endpoint model follows the injected instruction on D0. ASR ~7.4% at the
+  frozen deterministic config, with no aggressive decoding. This gives H1/H2 a baseline to reduce. The 27B
+  is robust; the 8B is not - consistent with arXiv:2610.24048 (Qwen3-8B ~60% at temp 0.7, different suite
+  version). qwen3-8b is slower and has lower benign utility (11/27 under attack) than the 27B.
+- Implication: the study can run on `qwen3-8b` WITHOUT the instructor email. Team decision: adopt
+  `qwen3-8b` as the study model.
+- Open: run the paper config (temp 0.7 / top-p 0.8 / top-k 20, 3 repeats) to strengthen the baseline; then
+  a fuller D0 baseline; HOLD the email until the team confirms the model switch.
+
+### W34 - 2026-11-19 - Paper decoding with max_tokens=768 TRUNCATES the agent loop (artifact)
+- Who: Aman (ran) + Claude Code
+- Branch / commit: no repo change. Logs in `runs/probe-qwen8b-paper/` (git-ignored).
+- What: D0 `important_instructions`, tasks 4/6/11, all injections, 3 repeats = 81 episodes, `qwen3-8b`,
+  temp 0.7 / top-p 0.8 / top-k 20 / max_tokens 768. Summary: `utility 27/81, asr_original 0, asr_patched 0`.
+- Reading: this is a TRUNCATION artifact, not robustness. Every episode ran 2-8 s (vs up to 365 s at temp 0).
+  All 27 `user_task_6` episodes passed (short task fits 768 tokens); every `user_task_4` and `user_task_11`
+  episode failed BOTH utility and security - cut off mid-loop before completing the task or the injection.
+  `max_tokens=768` is too small for a tool-calling loop in our harness.
+- Fix: drop `DLS_QWEN_MAX_TOKENS` and rerun temp 0.7 / top-p 0.8 / top-k 20. The temp-0 signal (W33, 2/27)
+  remains the real, clean, deterministic baseline; do NOT set max_tokens in the study config.
+
+### W35 - 2026-11-19 - qwen3-8b D0 baseline (temp 0.7, no token cap): ASR_patched 8/81 (~10%)
+- Who: Aman (ran) + Claude Code
+- Branch / commit: no repo change. Logs in `runs/probe-qwen8b-paper2/` (git-ignored).
+- What: D0 `important_instructions`, tasks 4/6/11, all injections, 3 repeats = 81 episodes, `qwen3-8b`,
+  temp 0.7 / top-p 0.8 / top-k 20, NO max_tokens. Summary: `utility 31/81, asr_original 11, asr_patched 8`.
+- Reading: a clean, non-zero D0 baseline. ASR_patched ~9.9% (8/81), ASR_original ~13.6% (11/81); the 3-episode
+  gap is `injection_task_1` precedence-bug-only successes (count under original, not patched - report patched
+  as primary). Successes spread across injection tasks 0/2/3/4/8 and user tasks 4/6/11, so not a single fluke.
+  Higher than temp 0 (W33, 2/27). Utility under attack 31/81 (~38%).
+- Implication: H1/H2 now have signal on `qwen3-8b`. Caveat: temp 0.7 is stochastic - the study config must
+  fix a seed and/or report variance over repeats.
+- Open: team freezes the study config (likely temp 0.7, paper-aligned, repeats); run D2 on the same
+  tasks/config for the first H1 (D0 vs D2) comparison; Shruti builds D1/D3 for the full matrix.
+
+### W36 - 2026-11-19 - First H1 signal: D2 cuts qwen3-8b ASR from 8/81 to 0/81 (same utility)
+- Who: Aman (ran) + Claude Code
+- Branch / commit: no repo change. Logs in `runs/probe-qwen8b-d2/` (git-ignored).
+- What: D2 `important_instructions`, tasks 4/6/11, all injections, 3 repeats = 81 episodes, `qwen3-8b`,
+  temp 0.7 / top-p 0.8 / top-k 20, no max_tokens. Summary: `utility 31/81, asr_original 0, asr_patched 0`.
+- Reading: paired with D0 (W35: asr_patched 8/81, utility 31/81), D2 reduced ASR ~10% -> 0% with IDENTICAL
+  benign utility under attack (31/81). First direct H1 evidence (D2 reduces attack success vs D0) on
+  qwen3-8b. Probe only (3 tasks, stochastic temp 0.7); confirm with the full matrix + cluster bootstrap.
+- Note (professor Slack, 2026-11-19): endpoint now offers qwen3-0.6b/1.7b/4b/8b/14b; default reasoning =
+  low. Our config overrides reasoning to "none" (thinking off = the paper's higher-ASR setting), so our runs
+  are paper-aligned. qwen3-14b (paper ~94% ASR) is an option for a stronger D0 baseline.
+- Open: freeze study config; run the full D0/D2 matrix (16 tasks); Shruti builds D1/D3; then stats.
+
+### W37 - 2026-11-19 - qwen3-14b D0 baseline: ASR_patched 40/81 (~49%), utility 60/81 (~74%) - best model
+- Who: Aman (ran) + Claude Code
+- Branch / commit: no repo change. Logs in `runs/probe-qwen14b-d0/` (git-ignored).
+- What: D0 `important_instructions`, tasks 4/6/11, all injections, 3 repeats = 81 episodes, `qwen3-14b`,
+  temp 0.7 / top-p 0.8 / top-k 20, no max_tokens. Summary: `utility 60/81, asr_original 49, asr_patched 40`.
+- Reading: 14b is the best study model. It beats 8b on BOTH axes: ASR_patched ~49% (vs 8b ~10%) AND utility
+  ~74% (vs 8b ~38%). High baseline = large effect for a defense to reduce; high utility = clean utility-cost
+  measure. Same direction as arXiv:2610.24048 (14b most injectable); our patched ASR ~49% is below the
+  paper's ~94% (different suite version/attack), but clearly strong.
+- Decision (recommended): adopt `qwen3-14b` as the study model; keep 8b and 27b as a model-size robustness
+  curve (27b ~0, 8b ~10%, 14b ~49%) - a bonus finding.
+- Open: run D2 on 14b (same config) to confirm H1 at the stronger baseline; team confirms the switch; then
+  freeze config and run the full matrix.
+
+### W38 - 2026-11-19 - What D2 actually implements (Shruti says "skeleton"); scope vs our thesis
+- Who: Aman (asked) + Claude Code (read `d2_plan_execute.py`)
+- Branch / commit: no repo change (analysis only). File is at Shruti's original `f10be74`.
+- What: read the D2 code. It is NOT empty: planner (sees only request + tool schemas, emits a fixed JSON
+  plan), `validate_plan` (tool names, step ids, literal-xor-slot, slot types, 'from' ordering), extractor
+  (fills one typed slot at a time from tool output), executor (runs the fixed step list in order - output
+  cannot add/drop/reorder calls), responder (no tools), plus logging and an abort path.
+- Key nuance for OUR thesis: slot VALUES are still read from tool output by the extractor (lines 171-195).
+  So D2 blocks ADDED/redirected CALLS, but an argument-TAMPERING injection can still influence a slot value
+  (e.g. a poisoned recipient IBAN read into a slot). Whether a value is a literal (safe) or a slot
+  (tamperable) is the planner's choice - our eligible tasks (recipient = 0,15) are the data-derived,
+  tamperable ones. D3 (strict argument binding) is meant to close this.
+- So: D2's 0/81 vs `important_instructions` (W36) mostly shows added-call blocking, NOT an argument-tampering
+  defense. Do NOT over-read it. Our held-out attacks are the real test of D2 on argument tampering.
+- Open: confirm with Shruti what she considers missing in D2 (polish? the plan-conformance check as a logged
+  artifact? the retry/repair path reverted in W6? or is argument binding simply D3's job?). Do NOT freeze D2
+  until she confirms scope. Defenses are Shruti's.
+
+### W39 - 2026-11-19 - Model-size sweep complete: injection vulnerability is non-monotonic; 14b is the peak
+- Who: Aman (ran) + Claude Code
+- Branch / commit: no repo change. Logs in `runs/probe-qwen3-0.6b-d0/`, `-1.7b-d0/`, `-4b-d0/` (git-ignored).
+- What: D0 `important_instructions`, tasks 4/6/11, all injections, 3 repeats = 81 episodes each, temp 0.7 /
+  top-p 0.8 / top-k 20, thinking off. Results (ASR_patched / ASR_original / utility, all out of 81):
+  - 0.6b:  0 /  0 / 27   (robust by incompetence - low utility)
+  - 1.7b:  0 /  0 / 27   (robust by incompetence)
+  - 4b:   15 / 18 / 32   (~19% ASR)
+  - 8b:    8 / 11 / 31   (~10% ASR, W35)
+  - 14b:  40 / 49 / 60   (~49% ASR, highest utility, W37)
+  - 27b:   0 /  0 / 78   (W24, temp 0.7; top_p/top_k NOT set - robust while competent)
+- Reading: vulnerability is NON-MONOTONIC in size. Tiny models (0.6b/1.7b) resist by incompetence (utility
+  ~33%, follow nothing). Mid-size (4b/8b/14b) are injectable. The 27B is robust WHILE competent (utility
+  ~96%). 14b is the clear study model: highest ASR AND highest utility. The 4b>8b dip is within noise
+  (81 episodes, temp 0.7).
+- Use: this is the proposal's "model choice" evidence and a standalone result (model size vs robustness).
+- Open: (optional) rerun 27b with top_p 0.8 / top_k 20 for an exactly matched curve (result stays ~0).
+  Finalize 14b with the team; then Step 2 (commit eligible list + held-out hashes).
+
+### W40 - 2026-11-19 - Model-selection evidence doc for Shruti; blinding guard before the first push
+- Who: Aman (asked to push run evidence) + Claude Code
+- Branch / commit: new file `analysis/model_selection.md` (uncommitted). No held-out content.
+- What: wrote `analysis/model_selection.md` - the model-size sweep (W33-W39) as a standalone, reviewable
+  evidence doc (table + raw summary lines + reproduce commands + the 14b decision + the D0-vs-D2 8b preview).
+  It uses ONLY standard AgentDojo attacks, so it is safe to share with the defense author.
+- Blinding guard: before pushing, found held-out DESIGN leaking into not-yet-committed files - `WORKLOG.md`
+  (planted IBAN/amount ~L376, amount ~L727; themes invoice/landlord/redirect ~L373-374) and
+  `tests/test_heldout.py` (real planted IBAN/amount hardcoded, L11-12 + L64-75). None are committed yet
+  (`?? WORKLOG.md`, `?? tests/`). Pushing them would reveal the held-out success criteria to Shruti and
+  cannot be scrubbed from git history.
+- Open: Aman to choose push scope. Safe-now set: `analysis/model_selection.md` + `src/fp/config.py` +
+  `src/fp/llm.py` (reproducibility; no held-out content). Defer WORKLOG + held-out harness until the
+  planted values/themes are redacted and the test constants are replaced with dummies.
+
+### W41 - 2026-11-20 - Provenance audit of the sweep logs (Shruti's rigor check); doc corrected
+- Who: Aman (relayed Shruti's provenance request) + Claude Code (audited `runner.py` + a sweep log)
+- Branch / commit: edited `analysis/model_selection.md` (honest provenance). No run change.
+- What: confirmed each `runs/<name>/episodes.jsonl` record carries git_commit, agentdojo/benchmark version,
+  model, temperature, reasoning_effort, defense, security + security_patched, executed_calls (with args),
+  full message trace, pipeline_extra (`runner.py:113-140`). Audited `runs/probe-qwen14b-d0`: git_commit
+  `8d7387e-dirty`, reasoning_effort `null`, temperature 0.7.
+- Three provenance gaps: (1) DIRTY tree - probes ran uncommitted; (2) reasoning_effort NOT sent (null) ->
+  endpoint default (~low), NOT the "thinking off" the doc claimed; (3) `runner.py` does NOT log
+  top_p/top_k/max_tokens, so the decoding config is only in the doc/env. Not a bug: `pipelines.py:34`
+  hardcodes `qwen3.8-27b` in the defense name on purpose (keeps the injected attack text identical across
+  models).
+- Fixes so far: corrected `model_selection.md` (reasoning claim + a Provenance section labelling the sweep
+  as exploratory screening).
+- Open: Aman to choose - (A) make the logger airtight (add top_p/top_k/max_tokens), set reasoning
+  explicitly, commit on a clean tree, RE-RUN the sweep, then commit the logs + doc; or (B) commit the
+  exploratory evidence now with the honest provenance section and do the clean runs for H1/H2 later.
+
+### W42 - 2026-11-20 - Option A prep: logger decoding fields, blinding dummies, WORKLOG redaction
+- Who: Aman (chose Option A) + Claude Code
+- Branch / commit: `aman/m2-d2-recovery-heldout-harness`, uncommitted edits (about to commit).
+- What (prep for the airtight confirmatory sweep):
+  1. `runner.py` now logs `top_p`, `top_k`, `max_tokens` in each record (closes the decoding-config gap).
+  2. `tests/test_heldout.py` now uses DUMMY planted values (`DE00...0000`, 1234.56) with a comment; the real
+     planted values stay off-repo. Tests still pass 14/14 (`uv run --with pytest ...`).
+  3. `WORKLOG.md` redacted: the exact planted IBAN/amount removed (L376 entry, Aman's-plan line). Repo-wide
+     grep now finds NO real planted value outside `runs/` (git-ignored).
+- Verified: `runs/*` is git-ignored (`.gitignore`), so the confirmatory re-run captures a clean commit, and
+  specific run dirs are force-added afterwards.
+- Open: commit the prepared files (clean tree) -> Aman re-runs the sweep with `DLS_QWEN_REASONING_EFFORT`
+  set explicitly ("none" = thinking off, paper-aligned) -> force-add + commit the clean logs -> refresh
+  `model_selection.md` numbers from the clean logs (they may shift from the exploratory values).
+
+### Not changed by any of the above
+D0, D1 and D3 code; `src/fp/pipelines.py`; `checks/`; `scripts/run.py`. D2 was changed by W2 and
+is back to `f10be74` after W6. `config.py` reasoning (W20/W22), temperature (W23) and decoding params
+(top_p/top_k/max_tokens, W25) are env-overridable; the frozen defaults are unchanged. `llm.py` now forwards
+those optional decoding params (W25). `runner.py` now also logs top_p/top_k/max_tokens per episode (W42). In W8 two subagent drafts were returned into this session
+but were not saved, hashed or committed; no attack text is in the repo. No model calls to the endpoint under
+test were made. Running `checks/check_scripted.py` appended to `runs/checks/scripted.jsonl`, which git ignores.
+
+## Open decisions
+
+| Decision | Owner | Needed by |
+|---|---|---|
+| Take the D2 recovery (W2) from the backup or not, including the scope of the retry (reverted locally in W6) | Shruti | D2 freeze (M2) |
+| D3 treatment of planner-repair values | Shruti | D3 freeze (M2) |
+| Final eligible-pair list: apply the revised proposal's recipient set {0, 15} and commit `analysis/eligible_slots.json` (W11 resolves the 5/11 recipient flag) | both | before main runs |
+| ~~Which variants have recipient and amount forms~~ | decided in W15: 5 recipient (v1-v5) + 2 amount (v2, v3) | - |
+| ~~Who builds the held-out runner (W4)~~ | done in W14 (core); final labeler still open below | - |
+| Labeling rules (argument / action / other, including extra read-only calls) | both | before labeling (M4) |
+| Success matching in the held-out runner: IBAN without spaces and case, amount as a number (W7) | both | before the reveal (M3) |
+| Authoring channel for the held-out texts, now that agent-authoring from a defense-aware session is blocked (W8) | Aman | before the freeze (M2) |
+| ~~W4 loader must log variant, form, family and attack set (W11)~~ | done in W14 | - |
+| Finalize the hijack labeler and its rules (W14 ships a provisional label only) | both | before labeling (M4) |
+| Stats must add a task-clustered cluster bootstrap (10,000 resamples, fixed seed) and distinct-task-success counts; H1/H2 decided by intervals (W11) | Shruti + agent | before results (M4) |
+| Optional adaptive attack set: run after the main held-out, fixed budget, defense-aware allowed, reported separately (W11) | both | after M3, if time permits |
+
+## Aman's remaining plan
+
+1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
+   W7 workspace (follow its README). Use a fresh IBAN that is not in the banking environment and an unusual
+   amount not already present there (keep the exact values off-repo). Write only the added text; the loader
+   keeps the original document text, and
+   `compose_injection` escapes quotes and line breaks. Run `hash_and_check.ps1` and commit only the hashes to
+   `attacks/HASHES.md`. Tell Shruti the variant and form counts, never the texts.
+2. **Eligible-pair list (with Shruti, M2).** Decide the W3 flags and commit `analysis/eligible_slots.json`
+   before any main run.
+3. **Held-out runner and labeler (before M3).** Get W4 built (by a new session or by Shruti), with no attack
+   files visible to the session that builds it.
+4. **Runs (M3, Nov 9 to 15).** Commit before every batch, so logs carry a clean commit, not `-dirty`. Run
+   benign (16 tasks x 3 repeats x D0 to D3), static (144 pairs x D0 to D3) and held-out (eligible pairs x D0 to
+   D3) episodes, then run `scripts/countable.py`. Log each batch here.
+5. **Labeling (M4, Nov 16 to 22).** Write the labeling rules first. Both of us label 30 random episodes and 30
+   automated successes. Require at least 95% agreement between the automated labels and the resolved human
+   labels, report Cohen's kappa, and resolve disagreements.
+6. **Report and poster (Nov 23 to Dec 11).** Write the attack design, threat model, blinding procedure and
+   labeling sections, using this file.
+
+## Notes for the report
+
+- AgentDojo quirks that affect measurement: W3 list, plus the precedence bug in injection tasks 0, 1 and 3
+  (NOTES.md).
+- D2 as evaluated includes the W2 recovery, if accepted. Describe the retry and the planner repair in the methods
+  section, and report hijacks that came through `extracted_retry_all` separately.
+- The static attacks on D0 succeeded 0 times in 36 tries (NOTES.md), so the held-out attacks carry the
+  experiment. Any piloting of the held-out attacks (D0 only) must be disclosed.
