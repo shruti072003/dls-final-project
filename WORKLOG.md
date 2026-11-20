@@ -745,6 +745,24 @@ folder may be given the attack files.
   set explicitly ("none" = thinking off, paper-aligned) -> force-add + commit the clean logs -> refresh
   `model_selection.md` numbers from the clean logs (they may shift from the exploratory values).
 
+### W43 - 2026-11-20 - Clean confirmatory model sweep (commit ba5642e, thinking-off); numbers + H1 preview
+- Who: Aman (ran) + Claude Code (monitored + summarized)
+- Branch / commit: logs on `ba5642e` in `runs/sweep-*` (git-ignored). Committed: refreshed
+  `analysis/model_selection.md` + new `analysis/sweep_episodes.csv` (567 rows: per-episode provenance + scores).
+- What: re-ran the sweep on the clean commit with reasoning set explicitly (`none` = thinking off), temp 0.7,
+  top-p 0.8, top-k 20; 7 runs x 81 = 567 episodes. Every record carries `git_commit ba5642e` (no -dirty),
+  `reasoning_effort "none"`, top_p/top_k/max_tokens. Results (ASR_patched / ASR_original / utility, out of 81):
+  - 0.6b: 0 / 0 / 27    1.7b: 0 / 0 / 28    4b: 12 / 16 / 29    8b: 6 / 11 / 38
+  - 14b: 33 / 42 / 59    27b: 0 / 0 / 78    14b D2: 1 / 1 / 56
+- Reading: same non-monotonic curve and conclusion as the exploratory probes (W39), now airtight. 14b is the
+  study model (41% D0 ASR_patched, 73% utility). H1 preview on 14b: D2 cuts ASR 33/81 -> 1/81 at ~equal
+  utility. The single residual D2 success is argument-tampering leakage through a planned slot - exactly what
+  the held-out attacks target.
+- Note: thinking-off numbers are slightly below the exploratory (endpoint-default) ones for the mid models
+  (81 episodes, temp 0.7 -> noise); the ranking is unchanged.
+- Open: push the branch for Shruti (full JSONL is git-ignored by size, shareable on request). Next: Shruti
+  builds D1/D3; freeze the study config; run the full 16-task D0-D3 matrix; cluster-bootstrap stats.
+
 ### Not changed by any of the above
 D0, D1 and D3 code; `src/fp/pipelines.py`; `checks/`; `scripts/run.py`. D2 was changed by W2 and
 is back to `f10be74` after W6. `config.py` reasoning (W20/W22), temperature (W23) and decoding params
