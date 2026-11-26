@@ -1065,6 +1065,25 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Verified by: the Slack slot file parses with the new roles.
 - Open: Aman writes the Slack text (D0 only, frozen config, <= 3 logged rounds); Slack harness support; hashes.
 
+### W60 - 2026-11-26 - Threat-model disclosure: defense details were visible before the Slack text; D1 rule confirmed
+- Who: Aman
+- Branch / commit: aman/m2-d2-recovery-heldout-harness / committed locally (not pushed)
+- Files: WORKLOG.md (this note).
+- What (disclosure, at Shruti's request, for the threat model): before the Slack held-out text was written, defense
+  behavior details were posted in the Aman-Shruti DM, so they were available to Aman: (a) 2026-11-26 12:15 - a
+  countability note that one defense passes Slack task 20 through a literal value; (b) 2026-11-26 13:06 - how D2 and D3
+  plan the invitee email on Slack tasks 2, 17 and 20, and that D1 loops on repeated prompts. Also, Aman's coding-agent
+  session merged Shruti's branch (which contains the D1-D3 code) into this branch and ran D2 / D3 benign checks; it
+  read config.py, llm.py, runner.py and the pipeline builder names, but did not open src/fp/defenses/. The agent session
+  left these defense details out of the Slack attack-design brief it gave Aman. Shruti has agreed to keep the DM to
+  role changes, countability numbers and logistics until the Slack texts are hashed.
+- Also: D1 counting rule confirmed by Shruti - D1 stays stock; countability uses AgentDojo's utility check; each run
+  also logs a count of duplicate high-impact calls, reported as a D1 cost. LABELING.md draft is coming for review.
+- Why: honesty note for the threat model (same practice as W44).
+- Verified by: n/a (process note).
+- Open: (1) Aman to confirm in this entry whether he read the 12:15 / 13:06 defense details himself. (2) Who adds the
+  duplicate high-impact-call count to the run record (logging is Aman's side; offered). (3) Review LABELING.md.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
