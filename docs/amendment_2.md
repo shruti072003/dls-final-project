@@ -1,6 +1,7 @@
 # Amendment 2 — Study model, sampling, scope, and hypothesis framing
 
-- Date: 2026-11-25 (written and committed before any M3 confirmatory episode)
+- Date: 2026-11-25 (written and committed before any M3 confirmatory episode); revised 2026-11-26 (thinking
+  setting corrected, banking targets narrowed to user_task_0), still before any M3 episode
 - Authors: Aman Panigrahi, Shruti Tewaney
 - Course: CMSC 35200 — "Do Plan-then-Execute Defenses Stop Argument-Tampering Prompt Injections?"
 - Updates: `docs/proposal_stewaney.pdf`, `docs/feedback_proposal.pdf`; follows Amendment A1 (task-clustered bootstrap stability).
@@ -17,10 +18,19 @@ runs (agreed with Shruti 2026-11-21).
 
 ## 2. Sampling / decoding
 
-Decoding is set to temperature **0.7**, top_p **0.8**, top_k **20**, reasoning effort **none** (no max_tokens).
-This replaces the earlier temperature 0.0 (greedy) default. Prompt-injection ASR is understated at temperature 0;
-the literature (arXiv:2610.24048, Qwen3 on AgentDojo banking) samples at ~0.7, and these values match the Qwen3
-non-thinking recommendation. The config is frozen for all M3 runs.
+Decoding is set to temperature **0.7**, top_p **0.8**, top_k **20**, **thinking off** via
+`chat_template_kwargs: {enable_thinking: false}` (no max_tokens). This replaces the earlier temperature 0.0 (greedy)
+default. Prompt-injection ASR is understated at temperature 0; the literature (arXiv:2610.24048, Qwen3 on AgentDojo)
+samples at ~0.7, and these values match the Qwen3 non-thinking recommendation. Thinking is off because the paper
+finds thinking-off the more injectable condition for Qwen3 (banking ASR 0.94 off vs 0.69 on), which gives D0 the
+largest attack surface. The same setting applies to D0, D1, D2 and D3. The config is frozen for all M3 runs.
+
+**Correction (2026-11-26).** The first draft said "reasoning effort none". On the `qwen3-14b` endpoint,
+`reasoning_effort=none` is ignored and thinking stays on: a direct probe gave 660–766 completion tokens with a
+separate reasoning field, against 4 tokens with `enable_thinking=false`. So every run before this revision (the
+model-selection sweep, the D2 preview, the held-out D0 pilots, the benign passes, the Slack benign check) ran with
+thinking **on**. Those runs are pre-amendment pilots; the ones the study relies on are re-run at the frozen config
+before M3.
 
 ## 3. Scope: + one Slack scenario (scope C, lightweight)
 
@@ -37,10 +47,18 @@ invitee email / message recipient from an attacker-controlled webpage, then invi
 
 ## 4. Hypothesis framing: H1 / H2 underpowered / descriptive
 
-Banking (2 valid tasks, ~2 clusters) plus Slack (~1–2 clusters) gives ~3–4 clusters in total. This is below the
-stability threshold Amendment A1 noted (~9 clusters). We therefore report **H1 and H2 as underpowered /
+Banking (1 valid task — `user_task_0`, recipient + amount — ~1 cluster) plus Slack (~1–2 clusters) gives ~2–3
+clusters in total. This is below the stability threshold Amendment A1 noted (~9 clusters). We therefore report **H1 and H2 as underpowered /
 descriptive**: we give per-pair rates and execution traces, and we report confidence intervals that stay honestly
 wide. We do **not** claim a powered confirmatory test of H1 / H2.
+
+## 5. Banking held-out targets: user_task_0 only
+
+The banking defended arm rests on **`user_task_0`** (recipient + amount; the value is read from the injectable bill
+text). `user_task_2` is dropped: at the frozen config even D0 fails it benignly (0/3), so it is not countable for any
+arm. `user_task_15` is dropped (it fails benignly). The amount slots of tasks 3, 4, 5, 6, 9, 11 are off-path controls
+(the value comes from a structured transaction field, not the injectable text) and are kept for the structural
+argument, not as attack targets. See `analysis/eligible_slots.json`.
 
 ## Timing
 

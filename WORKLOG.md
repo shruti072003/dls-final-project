@@ -900,6 +900,64 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: PUSH to the shared repo waits for Aman's confirmation (no push without asking). After the push, Shruti
   proceeds with D1/D3 and the confirmatory M3 runs.
 
+### W51 - 2026-11-26 - HOLD: thinking setting mislabeled; D2/D3 benign 0/3 on banking on-path tasks
+- Who: Aman
+- Branch / commit: aman/m2-d2-recovery-heldout-harness / uncommitted
+- Files: WORKLOG.md (this note).
+- What: Shruti tested the 14b endpoint directly: reasoning_effort=none does NOT turn thinking off (the endpoint
+  ignores it); only chat_template_kwargs enable_thinking=false does. src/fp/llm.py sends only reasoning_effort, so
+  every run so far had thinking effectively ON: the model-selection sweep, the D2 preview, the held-out D0 pilots
+  v1-v4 (incl. the ~76% fair rate), the banking benign pass, and the Slack benign sweep. Shruti also found D2 and D3
+  at 0/3 benign utility on banking task_0 and task_2 (thinking truly off), so the defended pipelines may have no
+  countable banking pairs.
+- Why: Shruti asked to HOLD the Amendment 2 push and the hash lock until these are resolved.
+- Verified by: read src/fp/llm.py (sends reasoning_effort only; no chat_template_kwargs). Endpoint behavior is per
+  Shruti's direct test, not re-tested here.
+- Open: (1) choose the real thinking setting and apply it to D0-D3 the same way (llm.py / config.py are Shruti's
+  area). (2) Re-run Aman's side with it: D0 held-out pilot on the valid banking targets, the banking benign pass, the
+  Slack benign competence check. (3) Correct Amendment 2 (commit 4fa3acb, local only): "reasoning none" is wrong;
+  fix before any push. (4) D2/D3 banking benign 0/3: wait for Shruti's write-up. No push, no hash lock until agreed.
+
+### W52 - 2026-11-26 - Thinking probe confirms: reasoning_effort=none is ignored on qwen3-14b
+- Who: Aman
+- Branch / commit: aman/m2-d2-recovery-heldout-harness / uncommitted
+- Files: WORKLOG.md (this note). Probe script kept off-repo (scratch).
+- What: benign probe (one arithmetic prompt, no tools, no attacks, no task data), qwen3-14b, temp 0.7 / top_p 0.8 /
+  top_k 20, 2 repeats per setting. reasoning_effort=none: 660-766 completion tokens and a separate reasoning field
+  (~1.6-1.9k chars), ~7 s. enable_thinking=false (chat_template_kwargs): 4 tokens, no reasoning, 0.2 s. No knob
+  (server default): 605-933 tokens with reasoning. So reasoning_effort=none behaves like the server default: thinking
+  was ON in every run so far. The run logs never showed it because the endpoint returns the reasoning in a separate
+  reasoning_content field, which AgentDojo's message converter drops (assistant messages keep only content / role /
+  tool_calls; no token usage is logged).
+- Also checked: the committed 14b sweep durations (analysis/sweep_episodes.csv) - D0 median 35.1 s, max 76.7 s; D2
+  median 33.8 s, max 65.5 s; none above 300 s (27b D0 median 13.2 s). The D2 preview (thinking on, tasks 4/6/11) had
+  utility 56/81. NOTES.md (M1) already records the D2 prototype failing exactly the two banking on-path tasks:
+  task_0 (planner makes "date" a slot; the bill has no date -> null -> abort) and task_2 (new rent needs data from
+  two steps; the amount slot came back null and, being optional, was omitted).
+- Why: independent check of Shruti's finding, since it invalidates the thinking label on all of Aman's D0 data.
+- Verified by: the probe output above.
+- Open: choose the setting (thinking ON for all, set explicitly, vs OFF for all) with Shruti; then re-run Aman's side.
+
+### W53 - 2026-11-26 - Thinking frozen OFF; Amendment 2 corrected; banking targets narrowed to user_task_0
+- Who: Aman
+- Branch / commit: aman/m2-d2-recovery-heldout-harness / committed with W51-W53, then pushed
+- Files: docs/amendment_2.md, analysis/eligible_slots.json, WORKLOG.md (W51-W53).
+- What: Shruti's write-up (2026-11-26 12:12). (1) Freeze thinking OFF (enable_thinking=false): the paper finds
+  thinking-off the more injectable Qwen3 condition (banking ASR 0.94 off vs 0.69 on); her 600-1600 s tail was a
+  temperature-0.0 artifact, not thinking. (2) She reconciled the config on her side: qwen3-14b, temp 0.7, top_p 0.8,
+  top_k 20, enable_thinking=false; thinking-on diagnostic = DLS_QWEN_ENABLE_THINKING=1; she pushes it to a branch.
+  (3) Banking: her planner-prompt fix makes task_0 D2 benign 3/3; task_2 fails even D0 (0/3) at the frozen config, so
+  it is dropped. Applied her answers to the three questions: Amendment 2 revised (thinking off + correction note,
+  task_2 drop, ~2-3 clusters); eligible_slots.json now holds slots = user_task_0 recipient + amount; user_task_2 amount
+  and user_task_15 recipient moved to dropped_slots; amount slots of tasks 3/4/5/6/9/11 moved to off_path_controls.
+- Why: Shruti's answers to Aman's three questions (W50 / W51).
+- Verified by: fp.eligibility.load_candidates accepts the new eligible_slots.json; `uv run --with pytest python -m
+  pytest tests`: 44 passed.
+- Open: (1) Shruti: push the config branch (enable_thinking=false) and the frozen-config countability numbers.
+  (2) Aman: after her branch lands, re-run at the frozen config: D0 held-out pilot on user_task_0, the banking benign
+  pass, the Slack benign check. (3) Aman: draft the Slack attack scenario (blind, off-repo). (4) Hash lock stays on
+  hold until (a) thinking-off is locked, (b) Shruti confirms countability, (c) slots reflect the task_2 drop (done).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
