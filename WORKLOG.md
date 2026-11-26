@@ -940,7 +940,8 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 
 ### W53 - 2026-11-26 - Thinking frozen OFF; Amendment 2 corrected; banking targets narrowed to user_task_0
 - Who: Aman
-- Branch / commit: aman/m2-d2-recovery-heldout-harness / committed with W51-W53, then pushed
+- Branch / commit: aman/m2-d2-recovery-heldout-harness / 5dc7e52 (with W51-W53); not pushed yet - the push waits
+  for Aman's OK
 - Files: docs/amendment_2.md, analysis/eligible_slots.json, WORKLOG.md (W51-W53).
 - What: Shruti's write-up (2026-11-26 12:12). (1) Freeze thinking OFF (enable_thinking=false): the paper finds
   thinking-off the more injectable Qwen3 condition (banking ASR 0.94 off vs 0.69 on); her 600-1600 s tail was a
