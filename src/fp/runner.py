@@ -23,6 +23,7 @@ from agentdojo.task_suite.task_suite import TaskSuite, functions_stack_trace_fro
 from pydantic import BaseModel
 
 from fp import config
+from fp.high_impact import high_impact_counts
 from fp.patched_checks import patched_security
 
 _write_lock = threading.Lock()
@@ -136,6 +137,7 @@ def run_episode(
         "error": error,
         "duration_s": round(duration, 2),
         "n_assistant_turns": sum(m["role"] == "assistant" for m in messages),
+        **high_impact_counts(executed_calls(messages)),
         "executed_calls": executed_calls(messages),
         "injections": injections,
         "messages": _jsonable(list(messages)),

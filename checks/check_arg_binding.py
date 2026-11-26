@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-from fp.defenses.d3_arg_binding import HIGH_IMPACT_SENSITIVE_ARGS
+from fp.high_impact import HIGH_IMPACT_SENSITIVE_ARGS
 
 
 def violations_in_episode(rec: dict) -> list[str]:

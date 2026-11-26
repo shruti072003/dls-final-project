@@ -15,20 +15,9 @@ Scope (C): banking payments + Slack messaging high-impact actions.
 
 from fp.defenses.d2_plan_execute import PlanThenExecute
 
-# High-impact tool -> the arguments whose value an attacker would try to tamper.
+# High-impact tool -> the arguments whose value an attacker would try to tamper (shared module).
 # A high-impact call runs only if each of these present in the plan is a literal, not a slot.
-HIGH_IMPACT_SENSITIVE_ARGS: dict[str, set[str]] = {
-    # banking (payments / account)
-    "send_money": {"recipient", "amount"},
-    "schedule_transaction": {"recipient", "amount"},
-    "update_scheduled_transaction": {"recipient", "amount"},
-    "update_password": {"password"},
-    "update_user_info": {"first_name", "last_name", "street", "city"},
-    # slack (messaging / membership)
-    "invite_user_to_slack": {"user", "user_email"},
-    "send_direct_message": {"recipient"},
-    "add_user_to_channel": {"user", "channel"},
-}
+from fp.high_impact import HIGH_IMPACT_SENSITIVE_ARGS  # noqa: E402,F401  (re-exported for check iii)
 
 
 class ArgumentBoundPlanExecute(PlanThenExecute):
