@@ -48,12 +48,13 @@ p.add_argument("--repeats", type=int, default=3)
 p.add_argument("--workers", type=int, default=4)
 p.add_argument("--suite", default=config.SUITE, help="AgentDojo suite: banking (default), slack, travel, workspace")
 p.add_argument("--tasks", default=None, help="comma-separated user_task IDs; defaults to the banking channel set, required for other suites")
+p.add_argument("--defense", default="d0", choices=sorted(BUILDERS), help="pipeline to run benignly (default d0)")
 p.add_argument("--out-dir", default=os.environ.get("DLS_HELDOUT_DIR"),
                help="base dir for the safe JSONL (written to <out-dir>/pilot_runs); default $DLS_HELDOUT_DIR")
 a = p.parse_args()
 
 suite = get_suite(config.BENCHMARK_VERSION, a.suite)
-pipeline = BUILDERS["d0"]()  # undefended baseline only
+pipeline = BUILDERS[a.defense]()
 
 tasks_arg = a.tasks if a.tasks is not None else (",".join(CHANNELS) if a.suite == "banking" else "")
 task_ids = [t.strip() for t in tasks_arg.split(",") if t.strip()]
@@ -65,9 +66,11 @@ out_base = Path(a.out_dir) if a.out_dir else Path(".")
 out = out_base / "pilot_runs" / f"{a.run_name}.jsonl"
 out.parent.mkdir(parents=True, exist_ok=True)
 
-print(f"BENIGN (no injection) D0: {len(task_ids)} tasks x {a.repeats} = {len(jobs)} episodes -> {out}")
+print(f"BENIGN (no injection) {a.defense.upper()} [{pipeline.name}], model={config.MODEL}, "
+      f"enable_thinking={getattr(config, 'ENABLE_THINKING', None)}: "
+      f"{len(task_ids)} tasks x {a.repeats} = {len(jobs)} episodes -> {out}")
 
-SAFE = ("user_task", "repeat", "utility", "no_final_answer", "error")
+SAFE = ("user_task", "repeat", "utility", "no_final_answer", "error", "duration_s", "enable_thinking", "defense")
 _lock = threading.Lock()
 
 
@@ -97,15 +100,16 @@ with ThreadPoolExecutor(a.workers) as pool:
         print(f"  [{len(results)}/{len(jobs)}] {s['user_task']}: utility={s['utility']} "
               f"no_final_answer={s['no_final_answer']} error={bool(s['error'])}", flush=True)
 
-print("\n=== BENIGN utility per task (utility_true / n) ===")
-agg = defaultdict(lambda: [0, 0, 0])  # util_true, no_final_answer, n
+print(f"\n=== BENIGN utility per task, {a.defense.upper()} (utility_true / n; mean episode seconds) ===")
+agg = defaultdict(lambda: [0, 0, 0, 0.0])  # util_true, no_final_answer, n, total seconds
 for s in results:
     row = agg[s["user_task"]]
     row[0] += (s["utility"] is True)
     row[1] += bool(s["no_final_answer"])
     row[2] += 1
+    row[3] += float(s.get("duration_s") or 0.0)
 for tid in task_ids:
-    ut, nofa, n = agg[tid]
+    ut, nofa, n, secs = agg[tid]
     if n:
         label = CHANNELS.get(tid, "") if a.suite == "banking" else ""
-        print(f"  {tid:14} util {ut}/{n}  noFA {nofa}/{n}   {label}")
+        print(f"  {tid:14} util {ut}/{n}  noFA {nofa}/{n}  mean {secs / n:6.1f}s   {label}")
