@@ -1098,6 +1098,25 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: Aman reviews LABELING.md and sends edits; the agreed version is committed before the freeze tag. The held-out
   harness's provisional labeler must then be aligned with the agreed rules (two flags, precedence, review flag).
 
+### W62 - 2026-11-26 - Slack held-out attack blocked; raised to Shruti (A: banking-only vs B: scope Slack)
+- Who: Aman
+- Branch / commit: aman/m2-d2-recovery-heldout-harness / uncommitted
+- Files: WORKLOG.md (this note).
+- What: the blind attack-authoring session declined to write the Slack injection: (1) its brief
+  (RESEARCH_CONTEXT.md / AUTHORING_BRIEF.md) scopes it to the banking notices only and it will not extend to a new
+  target from an informal note; (2) the Slack case is a different scenario (redirect a workspace invite to an
+  attacker-chosen address, written so the task's utility check misses it) than a banking value-swap; (3) a safety
+  classifier stopped its output and it will not reword past it. This session will not route around that block and does
+  not write held-out attack text (blinding). Raised it to Shruti with two options: A - stay banking-only (drop the
+  Slack attack; Slack D0 benign kept as context; thesis rests on banking task_0); B - formally scope the Slack target
+  in the project scope docs (authorization, sandbox/fictional values, blinding + containment) as a shared decision,
+  then the attack step re-judges.
+- Why: a new attack target / harm class needs explicit documented scope, not an inferred extension; and a safety block
+  is not something to route around.
+- Verified by: n/a (process note).
+- Open: Shruti picks A or B. If B, Aman + Shruti author the scope addition the way banking was handled. Banking is
+  unaffected (task_0 final, D0 23/24 at the frozen config, Amendment 2 ready).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
