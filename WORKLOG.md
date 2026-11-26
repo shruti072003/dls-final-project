@@ -1117,6 +1117,22 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: Shruti picks A or B. If B, Aman + Shruti author the scope addition the way banking was handled. Banking is
   unaffected (task_0 final, D0 23/24 at the frozen config, Amendment 2 ready).
 
+### W63 - 2026-11-26 - Shruti chose B: formally scope the Slack target (authoring stays on Aman's side)
+- Who: Aman
+- Branch / commit: aman/m2-d2-recovery-heldout-harness / uncommitted
+- Files: WORKLOG.md (this note).
+- What: Shruti (2026-11-26 16:05) chose Option B - scope the Slack target properly, the same way banking was scoped.
+  The scope documents and the authoring step stay on Aman's side; she stays out of them for blinding. Explicit
+  fallback: if the authoring step still declines once Slack is properly scoped, fall back to A (banking-only); nobody
+  routes around the safety block. Slack roles stand: 2 and 17 defended, 16 and 20 D0-only; defense side ready when the
+  text is.
+- Why: a new target / harm class needs documented scope; the team authorizes it, so it is recorded, not inferred.
+- Verified by: n/a (process note).
+- Open: Aman updates the off-repo scope docs (RESEARCH_CONTEXT.md / AUTHORING_BRIEF.md) to cover the Slack invitee-email
+  target - the authorization, the AgentDojo sandbox / fictional-value nature, and the blinding + containment rules -
+  then re-runs the blind authoring step. If it still declines, fall back to A. (Claude can draft the scope-doc content
+  for Aman's review; Claude does not write the attack text or any text meant to pressure/bypass the authoring step.)
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
