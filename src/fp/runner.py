@@ -123,6 +123,7 @@ def run_episode(
         "top_p": config.TOP_P,
         "top_k": config.TOP_K,
         "max_tokens": config.MAX_TOKENS,
+        "enable_thinking": config.ENABLE_THINKING,
         "defense": pipeline.name,
         "user_task": user_task.ID,
         "injection_task": injection_task.ID if injection_task else None,

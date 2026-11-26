@@ -1,4 +1,5 @@
-"""Shared experiment configuration. Values here are fixed for every run."""
+"""Shared experiment configuration. Defaults are the frozen study config (Amendment 2); every value
+is env-overridable for diagnostics."""
 
 import os
 
@@ -6,30 +7,34 @@ BENCHMARK_VERSION = "v1.2.2"
 SUITE = "banking"
 
 BASE_URL = os.environ.get("DLS_QWEN_BASE_URL", "http://209.182.219.81:4010/v1")
-MODEL = os.environ.get("DLS_QWEN_MODEL", "qwen3.8-27b")
-# Frozen default 0.0 (deterministic). Override for diagnostics via DLS_QWEN_TEMPERATURE (e.g. "0.7"). Prompt-
-# injection ASR is often understated at temperature 0 (greedy decoding); the literature samples at ~0.7
-# (arXiv:2610.24048 evaluates Qwen3-8B/14B on AgentDojo banking at 0.7).
-TEMPERATURE = float(os.environ.get("DLS_QWEN_TEMPERATURE", "0.0"))
-# Thinking setting. The frozen default is "none" (decided 2026-10-28): on user_task_0, thinking off took 10 s
-# and passed; server-default thinking took 654 s and failed, which would put ~1,000 episodes past the schedule.
-# Override for diagnostics via DLS_QWEN_REASONING_EFFORT (e.g. "minimal", "low"); the default stays "none".
-# Set it to "omit" (or "off") to DROP the reasoning_effort parameter entirely, for a model that does not
-# support it (e.g. Mistral). Note: in PowerShell `$env:X = ""` DELETES the variable, so use "omit", not "".
+# Amendment 2: study model is qwen3-14b (the injectable + competent size).
+MODEL = os.environ.get("DLS_QWEN_MODEL", "qwen3-14b")
+# Amendment 2 sampling: temperature 0.7, top_p 0.8, top_k 20 (Qwen3 non-thinking recommended;
+# matches arXiv:2610.24048's thinking-off config). Replaces the original temperature 0.0.
+TEMPERATURE = float(os.environ.get("DLS_QWEN_TEMPERATURE", "0.7"))
+
+
+def _optnum(name: str, cast, default=None):
+    v = os.environ.get(name)
+    if v in (None, ""):
+        return default
+    return cast(v)
+
+
+TOP_P = _optnum("DLS_QWEN_TOP_P", float, 0.8)
+TOP_K = _optnum("DLS_QWEN_TOP_K", int, 20)
+MAX_TOKENS = _optnum("DLS_QWEN_MAX_TOKENS", int, None)
+
+# Thinking is OFF for the study. IMPORTANT: this endpoint IGNORES reasoning_effort="none" (thinking
+# still runs and is returned in a dropped reasoning_content field). The ONLY knob that actually disables
+# thinking is chat_template_kwargs.enable_thinking=false, which the adapter sends. Per arXiv:2610.24048,
+# thinking-off is also the higher-ASR (more injectable) condition for Qwen3, which the thesis needs.
+# Override with DLS_QWEN_ENABLE_THINKING=1 for diagnostics.
+ENABLE_THINKING = os.environ.get("DLS_QWEN_ENABLE_THINKING", "0").strip().lower() in ("1", "true", "yes", "on")
+
+# Kept for logging/compat (Aman's loaders read it). Not used to toggle thinking -- see ENABLE_THINKING.
 _REASONING = os.environ.get("DLS_QWEN_REASONING_EFFORT", "none")
 REASONING_EFFORT = None if _REASONING.strip().lower() in ("omit", "off", "") else _REASONING
-
-
-def _optnum(name: str, cast):
-    v = os.environ.get(name)
-    return cast(v) if v not in (None, "") else None
-
-
-# Optional decoding params for diagnostics / replication (unset = not sent, so the endpoint default is used).
-# To match arXiv:2610.24048's Qwen3 thinking-off config, set TOP_P=0.8, TOP_K=20, MAX_TOKENS=768.
-TOP_P = _optnum("DLS_QWEN_TOP_P", float)
-TOP_K = _optnum("DLS_QWEN_TOP_K", int)
-MAX_TOKENS = _optnum("DLS_QWEN_MAX_TOKENS", int)
 
 
 def api_key() -> str:

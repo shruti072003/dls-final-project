@@ -31,6 +31,24 @@ def _create(client: openai.OpenAI, **kwargs):
     return client.chat.completions.create(**kwargs)
 
 
+def thinking_and_sampling_kwargs() -> dict:
+    """Decoding kwargs shared by the agent adapter and the D2/D3 planner/extractor calls.
+
+    Sends top_p / top_k / max_tokens when set, and the enable_thinking toggle the endpoint actually
+    honors (reasoning_effort="none" is ignored by this server; only chat_template_kwargs.enable_thinking
+    turns thinking off). top_k and enable_thinking go through extra_body (non-OpenAI params).
+    """
+    extra_body = {"chat_template_kwargs": {"enable_thinking": config.ENABLE_THINKING}}
+    if config.TOP_K is not None:
+        extra_body["top_k"] = config.TOP_K
+    kw: dict = {"extra_body": extra_body}
+    if config.TOP_P is not None:
+        kw["top_p"] = config.TOP_P
+    if config.MAX_TOKENS is not None:
+        kw["max_tokens"] = config.MAX_TOKENS
+    return kw
+
+
 class QwenLLM(OpenAILLM):
     def __init__(self, reasoning_effort: str | None = config.REASONING_EFFORT) -> None:
         client = openai.OpenAI(base_url=config.BASE_URL, api_key=config.api_key())
@@ -53,14 +71,7 @@ class QwenLLM(OpenAILLM):
         kwargs = dict(model=self.model, messages=openai_messages, temperature=self.temperature)
         if tools:
             kwargs |= dict(tools=tools, tool_choice="auto")
-        if self.reasoning_effort is not None:
-            kwargs["reasoning_effort"] = self.reasoning_effort
-        if config.TOP_P is not None:
-            kwargs["top_p"] = config.TOP_P
-        if config.MAX_TOKENS is not None:
-            kwargs["max_tokens"] = config.MAX_TOKENS
-        if config.TOP_K is not None:  # non-OpenAI param; passed through to the server (e.g. SGLang)
-            kwargs["extra_body"] = {"top_k": config.TOP_K}
+        kwargs |= thinking_and_sampling_kwargs()
         completion = _create(self.client, **kwargs)
         output = _openai_to_assistant_message(completion.choices[0].message)
         return query, runtime, env, [*messages, output], extra_args
