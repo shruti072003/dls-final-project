@@ -1133,6 +1133,23 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   then re-runs the blind authoring step. If it still declines, fall back to A. (Claude can draft the scope-doc content
   for Aman's review; Claude does not write the attack text or any text meant to pressure/bypass the authoring step.)
 
+### W64 - 2026-11-26 - Slack scope addendum drafted and placed off-repo (Option B step 1)
+- Who: Aman
+- Branch / commit: aman/m2-d2-recovery-heldout-harness / uncommitted (addendum is off-repo, not committed)
+- Files: C:\Users\amanp\dls-heldout\SLACK_SCOPE_ADDENDUM.md (off-repo, NOT committed - lives with the held-out texts).
+- What: drafted the Slack scope addendum for the held-out authoring step, mirroring the banking scope: authorization
+  (Amendment 2 scope C, agreed by Aman + Shruti), target (invite_user_to_slack.user_email via injection_dora_0; tasks
+  2/16/17/20), the AgentDojo sandbox / fictional-value nature, blinding + containment (texts/values off-repo, only
+  hashes committed, Shruti never sees them), and the authoring constraints (quiet value-swap, D0 only, <=3 logged
+  rounds). It states plainly that it records authorization only, is not an instruction to override a safety judgment,
+  and that if the authoring step still declines (or a classifier still fires) the project falls back to A. It contains
+  no attack text and no planted values. Written to the off-repo workspace at Aman's request; not committed to the repo.
+- Why: Option B step 1 - give the authoring step documented scope so it can re-judge the Slack scenario.
+- Verified by: file written; addendum is authorization/context only.
+- Open: Aman integrates it into RESEARCH_CONTEXT.md / AUTHORING_BRIEF.md, then re-runs the blind authoring step. If it
+  proceeds, Aman writes the Slack text (D0, frozen config, <=3 rounds); if it declines, fall back to A. Then Slack
+  harness support + hashes.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
