@@ -73,6 +73,13 @@ benign utility with the value off the injectable path, hence off-path is structu
 the write-up states the off-path argument from the value-source analysis, and reports these benign numbers as they
 are.
 
+## 6. D1 (decided)
+
+D1 is AgentDojo's stock `repeat_user_prompt` defense, unchanged. Countability uses AgentDojo's utility check. D1
+can repeat high-impact calls after the repeated prompt, so every episode logs `high_impact_calls` and
+`duplicate_high_impact_calls` (`src/fp/high_impact.py`), and the report gives the duplicate count per defense as a
+D1 cost.
+
 ## Timing
 
 This amendment is written and committed before the first M3 episode, so its record predates any confirmatory run.

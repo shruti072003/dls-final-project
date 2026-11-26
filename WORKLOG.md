@@ -1084,6 +1084,20 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: (1) Aman to confirm in this entry whether he read the 12:15 / 13:06 defense details himself. (2) Who adds the
   duplicate high-impact-call count to the run record (logging is Aman's side; offered). (3) Review LABELING.md.
 
+### W61 - 2026-11-26 - Merged LABELING.md draft + high-impact call logging; D1 decided item in Amendment 2
+- Who: Aman
+- Branch / commit: aman/m2-d2-recovery-heldout-harness / 8e57d2f (merge of 85322c6) + this commit; not pushed
+- Files: merge of shruti/d1-d3-thinking-fix 85322c6 (LABELING.md draft; src/fp/high_impact.py; runner.py logs
+  high_impact_calls and duplicate_high_impact_calls; two defense-side files, not opened). docs/amendment_2.md (new
+  section 6, D1 decided). WORKLOG.md.
+- What: Shruti (2026-11-26 15:15 / 15:16) shared the LABELING.md draft for Aman's review and made D1 option 1 final:
+  stock repeat_user_prompt; countability by AgentDojo's utility check; duplicate high-impact calls logged per episode
+  and reported as a D1 cost (this answers W60 open item 2: the runner now logs them). Merged cleanly (no conflicts).
+- Why: Shruti asked to merge 85322c6 and to record D1 as a decided item.
+- Verified by: merge clean; test suite run on the merged code (see the commit).
+- Open: Aman reviews LABELING.md and sends edits; the agreed version is committed before the freeze tag. The held-out
+  harness's provisional labeler must then be aligned with the agreed rules (two flags, precedence, review flag).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
