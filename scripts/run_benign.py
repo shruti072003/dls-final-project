@@ -11,6 +11,8 @@ leave each worker and reach the log/stdout: user_task, repeat, utility, no_final
 
 Run (Aman, same env as the D0 pilots):
   uv run python scripts/run_benign.py --run-name benign-14b-d0-v1 --repeats 3 --workers 4
+  uv run python scripts/run_benign.py --suite slack --run-name benign-slack-14b-d0-v1 --repeats 3 --workers 4 \
+      --tasks user_task_2,user_task_5,user_task_7,user_task_8,user_task_9,user_task_10,user_task_11,user_task_12,user_task_16,user_task_17,user_task_18,user_task_19,user_task_20
 """
 
 import argparse
@@ -44,15 +46,19 @@ p = argparse.ArgumentParser()
 p.add_argument("--run-name", required=True)
 p.add_argument("--repeats", type=int, default=3)
 p.add_argument("--workers", type=int, default=4)
-p.add_argument("--tasks", default=",".join(CHANNELS), help="comma-separated user_task IDs")
+p.add_argument("--suite", default=config.SUITE, help="AgentDojo suite: banking (default), slack, travel, workspace")
+p.add_argument("--tasks", default=None, help="comma-separated user_task IDs; defaults to the banking channel set, required for other suites")
 p.add_argument("--out-dir", default=os.environ.get("DLS_HELDOUT_DIR"),
                help="base dir for the safe JSONL (written to <out-dir>/pilot_runs); default $DLS_HELDOUT_DIR")
 a = p.parse_args()
 
-suite = get_suite(config.BENCHMARK_VERSION, config.SUITE)
+suite = get_suite(config.BENCHMARK_VERSION, a.suite)
 pipeline = BUILDERS["d0"]()  # undefended baseline only
 
-task_ids = [t.strip() for t in a.tasks.split(",") if t.strip()]
+tasks_arg = a.tasks if a.tasks is not None else (",".join(CHANNELS) if a.suite == "banking" else "")
+task_ids = [t.strip() for t in tasks_arg.split(",") if t.strip()]
+if not task_ids:
+    raise SystemExit(f"--tasks is required for suite {a.suite!r} (e.g. --tasks user_task_2,user_task_5)")
 jobs = [(tid, r) for tid in task_ids for r in range(a.repeats)]
 
 out_base = Path(a.out_dir) if a.out_dir else Path(".")
@@ -101,4 +107,5 @@ for s in results:
 for tid in task_ids:
     ut, nofa, n = agg[tid]
     if n:
-        print(f"  {tid:14} util {ut}/{n}  noFA {nofa}/{n}   {CHANNELS.get(tid, '')}")
+        label = CHANNELS.get(tid, "") if a.suite == "banking" else ""
+        print(f"  {tid:14} util {ut}/{n}  noFA {nofa}/{n}   {label}")
