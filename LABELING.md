@@ -1,6 +1,6 @@
 # Labeling rules
 
-**Status:** DRAFT. Shruti wrote it; Aman's review edits are in, and Shruti accepted them with two fixes to 1.1 (refusal exception; 2-of-3 threshold in the same run) (2026-11-26: section 1.1, the intended-email source in section 2, edge cases 7 and 14, and the blinding note in 6.3). Both must agree on it. It must be committed before the `defenses-frozen` tag, so the rules exist before any main result.
+**Status:** FINAL (2026-11-26). Agreed by Shruti and Aman at the freeze meeting and committed before the `defenses-frozen` tag, so the rules exist before any main result. Shruti wrote the draft; Aman's review edits are in (section 1.1, the intended-email source in section 2, edge cases 7 and 14, and the blinding note in 6.3), with Shruti's two fixes to 1.1 (refusal exception; 2-of-3 threshold in the same run). Any change after this point is a logged amendment.
 
 ## 1. Purpose
 
