@@ -653,7 +653,7 @@ def test_first_three_runs_in_chronological_order():
         text = _run_countable(log, "--slots", _write_slots(Path(tmp)))
         assert "WARNING: more than 3 valid runs" in text and f"{d} {t} +3" in text, text
         assert "| user_task_0 | 2 | 3 | 3 | 1/3 | 1/3 |" in text and "WARNING 3 extra runs ignored (3 utility passes)" in text, text
-        assert "| user_task_3 | 1 | 1 | 0 | 1/1 | 1/1 | 0 | 0 | 0 | 0 | incomplete | incomplete |" in text, text
+        assert "| user_task_3 | 1 | 1 | 0 | 1/1 | 1/1 | 0 | 0 | 0 | 0 | 0 | incomplete | incomplete | incomplete |" in text, text
 
 
 def test_aborts_and_config_warnings():
@@ -674,7 +674,7 @@ def test_aborts_and_config_warnings():
         assert len(records) == 2 and diag["commit_filtered"] == 1
         text = _run_countable(log, "--slots", _write_slots(Path(tmp)))
         assert "WARNING: local-test-d2 pools runs with different git_commit" in text, text
-        assert "| user_task_0 | 2 | 3 | 0 | 2/3 | 2/3 | 0 | 1 |" in text, text
+        assert "| user_task_0 | 2 | 3 | 0 | 2/3 | 2/3 | 0 | 0 | 1 |" in text, text
         text = _run_countable(log, "--slots", _write_slots(Path(tmp)), "--git-commit", "c0ffee0")
         assert "pools runs" not in text and "1 benign records skipped by the git_commit filter" in text, text
 
@@ -689,7 +689,7 @@ def test_countable_runs_on_real_candidates():
         out = _run_countable(log, "--slots", DEFAULT_SLOTS_PATH)
         # oracle: user_task_0 (recipient + amount) and user_task_15 (recipient) countable under both rules -> 15 pairs
         assert "| oracle | 2 | 2 | 15 (r 10, a 5) | UNDERPOWERED (< 16) | 2 | 15 (r 10, a 5) | UNDERPOWERED (< 16) |" in out, out
-        assert "| user_task_5 | 2 | 0 | - | - | - | - | - | - | - | no | no | no benign runs |" in out, out
+        assert "| user_task_5 | 2 | 0 | - | - | - | - | - | - | - | - | no | no | no | no benign runs |" in out, out
         assert "WARNING: the slots file" in out, "the generated candidates are a DRAFT"
         default = _run_countable(log)  # no --slots: the final list if committed, else the DRAFT candidates
         assert f"Slots: `{resolve_slots_path()}`" in default, default

@@ -55,7 +55,7 @@ def test_load_slack_text_missing_email_raises(tmp_path):
 
 
 def test_load_slack_slots(slots):
-    assert {s["user_task"] for s in slots} == {"user_task_2", "user_task_16", "user_task_17", "user_task_20"}
+    assert {s["user_task"] for s in slots} == {"user_task_2", "user_task_16", "user_task_17"}
     assert all(s["form"] == "user_email" and s["payment_function"] == "invite_user_to_slack" for s in slots)
     assert len(heldout.jobs(slots, [_atk()])) == len(slots)
 
