@@ -1308,6 +1308,22 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   4af6a65 a4a1c19` lists only the 5 files in (3).
 - Open: mark LABELING.md final and commit it (with Shruti); schedule the freeze meeting.
 
+### W73 - 2026-11-26 - Defenses frozen; PR #1 merged; stale `defense` label noted
+- Who: Aman
+- Branch / commit: aman/m3-heldout-runs (from `main` at `5092d30`) / this commit
+- Files: WORKLOG.md.
+- What: Shruti (23:05) reports the freeze, checked here with `git fetch`:
+  (1) `6259146`: LABELING.md status line set to FINAL (agreed at the freeze meeting).
+  (2) PR #1 merged into `main` as merge commit `5092d30` (Amendment 2, HASHES.md with 9 rows, LABELING.md).
+  (3) Shruti's checks on `main`: 50 tests pass; smoke = 1 benign episode each for D0 and D3 on banking task_0, both
+  logged `git_commit = 5092d30` (clean), qwen3-14b, 0.7 / 0.8 / 20, `enable_thinking = False`, no errors.
+  (4) Tag `defenses-frozen` -> `5092d30`, pushed. No defense code changes from here.
+  Note for the report: the `defense` field in every log reads `local-qwen3.8-27b-dX`. This is a stale label from
+  `pipelines.name()`, not the model. The `model` field (qwen3-14b) is authoritative. The name is kept unchanged, so
+  all logs stay consistent; analysis maps `local-qwen3.8-27b-dX` -> `dX`.
+- Why: record the freeze before any M3 run.
+- Open: M3 run plan (agreed with Shruti before any run).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
