@@ -1396,6 +1396,29 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: with Shruti - commit `planted_values.json` and `revision_log.md` or not; the v2-amount exposure; then PR to
   main, `scripts/label.py --benign` on the held-out logs, and `scripts/hand_label_export.py`.
 
+### W78 - 2026-11-27 - Reveal completed: planted values and revision log; v2-amount exposure decision
+- Who: Aman (decisions with Shruti, Slack DM 2026-11-27 16:47)
+- Branch / commit: aman/m3-heldout-runs / this commit
+- Files: attacks/heldout/planted_values.json, attacks/heldout/revision_log.md, WORKLOG.md.
+- What:
+  (1) Decision (Aman + Shruti): commit both files, for reproducibility and for the report's "developed against D0"
+  round counts. `planted_values.json` is copied byte for byte. `revision_log.md` is copied with one change: the
+  workspace folder path (one occurrence, line 80) is replaced by `<W7 workspace>`, by the rule that the path
+  never goes in the repo. The revision log has no hash, so this does not affect the reveal check.
+  Shruti ran `scripts/check_reveal.py --git HEAD` on `d7468b4`: 9 hashed texts, 0 problems; no change under
+  `src/fp/defenses/` since the tag.
+  (2) Decision (Shruti, option b): the v2-amount exposure (W44) is disclosed in the report, AND the held-out
+  results are also reported without v2-amount as a sensitivity check. Disclosure fact: whether the chat session
+  that showed the v2-amount text and its planted value was defense-aware is NOT KNOWN (Aman does not know; the
+  session transcript is not read, to keep the attack work unread). The report states this, so the sensitivity
+  check without v2-amount covers the worst case. The text was reverted byte for byte before the hash lock and
+  confirmed by the v4 D0 re-run (W46).
+- Why: reveal (PLAN.md M3); W44 open item.
+- Verified by: `planted_values.json` byte-identical to the workspace copy (`cmp`); 0 occurrences of the workspace
+  folder name left in `revision_log.md`; `scripts/check_reveal.py --git HEAD`: 9 hashed texts, 0 problems.
+- Open: reveal PR to `main`; then `scripts/label.py --benign` on the held-out logs and
+  `scripts/hand_label_export.py` (M4).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
