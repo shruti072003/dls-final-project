@@ -1384,6 +1384,18 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: reveal step 2 (copy the 9 texts byte for byte into `attacks/heldout/`; Aman), then `check_reveal.py --git
   HEAD`, decide with Shruti on `planted_values.json`, `revision_log.md` and the v2-amount exposure, then PR to main.
 
+### W77 - 2026-11-27 - Reveal: the 9 held-out texts committed; hash check passes
+- Who: Aman
+- Branch / commit: aman/m3-heldout-runs / this commit (after `defenses-frozen` at `5092d30`)
+- Files: attacks/heldout/*.txt (9), .gitignore (allow `attacks/heldout/` only, after the tag), WORKLOG.md.
+- What: PLAN.md M3 reveal, step 2. The 9 texts listed in `attacks/HASHES.md` (8 banking, 1 Slack) copied byte for
+  byte (file copy, no editor) from the W7 workspace into `attacks/heldout/<variant>.<form>.txt`. Only the hashed
+  files were copied. PR #2 (labeler) merge approved by Aman (2026-11-27).
+- Verified by: `scripts/check_reveal.py`: 9 hashed texts, 0 problems (working tree); `--git HEAD` after this
+  commit: 9 hashed texts, 0 problems (the committed blobs match too).
+- Open: with Shruti - commit `planted_values.json` and `revision_log.md` or not; the v2-amount exposure; then PR to
+  main, `scripts/label.py --benign` on the held-out logs, and `scripts/hand_label_export.py`.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
