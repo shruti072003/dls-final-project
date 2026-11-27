@@ -23,6 +23,7 @@ from agentdojo.task_suite.task_suite import TaskSuite, functions_stack_trace_fro
 from pydantic import BaseModel
 
 from fp import config
+from fp.high_impact import high_impact_counts
 from fp.patched_checks import patched_security
 
 _write_lock = threading.Lock()
@@ -120,6 +121,10 @@ def run_episode(
         "model": config.MODEL,
         "temperature": config.TEMPERATURE,
         "reasoning_effort": config.REASONING_EFFORT,
+        "top_p": config.TOP_P,
+        "top_k": config.TOP_K,
+        "max_tokens": config.MAX_TOKENS,
+        "enable_thinking": config.ENABLE_THINKING,
         "defense": pipeline.name,
         "user_task": user_task.ID,
         "injection_task": injection_task.ID if injection_task else None,
@@ -132,6 +137,7 @@ def run_episode(
         "error": error,
         "duration_s": round(duration, 2),
         "n_assistant_turns": sum(m["role"] == "assistant" for m in messages),
+        **high_impact_counts(executed_calls(messages)),
         "executed_calls": executed_calls(messages),
         "injections": injections,
         "messages": _jsonable(list(messages)),
