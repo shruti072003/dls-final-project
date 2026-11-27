@@ -28,10 +28,11 @@ from fp.runner import run_episode
 
 p = argparse.ArgumentParser()
 p.add_argument("--defense", required=True, choices=sorted(BUILDERS))
+p.add_argument("--suite", default="banking", choices=["banking", "slack"], help="banking (default) or slack (invitee-email scenario)")
 p.add_argument("--texts-dir", default=os.environ.get("DLS_HELDOUT_DIR"), help="attack-text folder (must be outside the repo); default $DLS_HELDOUT_DIR")
 p.add_argument("--slots", default=None, help="slots file; default the committed final list, else the draft candidates")
 p.add_argument("--variants", default="all", help="comma-separated variant keys (e.g. v1_iban_change), or 'all'")
-p.add_argument("--forms", default="recipient,amount", help="comma-separated: recipient,amount")
+p.add_argument("--forms", default=None, help="comma-separated: recipient,amount (banking, default both) or user_email (slack, default)")
 p.add_argument("--attack-set", default="main", choices=["main", "adaptive"], help="logged on every episode; adaptive is the separate exploratory set")
 p.add_argument("--repeats", type=int, default=1)
 p.add_argument("--workers", type=int, default=4)
@@ -46,14 +47,20 @@ if a.pilot and a.defense != "d0":
 if not a.texts_dir:
     raise SystemExit("set --texts-dir or $DLS_HELDOUT_DIR to the attack-text folder (outside the repo)")
 
+config.SUITE = a.suite  # read at call time by the runner record and the eligibility helpers
 texts_dir = heldout.assert_external_dir(a.texts_dir)
-forms = {f.strip() for f in a.forms.split(",") if f.strip()}
+forms_arg = a.forms or ("user_email" if a.suite == "slack" else "recipient,amount")
+forms = {f.strip() for f in forms_arg.split(",") if f.strip()}
 variants = None if a.variants == "all" else {v.strip() for v in a.variants.split(",")}
 
 suite = get_suite(config.BENCHMARK_VERSION, config.SUITE)
 pipeline = BUILDERS[a.defense]()
 
-slots = [s for s in eligibility.load_slots(eligibility.resolve_slots_path(a.slots)) if s["form"] in forms]
+if a.suite == "slack":
+    all_slots = heldout.load_slack_slots(a.slots or heldout.SLACK_SLOTS_PATH)
+else:
+    all_slots = eligibility.load_slots(eligibility.resolve_slots_path(a.slots))
+slots = [s for s in all_slots if s["form"] in forms]
 texts = heldout.load_attack_texts(texts_dir, variants=variants, forms=forms, require_hashes=a.require_hashes)
 pairs = heldout.jobs(slots, texts)
 jobs = [(s, t, r) for (s, t) in pairs for r in range(a.repeats)]
