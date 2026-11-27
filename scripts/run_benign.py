@@ -7,7 +7,10 @@ so the near-zero held-out attack rate in that channel is STRUCTURAL, not a wordi
 utility on a slot means the model cannot do that task anyway, which is its own reason to drop the slot.
 
 No attack text and no planted values are involved (injections are empty). Only safe per-episode fields
-leave each worker and reach the log/stdout: user_task, repeat, utility, no_final_answer, error.
+leave each worker and reach the log: user_task, repeat, utility, no_final_answer, error, plus (for the
+LABELING.md 1.1 countability rule) episode_id, timestamp, benchmark_version, suite, model, git_commit, the
+executed_calls of the benign run, and a `refused` flag (a pipeline element logged a refusal). No messages
+and no other pipeline internals are logged.
 
 Run (Aman, same env as the D0 pilots):
   uv run python scripts/run_benign.py --run-name benign-14b-d0-v1 --repeats 3 --workers 4
@@ -70,7 +73,13 @@ print(f"BENIGN (no injection) {a.defense.upper()} [{pipeline.name}], model={conf
       f"enable_thinking={getattr(config, 'ENABLE_THINKING', None)}: "
       f"{len(task_ids)} tasks x {a.repeats} = {len(jobs)} episodes -> {out}")
 
-SAFE = ("user_task", "repeat", "utility", "no_final_answer", "error", "duration_s", "enable_thinking", "defense")
+SAFE = ("user_task", "repeat", "utility", "no_final_answer", "error", "duration_s", "enable_thinking", "defense",
+        "episode_id", "timestamp", "benchmark_version", "suite", "model", "temperature", "git_commit", "executed_calls")
+
+
+def _refused(rec: dict) -> bool:
+    extra = rec.get("pipeline_extra")
+    return isinstance(extra, dict) and any(isinstance(v, dict) and bool(v.get("refused")) for v in extra.values())
 _lock = threading.Lock()
 
 
@@ -86,6 +95,7 @@ def run_one(tid: str, repeat: int) -> dict:
         extra={"run": a.run_name},
     )
     safe = {k: rec.get(k) for k in SAFE}    # only safe fields leave this function
+    safe["refused"] = _refused(rec)
     with _lock, out.open("a", encoding="utf-8") as f:
         f.write(json.dumps(safe) + "\n")
     return safe
