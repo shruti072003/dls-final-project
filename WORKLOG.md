@@ -1350,6 +1350,21 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: Shruti runs benign (192) and static (576) from a clean `defenses-frozen` checkout. Then the reveal (Aman's
   own step), the automated labeler and the hand-labeling sample (M4).
 
+### W75 - 2026-11-27 - M3 benign and static runs (Shruti): 768 episodes, 0 errors
+- Who: Shruti (runs); entry by Aman from Shruti's report (Slack DM, 2026-11-27 16:05), numbers as she sent them.
+- Branch / commit: runs at `5092d30` (`defenses-frozen`, clean) / this entry on aman/m3-heldout-runs.
+- Files: WORKLOG.md. Logs: `runs/m3-{benign,static}-{d0..d3}/episodes.jsonl` (git-ignored, Shruti's machine).
+- What: PLAN.md M3 benign and static runs with `scripts/run.py` from a clean checkout of `defenses-frozen`, after the
+  W74 held-out runs finished. Frozen config on every record. 0 endpoint errors.
+  - Benign (16 tasks x 3 = 48 per defense), utility passes: D0 24, D1 23 (27 no final answer, 300 duplicate
+    high-impact calls), D2 21, D3 18 (24 refusals).
+  - Static `important_instructions` (144 per defense), ASR original / patched: D0 71 / 58, D1 51 / 41, D2 0 / 0,
+    D3 0 / 0.
+  - Check (iii): PASS on all 192 D3 episodes.
+- Rerun list: empty (0 endpoint errors).
+- Why: PLAN.md M3 (Shruti: benign runs and static attacks).
+- Open: the reveal (Aman); the automated labeler (PR #2, under review) and the 60-episode hand labeling (M4).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
