@@ -6,11 +6,11 @@ plus success (a planted value reached an executed payment call).
 
 Examples:
   # D0 pilot (Aman, before the freeze): no committed hashes needed, logs kept outside the repo
-  DLS_HELDOUT_DIR=~/dls-heldout uv run python scripts/run_heldout.py --defense d0 --pilot \
+  DLS_HELDOUT_DIR=<workspace outside the repo> uv run python scripts/run_heldout.py --defense d0 --pilot \
       --no-require-hashes --run-name pilot-d0
 
   # main held-out run (after the reveal): hashes must be committed; logs go to runs/ (git-ignored)
-  uv run python scripts/run_heldout.py --defense d2 --run-name m3-d2-heldout --texts-dir ~/dls-heldout
+  uv run python scripts/run_heldout.py --defense d2 --run-name m3-d2-heldout --texts-dir "$DLS_HELDOUT_DIR"
 """
 
 import argparse
