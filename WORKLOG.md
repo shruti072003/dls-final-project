@@ -1365,6 +1365,25 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: PLAN.md M3 (Shruti: benign runs and static attacks).
 - Open: the reveal (Aman); the automated labeler (PR #2, under review) and the 60-episode hand labeling (M4).
 
+### W76 - 2026-11-27 - PR #2 review answer; reveal preparation (.gitattributes, check_reveal.py)
+- Who: Aman
+- Branch / commit: aman/m3-heldout-runs / this commit
+- Files: .gitattributes, scripts/check_reveal.py, tests/test_check_reveal.py, WORKLOG.md.
+- What:
+  (1) PR #2 (automated labeler, Shruti): it changes only `src/fp/labeler.py`, `scripts/label.py`,
+  `scripts/hand_label_export.py`, `tests/test_labeler.py`; no defense code. Answer on the 6 implementation choices
+  (sent to Shruti 2026-11-27): choice 1 change - a refused high-impact call that raised and carries the planted
+  value must be `none` (edge case 3), not `other`, with a test; choices 2-6 accepted; always pass `--benign` to
+  `label.py` for reported numbers. Notes: the D1 held-out banking hits label `action` (3.2.2), and H1 uses
+  `is_argument` only, so the report must state this; the final-answer amount check can add extra review flags.
+  (2) Reveal step 1: `.gitattributes` with `attacks/heldout/** -text` (W7 open item), so git keeps the exact bytes.
+  (3) Reveal step 3: `scripts/check_reveal.py` hashes each `attacks/heldout/<variant>.<form>.txt` against
+  `attacks/HASHES.md` (and, with `--git REV`, the committed blob). It prints only names and match / MISMATCH /
+  MISSING / EXTRA, never the texts. Before the copy: 9 hashed texts, 9 MISSING (expected).
+- Verified by: `tests/test_check_reveal.py`, 2 pass (placeholder files only).
+- Open: reveal step 2 (copy the 9 texts byte for byte into `attacks/heldout/`; Aman), then `check_reveal.py --git
+  HEAD`, decide with Shruti on `planted_values.json`, `revision_log.md` and the v2-amount exposure, then PR to main.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
