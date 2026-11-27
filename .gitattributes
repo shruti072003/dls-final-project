@@ -1,0 +1,2 @@
+# Held-out attack texts (the reveal): store the exact bytes, so their SHA-256 matches attacks/HASHES.md.
+attacks/heldout/** -text
