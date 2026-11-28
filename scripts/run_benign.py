@@ -56,7 +56,8 @@ p.add_argument("--out-dir", default=os.environ.get("DLS_HELDOUT_DIR"),
                help="base dir for the safe JSONL (written to <out-dir>/pilot_runs); default $DLS_HELDOUT_DIR")
 a = p.parse_args()
 
-suite = get_suite(config.BENCHMARK_VERSION, a.suite)
+config.SUITE = a.suite  # read at call time by the runner record (as in run_heldout.py); else Slack runs log "banking"
+suite = get_suite(config.BENCHMARK_VERSION, config.SUITE)
 pipeline = BUILDERS[a.defense]()
 
 tasks_arg = a.tasks if a.tasks is not None else (",".join(CHANNELS) if a.suite == "banking" else "")
