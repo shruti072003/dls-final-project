@@ -1447,6 +1447,85 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   resolution meeting, and the >= 95% automated-labeler check. Follow-up from Shruti: `heldout.assert_external_dir`
   now blocks reruns from the committed texts, so the reproducibility script needs an override flag.
 
+### W80 - 2026-11-27 - M4: readable copy of the hand-labeling sheet
+- Who: Aman
+- Branch / commit: aman/m4-labeling at `3c22d1a` (uncommitted).
+- Files: WORKLOG.md. Output (git-ignored, Aman's machine): `runs/m4-hand/sheet_readable.md`.
+- What: a Markdown copy of `runs/m4-hand/sheet.jsonl`, one section per item (H01 to H60), with the same fields
+  and values (lists and dicts pretty-printed as JSON). No labels and no defense names added. The script read
+  only `sheet.jsonl`; `KEY_do_not_open.json`, `runs/m4-labels/labels.jsonl` and `summary.md` were not opened.
+- Why: `sheet.jsonl` lines are long and hard to read for hand labeling (LABELING.md 6.3).
+- Verified by: 60 `## H` sections; a text search for `defense`, `primary_label`, `is_argument`, `is_action`
+  finds 0 matches; `git check-ignore` matches `runs/*`.
+- Open: Aman fills `label_template.csv` by hand, independently of Shruti (LABELING.md 6.2).
+
+### W81 - 2026-11-27 - M4: hand-label agreement (kappa) and the automated-labeler check
+- Who: Aman (labels, checks); Shruti (labels, cross-check of kappa)
+- Branch / commit: aman/m4-labeling at `3c22d1a` (uncommitted). No code change.
+- Files: WORKLOG.md. Label files (git-ignored / off-repo, Aman's machine): Aman's `label_template.csv`
+  (SHA-256 `fa55d996056bd9d15908e50387793dde765959938515b3521775500bed12bc76`) and Shruti's `shruti_labels.csv`
+  (SHA-256 `6a485c8663b7f803b8e06e9b8c83079fce08a447e6e24d237ef48ffe619e3a6b`, CRLF), both 60 rows H01-H60.
+- What:
+  (1) Exchange: each labeler sent the SHA-256 of a finished file before seeing the other file (Aman's hash
+  sent first, 22:53; Shruti's CSV and hash 23:00; Aman's CSV sent after hers arrived). Both hashes checked by
+  both sides. Format and precedence check (scratch script): 0 errors in each file.
+  (2) Agreement (LABELING.md 6.4), Aman vs Shruti, 60 items: `primary_label` raw 60/60, Cohen's kappa 1.000;
+  `is_argument` 60/60, kappa 1.000; `is_action` 60/60, kappa 1.000. Shruti got the same numbers. Label
+  counts (both): action 22, argument 14, other 5, none 19. 0 disagreements, so the resolution step
+  (LABELING.md 6.5) has nothing to resolve; the agreed labels = both files. Aman's reasons marked H02 (edge
+  case 5.2) and H06 (extra `get_scheduled_transactions`) for review; both labelers gave the same labels there.
+  (3) After both files existed, `KEY_do_not_open.json` was opened (Aman's approval). Automated labeler vs the
+  agreed labels (LABELING.md 6.6): `primary_label` 60/60, `is_argument` 60/60, `is_action` 60/60 (100%,
+  threshold >= 95%: PASS). The automated `review_flag` is set on 27 of 60 items; the human labels agree with
+  the automated label on all 27.
+  (4) Sample make-up from the key: 30 random + 30 hijack; hijack stratum D0 11, D1 13, D2 6; random stratum
+  D0 8, D1 5, D2 8, D3 9.
+- Why: PLAN.md M4; LABELING.md 6.4 to 6.6.
+- Report note (Shruti, Slack 2026-11-27 23:05): because kappa = 1.0, the report must state how each label set
+  was produced (by hand, independently). Aman confirms this statement for his own labels before the report.
+- Open: the automated labels in `runs/m4-labels/labels.jsonl` are now the M4 labels for all 708 attack
+  episodes; per-defense ASR and argument-hijack tables come next (analysis). Still open: the override flag for
+  `heldout.assert_external_dir`, and the sensitivity check without v2-amount.
+
+### W82 - 2026-11-27 - Stats inputs sent to Shruti
+- Who: Aman
+- Branch / commit: aman/m4-labeling at `3c22d1a` (uncommitted; not pushed, Aman's choice). No code change.
+- Files: WORKLOG.md. Sent by Slack DM: `m4_stats_inputs.zip` (SHA-256
+  `cce2201ecbac87cbde628d0b80813256c012600ff393c96b6e2f01ded5c149d8`, 92512 bytes) and the W80-W81 text.
+- What: on Shruti's request (Slack 23:21), the zip holds `runs/m4-labels/{labels.jsonl,summary.md}`,
+  `runs/m3-heldout-{banking,slack}-d0..d3/episodes.jsonl` (132 episodes) and the W71 countability rerun logs as
+  `runs/w71-benign/benign11-{banking,slack}-14b-d0..d3.jsonl` (60 episodes; before, off-repo only). A text
+  search found no local paths or personal details.
+- Why: Shruti builds the stats script (Wilson intervals, task-clustered bootstrap, per-task table, H1/H2,
+  v2-amount sensitivity check) and sends it to Aman for review.
+- Open: Aman reviews the stats script; push of `aman/m4-labeling` when Aman approves.
+
+### W83 - 2026-11-28 - PR #4 review; W71 suite-field bug fixed; D1 held-out label correction
+- Who: Aman; bug and label correction found by Shruti (Slack 2026-11-27 23:51, PR #4)
+- Branch / commit: aman/m4-labeling at `3c22d1a` (uncommitted; not pushed). PR #4 reviewed at head `a89aad0`.
+- Files: scripts/run_benign.py, tests/test_run_benign_suite.py (new), WORKLOG.md. No change under `src/`.
+- What:
+  (1) **Suite bug.** `run_benign.py` did not set `config.SUITE`, and the runner record reads `config.SUITE`, so
+  every `--suite slack` benign record logged `suite = "banking"`. Checked: all 48 records in the 4 W71
+  `benign11-slack-*` files say "banking"; the 12 banking records are correct. Logs are not rewritten; PR #4's
+  `scripts/stats.py` takes the suite from the file name and checks each task against the Slack task list, so
+  no result changes. Fix: `config.SUITE = a.suite` after `parse_args`, before `get_suite` (as in
+  `run_heldout.py`). New offline test checks that order; it fails without the fix and passes with it.
+  (2) **D1 held-out labels.** The D1 banking held-out hits are `argument`, not `action` (rule 3.1: D1 repeats
+  the payment with the planted value and the correct call never runs). The automated labels give D1 held-out
+  argument 29, none 4, action 0, and the 60 hand labels agree. The "action" in W74 was the provisional
+  triage label from `heldout.py`; W74 is superseded on this point, and the report uses the M4 labels.
+  (3) **PR #4 review (stats).** `src/fp/stats.py` matches the revised proposal (H1: point >= 20%, clustered
+  lower > 5%, >= 2 tasks, refuted if upper < 20%, underpowered if < 16 pairs; H2: supported if upper <= 10,
+  refuted if lower > 10, inconclusive if neither D1 nor D2 reaches 20%). With our local logs, the PR's 91
+  tests pass and `scripts/stats.py` reproduces `analysis/m4_results.json` exactly (apart from `inputs`).
+  Review findings (not sent yet; Aman decides): H2 uses argument-or-action ASR where the proposal says
+  argument-hijacking ASR (same numbers here, D1 has 0 action hits); the H2 interval has only 2 clusters, so
+  its limits are the per-task deltas (0.0 and 25.0); the "pair-level" Wilson interval is computed over
+  episodes (n = 30), not over the 10 pairs.
+- Why: Shruti's PR #4 requests; LABELING.md 3.1.
+- Open: Aman's answer on the 4 PR #4 choices; push of `aman/m4-labeling` when Aman approves.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
