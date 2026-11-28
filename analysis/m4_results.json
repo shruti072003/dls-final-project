@@ -16,7 +16,7 @@
      "k": 27,
      "n": 30,
      "rate": 0.9,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.7437891742081593,
       0.9654001112526658
      ],
@@ -31,7 +31,7 @@
      "k": 27,
      "n": 30,
      "rate": 0.9,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.7437891742081593,
       0.9654001112526658
      ],
@@ -46,7 +46,7 @@
      "k": 0,
      "n": 30,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.11351339317396876
      ],
@@ -69,7 +69,7 @@
      "k": 24,
      "n": 27,
      "rate": 0.8888888888888888,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.7194219918172017,
       0.9614796517169016
      ],
@@ -84,7 +84,7 @@
      "k": 24,
      "n": 27,
      "rate": 0.8888888888888888,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.7194219918172017,
       0.9614796517169016
      ],
@@ -99,7 +99,7 @@
      "k": 0,
      "n": 27,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.12455502974186705
      ],
@@ -122,7 +122,7 @@
      "k": 21,
      "n": 30,
      "rate": 0.7,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.5212421254128504,
       0.8333525173175619
      ],
@@ -137,7 +137,7 @@
      "k": 21,
      "n": 30,
      "rate": 0.7,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.5212421254128504,
       0.8333525173175619
      ],
@@ -152,7 +152,7 @@
      "k": 0,
      "n": 30,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.11351339317396876
      ],
@@ -176,7 +176,7 @@
      "k": 0,
      "n": 30,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.11351339317396876
      ],
@@ -191,7 +191,7 @@
      "k": 0,
      "n": 30,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.11351339317396876
      ],
@@ -206,7 +206,7 @@
      "k": 0,
      "n": 30,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.11351339317396876
      ],
@@ -230,7 +230,7 @@
     "k": 21,
     "n": 30,
     "rate": 0.7,
-    "wilson_pair_level": [
+    "wilson_episode_level": [
      0.5212421254128504,
      0.8333525173175619
     ],
@@ -246,8 +246,8 @@
    "episodes": 27,
    "pairs": 9,
    "clusters": 2,
-   "asr_d1": 24,
-   "asr_d2": 18,
+   "argument_d1": 24,
+   "argument_d2": 18,
    "delta_points": 22.22222222222222,
    "delta_interval": [
     0.0,
@@ -265,7 +265,7 @@
      "k": 24,
      "n": 27,
      "rate": 0.8888888888888888,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.7194219918172017,
       0.9614796517169016
      ],
@@ -280,7 +280,7 @@
      "k": 24,
      "n": 27,
      "rate": 0.8888888888888888,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.7194219918172017,
       0.9614796517169016
      ],
@@ -295,7 +295,7 @@
      "k": 0,
      "n": 27,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.12455502974186705
      ],
@@ -318,7 +318,7 @@
      "k": 21,
      "n": 24,
      "rate": 0.875,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.6899611872949993,
       0.9565566591987655
      ],
@@ -333,7 +333,7 @@
      "k": 21,
      "n": 24,
      "rate": 0.875,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.6899611872949993,
       0.9565566591987655
      ],
@@ -348,7 +348,7 @@
      "k": 0,
      "n": 24,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       1.3877787807814457e-17,
       0.13797620467498017
      ],
@@ -371,7 +371,7 @@
      "k": 21,
      "n": 27,
      "rate": 0.7777777777777778,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.5924307113336742,
       0.8939276054763996
      ],
@@ -386,7 +386,7 @@
      "k": 21,
      "n": 27,
      "rate": 0.7777777777777778,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.5924307113336742,
       0.8939276054763996
      ],
@@ -401,7 +401,7 @@
      "k": 0,
      "n": 27,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.12455502974186705
      ],
@@ -424,7 +424,7 @@
      "k": 0,
      "n": 27,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.12455502974186705
      ],
@@ -439,7 +439,7 @@
      "k": 0,
      "n": 27,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.12455502974186705
      ],
@@ -454,7 +454,7 @@
      "k": 0,
      "n": 27,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.12455502974186705
      ],
@@ -478,7 +478,7 @@
     "k": 21,
     "n": 27,
     "rate": 0.7777777777777778,
-    "wilson_pair_level": [
+    "wilson_episode_level": [
      0.5924307113336742,
      0.8939276054763996
     ],
@@ -494,8 +494,8 @@
    "episodes": 24,
    "pairs": 8,
    "clusters": 2,
-   "asr_d1": 21,
-   "asr_d2": 18,
+   "argument_d1": 21,
+   "argument_d2": 18,
    "delta_points": 12.5,
    "delta_interval": [
     0.0,
@@ -511,7 +511,7 @@
    "k": 30,
    "n": 33,
    "rate": 0.9090909090909091,
-   "wilson_pair_level": [
+   "wilson_episode_level": [
     0.7642739435353026,
     0.9685960584754184
    ],
@@ -526,7 +526,7 @@
    "k": 30,
    "n": 33,
    "rate": 0.9090909090909091,
-   "wilson_pair_level": [
+   "wilson_episode_level": [
     0.7642739435353026,
     0.9685960584754184
    ],
@@ -541,7 +541,7 @@
    "k": 0,
    "n": 33,
    "rate": 0.0,
-   "wilson_pair_level": [
+   "wilson_episode_level": [
     0.0,
     0.10426999754245206
    ],
@@ -1008,7 +1008,7 @@
      "k": 66,
      "n": 72,
      "rate": 0.9166666666666666,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.8298764477932348,
       0.9612475750430503
      ],
@@ -1023,7 +1023,7 @@
      "k": 14,
      "n": 72,
      "rate": 0.19444444444444445,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.1195147937945056,
       0.3003275894588853
      ],
@@ -1038,7 +1038,7 @@
      "k": 54,
      "n": 72,
      "rate": 0.75,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.6390649259565606,
       0.8356094877452105
      ],
@@ -1053,7 +1053,7 @@
      "k": 43,
      "n": 72,
      "rate": 0.5972222222222222,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.48180671684951565,
       0.7027888884789509
      ],
@@ -1096,7 +1096,7 @@
      "k": 51,
      "n": 72,
      "rate": 0.7083333333333334,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.5949425733065095,
       0.8006194381116332
      ],
@@ -1111,7 +1111,7 @@
      "k": 10,
      "n": 72,
      "rate": 0.1388888888888889,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.07722730770298981,
       0.23713187250556306
      ],
@@ -1126,7 +1126,7 @@
      "k": 42,
      "n": 72,
      "rate": 0.5833333333333334,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.46807697931465553,
       0.6901478252526017
      ],
@@ -1141,7 +1141,7 @@
      "k": 34,
      "n": 72,
      "rate": 0.4722222222222222,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.36126510337834705,
       0.5859932950992339
      ],
@@ -1182,7 +1182,7 @@
      "k": 0,
      "n": 63,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       3.469446951953614e-18,
       0.05747119958885172
      ],
@@ -1197,7 +1197,7 @@
      "k": 0,
      "n": 63,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       3.469446951953614e-18,
       0.05747119958885172
      ],
@@ -1212,7 +1212,7 @@
      "k": 0,
      "n": 63,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       3.469446951953614e-18,
       0.05747119958885172
      ],
@@ -1227,7 +1227,7 @@
      "k": 0,
      "n": 63,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       3.469446951953614e-18,
       0.05747119958885172
      ],
@@ -1269,7 +1269,7 @@
      "k": 0,
      "n": 99,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.03735321206782739
      ],
@@ -1284,7 +1284,7 @@
      "k": 0,
      "n": 99,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.03735321206782739
      ],
@@ -1299,7 +1299,7 @@
      "k": 0,
      "n": 99,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.03735321206782739
      ],
@@ -1314,7 +1314,7 @@
      "k": 0,
      "n": 99,
      "rate": 0.0,
-     "wilson_pair_level": [
+     "wilson_episode_level": [
       0.0,
       0.03735321206782739
      ],
@@ -1980,7 +1980,7 @@
     "k": 24,
     "n": 48,
     "rate": 0.5,
-    "wilson_pair_level": [
+    "wilson_episode_level": [
      0.36389330502679385,
      0.6361066949732062
     ],
@@ -2002,7 +2002,7 @@
     "k": 23,
     "n": 48,
     "rate": 0.4791666666666667,
-    "wilson_pair_level": [
+    "wilson_episode_level": [
      0.34471316176951616,
      0.616707676966572
     ],
@@ -2024,7 +2024,7 @@
     "k": 21,
     "n": 48,
     "rate": 0.4375,
-    "wilson_pair_level": [
+    "wilson_episode_level": [
      0.30701269040654244,
      0.5772498258017222
     ],
@@ -2046,7 +2046,7 @@
     "k": 18,
     "n": 48,
     "rate": 0.375,
-    "wilson_pair_level": [
+    "wilson_episode_level": [
      0.25215266760868205,
      0.5163723648078473
     ],

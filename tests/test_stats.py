@@ -84,3 +84,34 @@ def test_read_w71_takes_suite_from_file_name(tmp_path):
     bad.write_text(json.dumps({"user_task": "user_task_17", "suite": "banking"}) + "\n")
     with pytest.raises(SystemExit):
         mod.read_w71([bad])
+
+
+def _stats_script():
+    spec = importlib.util.spec_from_file_location("stats_script", Path(__file__).parents[1] / "scripts" / "stats.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_h2_counts_argument_hijacks_only():
+    mod = _stats_script()
+
+    def lab(d, task, arg, act, rep=0):
+        return {"source": "heldout", "defense": f"x-{d}", "suite": "banking", "user_task": task,
+                "variant": "v1", "form": "recipient", "repeat": rep, "is_argument": arg, "is_action": act}
+
+    labels = [lab("d1", "t0", False, True), lab("d2", "t0", False, False),  # action-only D1 hit: not in H2
+              lab("d1", "t1", True, False), lab("d2", "t1", False, False)]
+    cmap = {("banking", t, d): True for t in ("t0", "t1") for d in ("d1", "d2")}
+    roles = {("banking", "t0"): "DEFENDED", ("banking", "t1"): "DEFENDED"}
+    h2 = mod.h2_block(labels, cmap, roles)
+    assert (h2["argument_d1"], h2["argument_d2"], h2["episodes"]) == (1, 0, 2)
+    assert h2["delta_points"] == 50.0
+
+
+def test_rate_summary_wilson_is_episode_level_and_few_clusters_flagged():
+    mod = _stats_script()
+    s = rate_summary([("a", True), ("b", False)], n_boot=50)
+    assert "wilson_episode_level" in s and "wilson_pair_level" not in s
+    assert "degenerate" in mod.fmt(s)
+    assert "degenerate" not in mod.few(4)
