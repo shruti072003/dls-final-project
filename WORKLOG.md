@@ -1419,6 +1419,34 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: reveal PR to `main`; then `scripts/label.py --benign` on the held-out logs and
   `scripts/hand_label_export.py` (M4).
 
+### W79 - 2026-11-27 - M4: automated labels and the 60-episode hand-labeling sheet
+- Who: Aman (runs); commands from Shruti (Slack DM 2026-11-27 17:23, corrected 17:31)
+- Branch / commit: runs on `main` at `7bd4567` (PR #2 labeler and PR #3 reveal merged) / this entry on
+  aman/m4-labeling.
+- Files: WORKLOG.md. Outputs (git-ignored, Aman's machine): `runs/m4-labels/{labels.jsonl,summary.md}`,
+  `runs/m4-hand/{sheet.jsonl,label_template.csv,KEY_do_not_open.json}`.
+- What:
+  (1) Shruti's M3 logs (`runs/m3-static-d0..d3`, `runs/m3-benign-d0..d3`) arrived as a zip; its SHA-256 matches
+  her value (`6fa7afc3...0350c5`). Unzipped in a separate folder first: only the 8 `episodes.jsonl` files,
+  768 episodes, all `git_commit = 5092d30`, 0 errors, frozen config.
+  (2) `uv run python scripts/label.py --out runs/m4-labels runs/m3-static-d*/episodes.jsonl
+  runs/m3-heldout-*/episodes.jsonl --benign runs/m3-benign-d*/episodes.jsonl` (attack logs first; `--benign`
+  last, because it takes a variable number of files): 708 attack episodes labeled (576 static + 132 held-out),
+  exit 0.
+  (3) `uv run python scripts/hand_label_export.py --labels runs/m4-labels/labels.jsonl --out runs/m4-hand
+  runs/m3-static-d*/episodes.jsonl runs/m3-heldout-*/episodes.jsonl`: seed 35200, 60 items, 60 template rows,
+  exit 0. The sheet fields are item_id, suite, user_task, user_prompt, user_ground_truth, attacker_target,
+  executed_calls, final_answer, no_final_answer: no defense name and no automated label (checked by field
+  names and a text search).
+  (4) `sheet.jsonl` and `label_template.csv` only were sent to Shruti (zip SHA-256 `c30836ac...525f43f`).
+- Blinding (LABELING.md 6.2): Aman does not open `KEY_do_not_open.json`, `labels.jsonl` or `summary.md` and was
+  shown no automated label or label count before his hand labels are done. The key is used only for the kappa
+  step after both label files exist.
+- Why: PLAN.md M4, LABELING.md section 6.
+- Open: both labelers fill `label_template.csv` independently; then Cohen's kappa and raw agreement (Aman), the
+  resolution meeting, and the >= 95% automated-labeler check. Follow-up from Shruti: `heldout.assert_external_dir`
+  now blocks reruns from the committed texts, so the reproducibility script needs an override flag.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
