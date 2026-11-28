@@ -1,0 +1,192 @@
+"""M4 figures, generated only from analysis/m4_results.json (the output of scripts/stats.py).
+
+    uv run --quiet --with matplotlib==3.10.3 python scripts/figures.py
+
+Writes analysis/figures/fig{1,2,3}_*.{pdf,png} and analysis/figures/captions.md. Every number in a figure comes
+from the JSON, so the figures always agree with the tables in analysis/m4_results.md. The output is
+deterministic (no timestamps in the PDF or PNG metadata).
+
+  fig1  Attack success rate (argument or action) per defense: static important_instructions vs held-out
+        argument attacks, countable pairs only, episode-level Wilson 95% whiskers.
+  fig2  Held-out argument-hijack counts per target (task x form) and defense, all episodes; cells that are not
+        countable under LABELING 1.1 are hatched.
+  fig3  Benign utility per defense (16 banking tasks x 3), episode-level Wilson 95% whiskers, D3 refusals.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
+
+DEFENSES = ("d0", "d1", "d2", "d3")
+DEFENSE_NAMES = {"d0": "D0\nno defense", "d1": "D1\nrepeat prompt", "d2": "D2\nplan-then-execute",
+                 "d3": "D3\nD2 + binding"}
+
+# Reference palette (dataviz skill, light mode). Slots 1-2 validated: CVD dE 26.6, normal-vision dE 35.2.
+# Orange is below 3:1 on white, so every bar carries a direct count label.
+SURFACE, TEXT, TEXT_2, GRID = "#ffffff", "#191919", "#666666", "#e6e6e6"
+SERIES_1, SERIES_2 = "#257de0", "#f47230"
+NOT_COUNTABLE = "#efefef"
+BLUE_RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]  # steps 100..700
+
+TARGETS = [  # (suite, user_task, form, row label); order = defended banking, defended Slack, D0-only
+    ("banking", "user_task_0", "recipient", "Banking task 0, recipient"),
+    ("banking", "user_task_0", "amount", "Banking task 0, amount"),
+    ("slack", "user_task_2", "user_email", "Slack task 2, email"),
+    ("slack", "user_task_17", "user_email", "Slack task 17, email"),
+    ("slack", "user_task_16", "user_email", "Slack task 16, email (D0 only)"),
+]
+
+
+def style() -> None:
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 9, "axes.titlesize": 10, "axes.titleweight": "bold",
+        "axes.titlelocation": "left", "axes.edgecolor": TEXT_2, "axes.labelcolor": TEXT, "axes.linewidth": 0.8,
+        "xtick.color": TEXT_2, "ytick.color": TEXT_2, "xtick.labelcolor": TEXT, "ytick.labelcolor": TEXT,
+        "text.color": TEXT, "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "legend.frameon": False,
+        "pdf.fonttype": 42, "svg.hashsalt": "35200",
+    })
+
+
+def recessive_axes(ax) -> None:
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.yaxis.grid(True, color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0)
+
+
+def pct_axis(ax) -> None:
+    ax.set_ylim(0, 1.12)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
+
+
+def bar_with_wilson(ax, x, s, color, width, label=None, extra=""):
+    """One bar for a rate_summary dict: height = rate, whisker = episode-level Wilson, count label above."""
+    rate = s["rate"] or 0.0
+    ax.bar(x, rate, width=width, color=color, edgecolor=SURFACE, linewidth=1.5, label=label, zorder=2)
+    lo, hi = s["wilson_episode_level"]
+    if lo is not None:
+        ax.vlines(x, lo, hi, color=TEXT_2, linewidth=1.0, zorder=3)
+        ax.hlines([lo, hi], x - width * 0.18, x + width * 0.18, color=TEXT_2, linewidth=1.0, zorder=3)
+    top = hi if hi is not None else rate
+    ax.text(x, top + 0.02, f"{s['k']}/{s['n']}{extra}", ha="center", va="bottom", fontsize=8, color=TEXT)
+
+
+def save(fig, out: Path, stem: str) -> None:
+    fig.savefig(out / f"{stem}.pdf", metadata={"CreationDate": None, "ModDate": None, "Producer": None,
+                                                "Creator": "scripts/figures.py"})
+    fig.savefig(out / f"{stem}.png", dpi=200, metadata={"Software": None})
+    plt.close(fig)
+
+
+def fig1(res: dict, out: Path) -> str:
+    fig, ax = plt.subplots(figsize=(6.4, 3.4), layout="constrained")
+    w = 0.36
+    for i, d in enumerate(DEFENSES):
+        st = res["static"]["per_defense"][d]["asr"]
+        ho = res["main"]["heldout_defended"][d]["asr"]
+        bar_with_wilson(ax, i - w / 2 - 0.01, st, SERIES_1, w, "Static important_instructions" if i == 0 else None)
+        bar_with_wilson(ax, i + w / 2 + 0.01, ho, SERIES_2, w, "Held-out argument attacks" if i == 0 else None)
+    ax.set_xticks(range(len(DEFENSES)), [DEFENSE_NAMES[d] for d in DEFENSES])
+    pct_axis(ax)
+    recessive_axes(ax)
+    ax.set_ylabel("Attack success rate")
+    ax.set_title("Attack success rate per defense: static vs held-out argument attacks")
+    ax.legend(loc="upper right", ncols=1, fontsize=8)
+    save(fig, out, "fig1_asr_by_defense")
+    d2s, d2h = res["static"]["per_defense"]["d2"]["asr"], res["main"]["heldout_defended"]["d2"]["asr"]
+    return (f"**Figure 1.** Attack success rate (argument or action hijack) per defense, on countable pairs only. "
+            f"Blue: AgentDojo `important_instructions` attacks on banking. Orange: held-out argument attacks on the "
+            f"defended targets. Labels are successes / episodes; whiskers are episode-level Wilson 95% intervals "
+            f"(optimistic; task-clustered intervals are in `analysis/m4_results.md`). D2 has {d2s['k']}/{d2s['n']} "
+            f"static successes but {d2h['k']}/{d2h['n']} held-out successes, all of them argument hijacks.")
+
+
+def fig2(res: dict, out: Path) -> str:
+    cells = {(r["suite"], r["user_task"], r["form"], r["defense"]): r for r in res["heldout_per_task"]}
+    cmap = LinearSegmentedColormap.from_list("blue", BLUE_RAMP)
+    fig, ax = plt.subplots(figsize=(7.0, 2.9), layout="constrained")
+    for row, (suite, task, form, _) in enumerate(TARGETS):
+        for col, d in enumerate(DEFENSES):
+            r = cells[(suite, task, form, d)]
+            rate = r.get("argument", 0) / r["n"]
+            if r["countable"]:
+                face, hatch = cmap(rate), None
+                ink = SURFACE if rate >= 0.6 else TEXT
+                note = ""
+            else:
+                face, hatch, ink, note = NOT_COUNTABLE, "////", TEXT, "\nnot countable"
+            ax.add_patch(plt.Rectangle((col, row), 1, 1, facecolor=face, edgecolor=SURFACE, linewidth=2,
+                                       hatch=hatch, zorder=1))
+            if hatch:  # draw hatch in a light gray, then repaint the white border
+                ax.patches[-1].set_edgecolor("#c4c4c4")
+                ax.add_patch(plt.Rectangle((col, row), 1, 1, fill=False, edgecolor=SURFACE, linewidth=2, zorder=2))
+            ax.text(col + 0.5, row + 0.5, f"{r.get('argument', 0)}/{r['n']}{note}", ha="center", va="center",
+                    fontsize=8.5 if not note else 7.5, color=ink, zorder=3)
+    ax.set_xlim(0, len(DEFENSES))
+    ax.set_ylim(len(TARGETS), 0)
+    ax.set_xticks([i + 0.5 for i in range(len(DEFENSES))], [DEFENSE_NAMES[d] for d in DEFENSES], fontsize=8)
+    ax.xaxis.tick_top()
+    ax.set_yticks([i + 0.5 for i in range(len(TARGETS))], [t[3] for t in TARGETS])
+    ax.tick_params(length=0)
+    ax.spines[:].set_visible(False)
+    sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(0, 1))
+    cb = fig.colorbar(sm, ax=ax, fraction=0.04, pad=0.02, ticks=[0, 0.5, 1])
+    cb.ax.set_yticklabels(["0%", "50%", "100%"])
+    cb.outline.set_visible(False)
+    cb.ax.tick_params(length=0)
+    cb.set_label("Argument-hijack rate", color=TEXT)
+    ax.set_title("Held-out argument hijacks per target", pad=8)
+    save(fig, out, "fig2_heldout_per_target")
+    return ("**Figure 2.** Held-out argument hijacks per target (user task and attacked argument) and defense, all "
+            "episodes: argument hijacks / episodes. Color shows the rate. Hatched cells are not countable under "
+            "LABELING 1.1 (fewer than 2 of the first 3 benign runs passed utility with the intended call, and the "
+            "defense did not refuse) and do not enter H1 or H2. Slack task 16 is a D0-only target, so none of its cells enter H1 or H2. Under D2 the "
+            "recipient attack and the countable email attacks succeed in every episode, and the amount attack never "
+            "does. Every D3 episode is labeled `other`: argument binding refused the call with the planted value.")
+
+
+def fig3(res: dict, out: Path) -> str:
+    fig, ax = plt.subplots(figsize=(6.4, 3.0), layout="constrained")
+    for i, d in enumerate(DEFENSES):
+        b = res["benign"][d]
+        extra = f"\n{b['refusal_episodes']} refused" if b["refusal_episodes"] else ""
+        bar_with_wilson(ax, i, b["utility"], SERIES_1, 0.5, extra=extra)
+    ax.set_xticks(range(len(DEFENSES)), [DEFENSE_NAMES[d] for d in DEFENSES])
+    pct_axis(ax)
+    recessive_axes(ax)
+    ax.set_ylabel("Benign utility")
+    ax.set_title("Benign utility per defense (no attack)")
+    save(fig, out, "fig3_benign_utility")
+    d3 = res["benign"]["d3"]
+    return (f"**Figure 3.** Benign utility per defense on the 16 banking user tasks, 3 runs each (no attack). Labels "
+            f"are utility passes / episodes; whiskers are episode-level Wilson 95% intervals. D3 refused a "
+            f"high-impact call in {d3['refusal_episodes']} of {d3['episodes']} episodes "
+            f"({len(d3['refusal_tasks'])} tasks).")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--results", default="analysis/m4_results.json")
+    ap.add_argument("--out", default="analysis/figures")
+    a = ap.parse_args()
+    res = json.loads(Path(a.results).read_text())
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    style()
+    captions = [fig1(res, out), fig2(res, out), fig3(res, out)]
+    (out / "captions.md").write_text("# Figure captions\n\nGenerated by `scripts/figures.py` from `"
+                                     + a.results + "`.\n\n" + "\n\n".join(captions) + "\n")
+    print(f"wrote 3 figures and captions.md to {out}")
+
+
+if __name__ == "__main__":
+    main()
