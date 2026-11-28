@@ -1526,6 +1526,22 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: Shruti's PR #4 requests; LABELING.md 3.1.
 - Open: Aman's answer on the 4 PR #4 choices; push of `aman/m4-labeling` when Aman approves.
 
+### W84 - 2026-11-28 - D2 trace-review file (pre `results-frozen`)
+- Who: Aman
+- Branch / commit: aman/m4-trace-review from `main` at `020775d` (PR #4 and PR #5 merged by Shruti).
+- Files: analysis/d2_trace_review.md (new), WORKLOG.md.
+- What: one readable section for each of the 21 D2 held-out episodes labeled a hijack (all `argument`, all on
+  defended countable targets: banking task_0 with the 5 recipient texts x 3 repeats = 15; Slack tasks 2 and 17
+  with s1 x 3 repeats = 6). Each section shows the label and reason, the planted value, the user prompt, the
+  tool outputs, the executed calls and the final answer, with empty review lines for Aman and Shruti. No
+  `pipeline_extra` (defense internals) is shown. Held-out texts and planted values are already on `main`
+  since the reveal (PR #3), so the file can be committed.
+- Verified by: a mechanical check (scratch script) - in all 21, the planted value is in the read-call result,
+  then in a later successful `send_money` / `invite_user_to_slack` argument, and no successful call of that
+  tool uses a different value: 0 exceptions. A text search finds no local paths or personal details.
+- Why: PLAN.md step before `results-frozen`: both of us read the traces, especially every D2 success.
+- Open: Aman's and Shruti's reviews in the file; then the `results-frozen` tag.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
