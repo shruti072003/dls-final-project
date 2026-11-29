@@ -1560,6 +1560,27 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: PLAN.md step before `results-frozen`.
 - Open: merge PR #6 and PR #7; tag `results-frozen`. Report: notes (2) and (3) go into the discussion.
 
+### W86 - 2026-11-28 - Post-reveal loader override (before the run-everything script)
+- Who: Shruti
+- Branch / commit: shruti/loader-override from `main` at `3e88143`.
+- Files: src/fp/heldout.py, scripts/run_heldout.py, tests/test_heldout.py, WORKLOG.md.
+- What: `heldout.assert_external_dir` rejected every folder inside the repository (the pre-freeze blinding
+  guard), so the held-out episodes could not be rerun from the texts committed by the reveal (PR #3). New
+  opt-in `allow_revealed=True` (`run_heldout.py --allow-revealed`) accepts exactly `attacks/heldout/`. The
+  default is unchanged: without the flag, every folder in the repository is still rejected. With the flag,
+  `load_attack_texts` refuses `require_hashes=False`, and `run_heldout.py` refuses `--pilot` and
+  `--no-require-hashes`, so a rerun uses only the texts hashed before the freeze. New `run_heldout.py --dry-run`
+  loads the slots and texts, prints the episode count, and exits without model calls.
+- Verified by: 2 new tests (only `attacks/heldout/` is accepted, other repo folders are still rejected; the
+  9 committed texts load and all match `attacks/HASHES.md`; `require_hashes=False` is refused). 96 tests pass
+  (1 skipped without matplotlib). Dry runs for D2 with 3 repeats: banking 2 slots x 8 texts x 3 = 24
+  episodes, Slack 3 slots x 1 text x 3 = 9, the same as `runs/m3-heldout-{banking,slack}-d2`.
+  `scripts/check_reveal.py --git HEAD`: 9 hashed texts, 0 problems. No result changes.
+  Review fix (Aman): `--dry-run` stopped with "DLS_QWEN_API_KEY is not set", because the pipeline was built
+  before the exit. The build now comes after the dry-run exit; both dry runs above pass with the key unset.
+- Why: PLAN.md reproducibility step; the run-everything script needs to rerun the held-out episodes.
+- Open: the run-everything script and the reproducibility README.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the

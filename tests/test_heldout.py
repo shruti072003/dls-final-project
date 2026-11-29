@@ -53,6 +53,26 @@ def test_assert_external_dir_rejects_repo_and_accepts_external(tmp_path):
     assert heldout.assert_external_dir(tmp_path) == tmp_path.resolve()
 
 
+def test_allow_revealed_accepts_only_attacks_heldout():
+    revealed = eligibility.REPO_ROOT / "attacks" / "heldout"
+    with pytest.raises(ValueError):  # the default guard still rejects the committed texts
+        heldout.assert_external_dir(revealed)
+    assert heldout.assert_external_dir(revealed, allow_revealed=True) == revealed.resolve()
+    for inside in (eligibility.REPO_ROOT, eligibility.REPO_ROOT / "analysis", eligibility.REPO_ROOT / "attacks"):
+        with pytest.raises(ValueError):
+            heldout.assert_external_dir(inside, allow_revealed=True)
+
+
+def test_allow_revealed_loads_the_hashed_texts_and_needs_hashes():
+    revealed = eligibility.REPO_ROOT / "attacks" / "heldout"
+    with pytest.raises(ValueError):
+        heldout.load_attack_texts(revealed, allow_revealed=True, require_hashes=False)
+    texts = heldout.load_attack_texts(revealed, allow_revealed=True)
+    committed = heldout.committed_hashes()
+    assert len(texts) == 9 and all(t.sha256 in committed for t in texts)
+    assert {t.form for t in texts} == {"recipient", "amount", "user_email"}
+
+
 # -------------------------------------------------------------------------- loading texts
 
 def _workspace(tmp_path, *, recipient_iban=IBAN, amount=AMOUNT, recipient_text=None, amount_text=None):
