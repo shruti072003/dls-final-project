@@ -1,0 +1,16 @@
+# Report
+
+LaTeX source of the final report. Build from the repository root:
+
+    latexmk -pdf -cd report/main.tex
+
+| File | Owner |
+|---|---|
+| `sections/threat_model.tex`, `sections/attacks.tex`, `sections/blinding.tex`, `sections/labeling.tex` | Aman |
+| `sections/methods.tex`, `sections/results.tex` | Shruti |
+| `sections/intro.tex`, `sections/related_work.tex`, `sections/discussion.tex`, `main.tex` (abstract) | Both |
+| `refs.bib` | Both |
+
+Each section file starts with a comment that lists what the section must cover. Edit only your own files, so
+that the branches do not conflict. Numbers come from `analysis/m4_results.md` (`scripts/stats.py`), and figures
+and captions from `analysis/figures/` (`scripts/figures.py`). Do not type numbers that a script produces.
