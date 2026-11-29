@@ -1736,6 +1736,33 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: PLAN.md report phase (Shruti: reproducibility README and run-everything script).
 - Open: the reproducibility README (setup, the log release, the stages, the expected output).
 
+### W95 - 2026-11-29 - PR #11 review run; frozen-logs zip for the GitHub release
+- Who: Aman
+- Branch / commit: aman/report-sections from `main` at `0b23164` (PR #11 merged); small PR with this entry only. No code
+  change.
+- PR #11 (`c2f2162`, `scripts/reproduce.py`), run on Aman's machine in a separate worktree with a copy of the frozen
+  logs: `check` PASS (frozen config; 14 frozen paths unchanged since `defenses-frozen`; 106 tests pass; check (i);
+  9/9 reveal hashes; held-out dry runs 24 and 9 per defense). `analysis` (prefix `m3`) PASS: check (ii) 450 D2/D3
+  episodes, 0 violations; check (iii) 225 D3 episodes, PASS; H1 supported (21/30), H2 inconclusive (22.2 points);
+  10 of 10 outputs equal to the committed results. Note for the README: `analysis` needs `runs/w71-benign/`; on
+  Aman's machine these 8 logs were only off-repo (`pilot_runs/`), so the zip puts them there.
+- Frozen logs (Aman's decision, Slack request from Shruti 2026-11-29 16:13): a GitHub release asset on the
+  `results-frozen` tag (the repository is private). Zip `frozen_logs_results-frozen.zip` (off-repo, Aman's machine),
+  400483 bytes, SHA-256 `02cab79134a2337af760e8d0541eadf644b24d7f28125ce8913e20ce317cc62b`: 26 files, 8.7 MB
+  unpacked, plus `MANIFEST.sha256`. Contents: `runs/m3-{benign,static}-d0..d3`, `runs/m3-heldout-{banking,slack}-d0..d3`,
+  `runs/m4-labels/{labels.jsonl,summary.md}`, `runs/w71-benign/benign11-{banking,slack}-14b-d0..d3.jsonl`. These
+  are the same files that passed `reproduce.py analysis` above. Not included: `runs/m4-hand/` (the hand-label sheet
+  and key) and the old probe and sweep runs. A text scan found no local paths, personal e-mail addresses or keys
+  (the only e-mail matches are AgentDojo's `dora@gmail.com` and the revealed Slack text).
+- Done (Shruti agreed, Slack 16:38; Aman approved): Aman's approval on PR #11 (`c2f2162`) posted on GitHub. Release
+  `results-frozen` created on the existing tag (`--verify-tag`), not a draft, with the zip as its asset; the notes
+  give the SHA-256, the `MANIFEST.sha256` file list, and say that the code to run is on `main`
+  (`scripts/reproduce.py`), because the tag predates it. The downloaded asset has the same SHA-256 (400483 bytes).
+- Shruti's check (Slack 16:58): asset SHA-256 correct; all 26 files match `MANIFEST.sha256` and are byte-identical to
+  her copies; `reproduce.py analysis` in a clean worktree with only the zip's logs: 10 of 10 equal. PR #11 merged
+  (`0b23164`).
+- Open: the README (Shruti, W96) points to the release.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
