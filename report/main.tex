@@ -1,0 +1,46 @@
+% Final report: Right Call, Wrong Argument. Build: latexmk -pdf -cd report/main.tex
+% Each section is one file in sections/. Edit only the files that you own (see the header of each file).
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalise]{cleveref}
+
+\graphicspath{{../analysis/figures/}}
+\setlist{itemsep=1pt,topsep=2pt}
+\newcommand{\todo}[1]{{\color{red}\textbf{TODO:} #1}}
+
+\title{Right Call, Wrong Argument:\\Do Plan-then-Execute Defenses Stop Argument-Tampering Prompt Injections?}
+\author{Shruti Tewaney \and Aman Panigrahi}
+\date{CMSC 35200, University of Chicago}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{Abstract (both), written last.}
+\end{abstract}
+
+\input{sections/intro}
+\input{sections/related_work}
+\input{sections/threat_model}
+\input{sections/methods}
+\input{sections/attacks}
+\input{sections/blinding}
+\input{sections/labeling}
+\input{sections/results}
+\input{sections/discussion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
