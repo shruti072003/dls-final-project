@@ -1682,6 +1682,16 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   episodes" (not the countable 24/27); stale "Must cover" line (kappa, labeler 60/60) removed. Her request for a
   6.6 `\todo` is no longer needed, because 6.6 is done (W91) and she confirmed it.
 
+### W92 - 2026-11-29 - W60 open item closed: Aman did not read the defense details
+- Who: Aman
+- Branch / commit: aman/report-sections (PR #10). No code change.
+- Files: report/sections/threat_model.tex (W60 `\todo` replaced), WORKLOG.md.
+- What: Aman confirms that he did not read any defense details before he wrote the attack texts. This closes W60
+  open item (1) (the 2026-11-26 12:15 and 13:06 DM messages). The threat model now says that the details were in the
+  team chat and available to the attack author, and that he states he did not read them.
+- Why: W60; threat-model disclosure.
+- Open: full ARGUS reference in `refs.bib` (Aman to decide: look up the title, or remove the citation).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
