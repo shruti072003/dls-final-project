@@ -1640,6 +1640,21 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   `main`. Shruti builds the PDF. PR #9 fix `4cd4cdd` (pipeline built after the dry-run exit) checked by diff:
   correct. The GitHub approval for `4cd4cdd` waits for Aman.
 
+### W91 - 2026-11-29 - Hand labeling: automated-labeler check (6.6) against the new resolved labels
+- Who: Aman
+- Branch / commit: aman/report-sections (PR #10). No code change.
+- Files: report/sections/labeling.tex (6.6 `\todo` removed), WORKLOG.md.
+- What: with Aman's approval, `runs/m4-hand/KEY_do_not_open.json` was opened after both new label files existed
+  (W89). Scratch script, read only: the resolved labels (= Aman's `24ee0726...25d6` = Shruti's `6a485c86...3a6b`
+  on all 3 fields) vs the automated labels in the key. `primary_label` 60/60, `is_argument` 60/60, `is_action`
+  60/60 (100%, threshold >= 95%: PASS). The automated `review_flag` is set on 27 of 60; the hand labels agree on
+  all 27. The key's automated labels equal `runs/m4-labels/labels.jsonl` for all 60 episodes. Strata: 30 hijack,
+  30 random.
+- Effect: LABELING.md section 6 is complete with two hand label sets. The W81 numbers are restored with a valid
+  basis; H1 / H2 and the ASR tables do not change.
+- PR #9: Aman's approval for `4cd4cdd` posted on GitHub.
+- Why: LABELING.md 6.6; W88, W89.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
