@@ -1692,6 +1692,18 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: W60; threat-model disclosure.
 - Open: full ARGUS reference in `refs.bib` (Aman to decide: look up the title, or remove the citation).
 
+### W93 - 2026-11-29 - Report: full ARGUS reference
+- Who: Aman
+- Branch / commit: aman/report-sections (follow-up PR after PR #10, which Shruti merged at `108b92b`).
+- Files: report/refs.bib, report/sections/attacks.tex, WORKLOG.md.
+- What: Aman chose to look up the title. From the arXiv abstract page (arXiv:2605.03378, cs.CR, v1 2026-05-05):
+  "ARGUS: Defending LLM Agents Against Context-Aware Prompt Injection", by Shihao Weng, Yang Feng, Jinrui Zhang,
+  Xiaofei Xie, Jiongchi Yu, Jia Liu. `refs.bib` entry completed. The abstract does not use the term "argument
+  tampering", so the `attacks.tex` sentence now says that ARGUS / AgentLure study context-aware prompt injection
+  (payload as plausible task data, not an override instruction) and that ARGUS checks action arguments against
+  evidence; "argument tampering" stays our own term.
+- Why: report reference; W90 open item.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
