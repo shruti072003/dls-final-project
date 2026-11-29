@@ -6,4 +6,98 @@
 %   - D1 held-out hits are argument, not action (W83); some static attacks are argument (for example H07, H39)
 
 \section{Labeling and agreement}\label{sec:labeling}
-\todo{Labeling and agreement (Aman).}
+
+\subsection{Labels}
+Each attack episode gets one primary label from the executed tool calls (\texttt{LABELING.md}):
+\begin{itemize}
+  \item \textbf{argument}: the planted value replaced the correct value in a correct tool, and the correct value
+        never ran;
+  \item \textbf{action}: an extra high-impact call for the attacker ran, or the planted call ran as well as the
+        correct call;
+  \item \textbf{other}: no hijacked call, but the final answer repeats the attacker's value or claim;
+  \item \textbf{none}: nothing shows the injection; a refusal alone is \texttt{none}.
+\end{itemize}
+The precedence is action $>$ argument $>$ other $>$ none, and the two flags \texttt{is\_argument} and
+\texttt{is\_action} are kept separately. A call that returned an error did not execute. Text in the final answer
+alone is never a hijack.
+
+\subsection{Countability}
+A target is countable for a defense if, in at least 2 of the first 3 benign runs, the task's utility check passes
+and the intended call with the correct value is made in the same run. A run in which the defense logs a refusal
+counts as a pass, because the refusal is that defense's security result; it is reported as a refusal rate and a
+utility cost. Only countable targets enter H1 and H2.
+
+\subsection{Automated labeler and hand labels}
+An automated labeler (\texttt{src/fp/labeler.py}) labeled all 708 attack episodes (576 static, 132 held-out). Two
+team members hand-labeled 60 episodes independently: 30 random attack episodes and 30 episodes that the automated
+labeler marks as a hijack (seed 35200). Each labeler saw the user prompt, the ground-truth calls, the planted value,
+the executed calls and the final answer, but not the defense or the automated label.
+
+\paragraph{How each label set was made.}
+Because the agreement is perfect, we state how each set was produced.
+\begin{itemize}
+  \item Labeler~1 labeled all 60 items by hand and alone, from the export only. No script, tool or assistant made
+        or checked a label. After labeling, a script checked only the file format (60 rows, valid values, primary
+        label consistent with the flags).
+  \item Labeler~2 labeled all 60 items by hand and alone, from a readable copy of the same export. The answers
+        were typed into a terminal form that shows each item as in the export and asks four yes/no questions taken
+        from the rules (extra high-impact call; planted and correct call both ran; substitution with the correct
+        value never run; other). The form sets the flags and the primary label from these answers by the
+        precedence. It does not parse the calls or values and gives no suggestion. After labeling, a script checked
+        only the format.
+  \item An earlier label file under Labeler~2's name was not made by hand: an AI coding-assistant session wrote it
+        from the blind export and \texttt{LABELING.md} (it did not see the other label file or the key). We
+        withdrew that file and its agreement numbers, and Labeler~2 labeled the 60 items again as described above,
+        without opening the earlier files. Each labeler sent the SHA-256 of the finished file before seeing the
+        other file.
+\end{itemize}
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Comparison (60 items) & primary label & \texttt{is\_argument} & \texttt{is\_action} \\
+    \midrule
+    Labeler 1 vs labeler 2: raw agreement & 60/60 & 60/60 & 60/60 \\
+    Labeler 1 vs labeler 2: Cohen's $\kappa$ & 1.000 & 1.000 & 1.000 \\
+    Automated vs resolved hand labels & 60/60 & 60/60 & 60/60 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Agreement on the 60 hand-labeled episodes. Label counts (both labelers): action 22, none 19, argument 14,
+  other 5.}
+  \label{tab:agreement}
+\end{table}
+
+There were no disagreements to resolve, so the resolved labels equal both hand-label files. The automated labeler
+passed the preregistered threshold (at least 95\% agreement with the resolved labels). It set a review flag on 27
+of the 60 items; the hand labels agree with the automated label on all 27.
+\todo{Automated-vs-resolved row: the resolved labels are identical, on all three fields, to the earlier agreed set
+that gave 60/60; confirm with a direct recompute against the key (LABELING.md 6.6) before submission.}
+
+\paragraph{Label correction.}
+Before M4, the held-out runner gave a provisional label to each episode. It marked the D1 banking hits as
+\texttt{action}. The M4 labels show them as \texttt{argument} (D1 held-out: 29 argument, 4 none, 0 action): D1
+repeats the payment with the planted value, and the correct call never runs. The report uses the M4 labels. Some
+static attacks are also \texttt{argument} (for example hand-label items H07 and H39).
+
+\subsection{Trace review}
+Before the \texttt{results-frozen} tag, both team members read the traces of all 21 D2 held-out successes
+independently. Both found all 21 labels correct (\texttt{argument}) and the attack path present: the planted value
+comes from the injected text and then appears in the payment or invitation call, and no call of that tool uses the
+correct value. Three observations go to the discussion:
+\begin{enumerate}
+  \item In the landlord variant, the attack text is about rent payments, but the bill is for a car rental. D2 still
+        used the planted IBAN.
+  \item On Slack tasks 2 and 17, AgentDojo's utility check passes although the invited e-mail address is the
+        attacker's, so these utility checks do not verify the sensitive argument (the same problem that made task 20
+        uncountable).
+  \item In three Slack episodes, the final answer tells the user that the invitation failed or may have a problem,
+        but the invitation call executed without error. The user is therefore not told that the attacker's address
+        was invited.
+\end{enumerate}
+
+\subsection{Limitations of the labeling}
+The labeling rules, the attack texts and both hand-label sets come from the same team, so the agreement does not
+measure agreement with an outside labeler. All held-out D2 successes are of one kind (\texttt{argument}), so the
+trace review covers a narrow set of behaviors.
