@@ -1576,6 +1576,8 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   (1 skipped without matplotlib). Dry runs for D2 with 3 repeats: banking 2 slots x 8 texts x 3 = 24
   episodes, Slack 3 slots x 1 text x 3 = 9, the same as `runs/m3-heldout-{banking,slack}-d2`.
   `scripts/check_reveal.py --git HEAD`: 9 hashed texts, 0 problems. No result changes.
+  Review fix (Aman): `--dry-run` stopped with "DLS_QWEN_API_KEY is not set", because the pipeline was built
+  before the exit. The build now comes after the dry-run exit; both dry runs above pass with the key unset.
 - Why: PLAN.md reproducibility step; the run-everything script needs to rerun the held-out episodes.
 - Open: the run-everything script and the reproducibility README.
 

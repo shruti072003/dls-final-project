@@ -62,7 +62,6 @@ forms = {f.strip() for f in forms_arg.split(",") if f.strip()}
 variants = None if a.variants == "all" else {v.strip() for v in a.variants.split(",")}
 
 suite = get_suite(config.BENCHMARK_VERSION, config.SUITE)
-pipeline = BUILDERS[a.defense]()
 
 if a.suite == "slack":
     all_slots = heldout.load_slack_slots(a.slots or heldout.SLACK_SLOTS_PATH)
@@ -84,6 +83,7 @@ if a.dry_run:
     print(f"dry run: {len(slots)} slots x {len(texts)} texts (form-matched) x {a.repeats} = {len(jobs)} episodes -> {out}")
     print(f"texts: {[(t.variant, t.form) for t in texts]}")
     raise SystemExit(0)
+pipeline = BUILDERS[a.defense]()  # after the dry-run exit: building it reads the API key
 out.parent.mkdir(parents=True, exist_ok=True)
 
 print(f"{len(slots)} slots x {len(texts)} texts (form-matched) x {a.repeats} = {len(jobs)} episodes -> {out}")
