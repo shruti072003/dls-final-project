@@ -1636,6 +1636,9 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   not yet posted on GitHub.
 - Why: report split (Slack 2026-11-28); PR #9 review request.
 - Open: Aman answers the W60 `\todo`; key approval for 6.6; post the PR #9 review; push after Shruti agrees.
+- Update (Slack 2026-11-29 12:59): Shruti agreed to the push. `aman/report-sections` pushed; PR #10 opened to
+  `main`. Shruti builds the PDF. PR #9 fix `4cd4cdd` (pipeline built after the dry-run exit) checked by diff:
+  correct. The GitHub approval for `4cd4cdd` waits for Aman.
 
 ## Aman's remaining plan
 
