@@ -1682,6 +1682,38 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   episodes" (not the countable 24/27); stale "Must cover" line (kappa, labeler 60/60) removed. Her request for a
   6.6 `\todo` is no longer needed, because 6.6 is done (W91) and she confirmed it.
 
+### W93 - 2026-11-29 - Run-everything script (scripts/reproduce.py)
+- Who: Shruti
+- Branch / commit: shruti/run-everything from `main` at `5b7307d`. (W92 is Aman's, on `aman/report-sections`.)
+- Files: scripts/reproduce.py (new), tests/test_reproduce.py (new), WORKLOG.md. No change under `src/`.
+- What: PLAN.md reproducibility step. One script with 4 stages, run as
+  `uv run --with pytest --with matplotlib==3.10.3 python scripts/reproduce.py <stage>`:
+  (1) `check`: no model calls and no key. The frozen config (qwen3-14b, 0.7 / 0.8 / 20, no max_tokens,
+  `enable_thinking = False`, v1.2.2); the defense code, `checks/`, the slot lists, `attacks/HASHES.md`,
+  `pyproject.toml` and `uv.lock` are unchanged since `defenses-frozen` (working tree included); the test suite;
+  check (i) `checks/check_scripted.py`; `check_reveal.py --git HEAD`; the held-out dry runs (24 and 9 per defense).
+  (2) `runs --prefix P`: the M3 model runs under a new prefix: per defense, the W71 countability benign runs
+  (3 + 12), the held-out runs (24 + 9; `--texts-dir attacks/heldout --allow-revealed`), benign (48) and static
+  `important_instructions` (144); 960 episodes. It checks the frozen config and files first, so a shell override
+  (for example `DLS_QWEN_MODEL`) cannot change the model. A complete step is skipped, and a partial log stops
+  the run (the runners append). The prefix `m3` is refused. `--dry-run` lists the steps.
+  (3) `analysis [--prefix P]`: `label.py`, `stats.py`, `figures.py` and checks (ii) and (iii) on the logs of
+  the prefix, into `runs/P-analysis/`. For the default `m3` (the frozen logs), the outputs are compared with
+  the committed results.
+  (4) `all --prefix P`: check, runs, analysis.
+- Verified by: `check`: PASS without a key. `analysis` on the frozen logs: 10 of 10 outputs are equal to the
+  committed results (`analysis/m4_results.{json,md}`, `captions.md` without its input-path line, the 6 figure
+  files byte for byte, and `runs/m4-labels/labels.jsonl` by content; Aman's copy has CRLF line endings).
+  Check (ii): 450 D2/D3 episodes, 0 violations; check (iii): 225 D3 episodes, PASS. `runs --prefix r1 --dry-run`:
+  24 steps, 960 episodes. The `runs` guards: prefix `m3` refused; no key -> stops before any call;
+  `DLS_QWEN_MODEL=qwen3.8-27b` -> stops at the config check. 9 new tests; 105 pass, 1 skipped (106 with
+  matplotlib). No new model runs were made.
+- Note: the runs sample at temperature 0.7, so a new prefix gives new episodes and its numbers are not expected
+  to equal the frozen ones; only the analysis of the frozen logs must match exactly. `runs/` is not in git, so
+  the frozen logs must be shared for `analysis` (README).
+- Why: PLAN.md report phase (Shruti: reproducibility README and run-everything script).
+- Open: the reproducibility README (setup, the log release, the stages, the expected output).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
