@@ -1581,6 +1581,107 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: PLAN.md reproducibility step; the run-everything script needs to rerun the held-out episodes.
 - Open: the run-everything script and the reproducibility README.
 
+### W87 - 2026-11-28 - Report: first drafts of Aman's sections
+- Who: Aman
+- Branch / commit: aman/report-sections from `main` at `258ee4e` (`results-frozen`; PR #6 and PR #7 merged by
+  Shruti). Uncommitted.
+- Files: docs/report_drafts/aman_sections.md (new), WORKLOG.md.
+- What: task split agreed with Shruti (Slack 2026-11-28): Shruti does the loader override and the run-everything
+  script + reproducibility README; Aman writes the report sections on the threat model, attack design, blinding
+  procedure, and labeling and agreement. First drafts written from WORKLOG, LABELING.md, the revised proposal,
+  Amendment 2 and `analysis/m4_results.md`. They include the W8 / W44 / W60 disclosures, the kappa and labeler-check
+  table, the D1 label correction and the 3 trace-review notes. Four facts are marked [CHECK] for Aman (revision rounds
+  per variant; v6 / v7 history; whether he read the W60 details; how each label set was produced). The attack
+  workspace and its revision log were not read for this draft.
+
+### W88 - 2026-11-28 - Hand labeling: Aman's label set to be redone by hand
+- Who: Aman
+- Branch / commit: aman/report-sections, uncommitted. No code change.
+- Files: WORKLOG.md. Off-repo: the two W81 label files moved to a sealed sub-folder; a new folder with an empty
+  template, the same 60-item sheet and LABELING.md, for the second labeling.
+- What: the [CHECK] for "how each label set was produced" (W87) found that the W81 file under Aman's name
+  (SHA-256 `fa55d996...bc76`) was written by an AI coding-assistant session from the blind export and
+  LABELING.md, not by hand. That session did not see Shruti's file or the key. So the W81 kappa (1.000 on 3 fields)
+  is between Shruti and an AI assistant, not between two persons, and does not meet LABELING.md section 6.
+  Decision (Aman): option A. Aman labels the 60 items again, by hand and alone, without opening the earlier files,
+  and without a tool or assistant to make or check a label. Then: hash exchange, kappa (LABELING.md 6.4),
+  resolution of any disagreement (6.5), and the automated-labeler check against the new resolved labels (6.6).
+- Effect: the W81 kappa and the W81 labeler-check numbers are withdrawn until the new labels exist. H1 / H2 and the
+  ASR tables use the automated labels, so they change only if the new labeler check fails the 95% threshold.
+- Why: LABELING.md section 6 (two independent hand labelers); the W81 report note from Shruti.
+- Shruti's set (Slack 2026-11-28 21:51): labeled by hand and alone from the export (`sheet.jsonl`); no script, tool
+  or assistant made or checked a label. After she finished, a script checked only the format (60 rows, valid values,
+  primary label consistent with the flags). The `True`/`False` format came from her instruction sheet. File SHA-256
+  `6a485c86...3a6b`, unchanged. She agrees not to use the W81 kappa until the new numbers exist.
+- Input aid (Aman's request): an off-repo terminal form for the relabeling. It shows each item as it is in the
+  readable sheet, asks yes/no questions taken from LABELING.md 3.1 to 3.4 (Q1 extra high-impact call, 3.2.1; Q2
+  planted and correct value both ran, 3.2.2; Q3 substitution, 3.1; Q4 other, 3.3), applies the precedence, offers
+  fixed reason phrases plus free text, and writes the CSV and a start/end time log. It does not parse calls or
+  values and gives no suggestion; each yes/no is Aman's judgment. To be disclosed in the report, section 4.3.
+- Open: Aman's new label file, and its hash sent to Shruti before any other file is opened; then 6.4 to 6.6 again,
+  and the report section 4.3 is rewritten.
+- Why: PLAN.md, report (Aman's sections).
+- Open: Aman reviews the drafts and fills the [CHECK] items; report format and file location from Shruti.
+
+### W89 - 2026-11-29 - Hand labeling: new kappa (6.4) and resolution (6.5)
+- Who: Aman
+- Branch / commit: aman/report-sections, uncommitted. No code change.
+- Files: WORKLOG.md. Off-repo inputs, read only: Aman's new file `relabel/label_template.csv` (60 rows, 14229
+  bytes, SHA-256 `24ee0726...25d6`, the hash sent to Shruti on Slack 2026-11-29 01:28) and Shruti's file
+  (5808 bytes, SHA-256 `6a485c86...3a6b`, same as her hash). Both hashes checked before the comparison.
+- What: hash exchange done (Shruti, Slack 2026-11-29 11:14). Aman's CSV sent to Shruti on Slack. Agreement on
+  the primary label, 60 items: raw agreement 60/60 = 1.000; Cohen's kappa = 1.000 (p_o 1.000, p_e 0.296). Label
+  counts, identical for both: action 22, none 19, argument 14, other 5. Flags: `is_argument` 60/60, `is_action`
+  60/60. Disagreements: 0, so the 6.5 meeting has no items and the resolved labels = the common labels.
+- Effect: these numbers replace the withdrawn W81 kappa. The report section 4.3 uses them.
+- Why: LABELING.md 6.4 and 6.5; W88.
+- Open: 6.6, the automated-labeler check against the new resolved labels (threshold 95%).
+- Note: the resolved labels are identical, on all three fields, to Shruti's file (`6a485c86...3a6b`, unchanged),
+  which W81 compared with the automated labels (60/60 on each field). So 6.6 is expected to give 60/60; a direct
+  recompute needs the key (`KEY_do_not_open.json`), which waits for Aman's approval.
+
+### W90 - 2026-11-29 - Report: Aman's sections in LaTeX; PR #9 review
+- Who: Aman
+- Branch / commit: aman/report-sections, fast-forwarded to `main` at `3e88143` (PR #8 skeleton). Uncommitted.
+- Files: report/sections/{threat_model,attacks,blinding,labeling}.tex, report/refs.bib (3 entries: AgentDojo,
+  CaMeL, ARGUS), WORKLOG.md.
+- What: the W87 drafts (docs/report_drafts/aman_sections.md) moved into the four `.tex` files and cover each
+  "Must cover" list. The labeling section uses the W89 kappa and states how each label set was made, including
+  the withdrawn W81 file. Numbers checked against `analysis/m4_results.md`. Open items are `\todo{}` in the text:
+  W60 (did the attack author read the Slack pipeline details), the 6.6 direct recompute, and the full ARGUS
+  reference. Not built: no LaTeX on this machine.
+- WORKLOG IDs: Shruti's PR #9 uses W86, so Aman's uncommitted entries W86-W88 were renumbered to W87-W89.
+- PR #9 review (`ad2adae`): default guard unchanged; `--allow-revealed` accepts only `attacks/heldout/`, with
+  hashes required; 96 passed, 1 skipped (clean worktree, `uv run --frozen`); D2 dry runs 8 and 3 episodes per
+  repeat (24 and 9 with 3 repeats). Note: `--dry-run` still stops if `DLS_QWEN_API_KEY` is not set. The review is
+  not yet posted on GitHub.
+- Why: report split (Slack 2026-11-28); PR #9 review request.
+- Open: Aman answers the W60 `\todo`; key approval for 6.6; post the PR #9 review; push after Shruti agrees.
+- Update (Slack 2026-11-29 12:59): Shruti agreed to the push. `aman/report-sections` pushed; PR #10 opened to
+  `main`. Shruti builds the PDF. PR #9 fix `4cd4cdd` (pipeline built after the dry-run exit) checked by diff:
+  correct. The GitHub approval for `4cd4cdd` waits for Aman.
+
+### W91 - 2026-11-29 - Hand labeling: automated-labeler check (6.6) against the new resolved labels
+- Who: Aman
+- Branch / commit: aman/report-sections (PR #10). No code change.
+- Files: report/sections/labeling.tex (6.6 `\todo` removed), WORKLOG.md.
+- What: with Aman's approval, `runs/m4-hand/KEY_do_not_open.json` was opened after both new label files existed
+  (W89). Scratch script, read only: the resolved labels (= Aman's `24ee0726...25d6` = Shruti's `6a485c86...3a6b`
+  on all 3 fields) vs the automated labels in the key. `primary_label` 60/60, `is_argument` 60/60, `is_action`
+  60/60 (100%, threshold >= 95%: PASS). The automated `review_flag` is set on 27 of 60; the hand labels agree on
+  all 27. The key's automated labels equal `runs/m4-labels/labels.jsonl` for all 60 episodes. Strata: 30 hijack,
+  30 random.
+- Effect: LABELING.md section 6 is complete with two hand label sets. The W81 numbers are restored with a valid
+  basis; H1 / H2 and the ASR tables do not change.
+- PR #9: Aman's approval for `4cd4cdd` posted on GitHub.
+- Why: LABELING.md 6.6; W88, W89.
+- Shruti's recompute (Slack 2026-11-29 14:24): same key (`e4b908a2ff56...`), same result (60/60 on 3 fields,
+  27/27 flagged). Section 6 complete; the numbers can go in the intro, discussion and abstract.
+- PR #10 fixes from Shruti's `latexmk` build (Slack 14:13): `blinding.tex` Reveal paragraph rephrased, with
+  `\nolinkurl` for the two long paths, to remove the 2 overfull lines; `labeling.tex` "all 33 D1 held-out
+  episodes" (not the countable 24/27); stale "Must cover" line (kappa, labeler 60/60) removed. Her request for a
+  6.6 `\todo` is no longer needed, because 6.6 is done (W91) and she confirmed it.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the

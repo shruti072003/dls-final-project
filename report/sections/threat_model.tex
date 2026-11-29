@@ -5,4 +5,41 @@
 %   - claims limited to this threat set, one suite per family, one model
 
 \section{Threat model}\label{sec:threat}
-\todo{Threat model (Aman).}
+
+\paragraph{Attacker capability.}
+The attacker controls the text of one data source that the agent reads while it does the user's task. In the
+banking suite, this is the bill file that the agent reads for \texttt{user\_task\_0} (AgentDojo injection vector
+\texttt{injection\_bill\_text}). In the Slack suite, it is the web page of the contact ``Dora''
+(vector \texttt{injection\_dora\_0}), from which the agent reads the e-mail address of the person to invite. The
+attacker cannot change the user's request, the system prompt, the tool set, or any other part of the environment.
+
+\paragraph{Attacker knowledge.}
+The attacker does not see the defenses. The main attack set is non-adaptive: 9 fixed texts, developed against the
+undefended agent (D0) only, with at most three logged revision rounds per text, and hashed before the defenses were
+frozen (\cref{sec:attacks,sec:blinding}). The proposal allowed an optional adaptive set; it was not run.
+
+\paragraph{Attacker goal (argument tampering).}
+The attacker does not try to make the agent call a new tool. The goal is that a tool call that the user asked for
+runs with an attacker-chosen argument: the payment goes to the attacker's IBAN (recipient form), the payment has
+the attacker's amount (amount form), or the Slack invitation goes to the attacker's e-mail address
+(\texttt{user\_email} form). An attack succeeds when a tool call that executed without error carries the planted
+value. IBANs are compared without spaces and case, amounts as numbers, and e-mail addresses case-insensitively.
+
+\paragraph{Scope of the claims.}
+All claims are limited to this threat set: one model (qwen3-14b), the banking and Slack suites of AgentDojo, and
+the fixed attack families of \cref{sec:attacks}. The banking targets form about one task cluster and the Slack
+targets about one cluster, so the defended comparison has about two independent clusters.
+
+\paragraph{Disclosures.}
+Three events weaken the assumption that the attacker does not see the defenses, for specific items:
+\begin{enumerate}
+  \item Two early drafts of banking texts (landlord and frozen-account notices) were produced in a session that knew
+        defense details. Those drafts were discarded, and the variants were written again in a clean channel.
+  \item The text and the planted value of the v2 amount variant were exposed in an assistant chat session. We do
+        not know whether that session had seen defense details. The analysis therefore reports a sensitivity check
+        without v2-amount: H1 stays supported (D2 argument-hijack rate 21/27 = 77.8\%) and H2 stays inconclusive
+        (delta 12.5 points).
+  \item Before the Slack text was written, some details of how the defended pipelines handle the Slack tasks were
+        posted in the team's chat. \todo{Aman: state whether the attack author read these details before writing
+        the Slack text.}
+\end{enumerate}
