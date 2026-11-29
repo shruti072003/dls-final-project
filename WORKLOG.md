@@ -1763,6 +1763,27 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   (`0b23164`).
 - Open: the README (Shruti, W96) points to the release.
 
+### W96 - 2026-11-29 - Reproducibility README
+- Who: Shruti
+- Branch / commit: shruti/readme from `main` at `5c3fe62` (PR #13 merged).
+- Files: README.md, WORKLOG.md.
+- What: PLAN.md reproducibility README, replacing the M1 README (it named qwen3.8-27b at temperature 0, told the
+  reader to export `DLS_QWEN_MODEL=qwen3.8-27b`, and said that the attack texts are never committed). Sections: the
+  frozen study setup; requirements; setup (no `DLS_QWEN_*` overrides, because `reproduce.py` stops on a non-frozen
+  value); the frozen logs from the `results-frozen` release (W95), with the SHA-256 and `MANIFEST.sha256` check and
+  Aman's `runs/w71-benign/` note; the `reproduce.py` stages with the expected output; a new run under a prefix (960
+  episodes; new numbers expected at temperature 0.7); where each result is; the held-out texts and
+  `check_reveal.py`; the hand-label sheet (`hand_label_export.py`, seed 35200; the hand-label files are not
+  released); notes on the logs (the stale `defense` name, the W71 Slack suite field, `security_patched`); layout.
+- Verified by: the README steps in a fresh clone of `main` at `5c3fe62` (`gh repo clone`, `uv sync`): the release
+  download has the SHA-256 above; `shasum -a 256 -c MANIFEST.sha256`: 26 OK; `reproduce.py check`: PASS (33 s);
+  `reproduce.py analysis`: 10 of 10 equal (4 s); `check_reveal.py --git HEAD`: 9 hashed texts, 0 problems;
+  `hand_label_export.py` gives the same 60-item sheet that both labelers used. The run time in the README (about
+  1.3 episode-hours, about 20 minutes with 4 workers) is the sum of `duration_s` in the frozen logs. No new model
+  runs.
+- Why: PLAN.md report phase (Shruti: reproducibility README and run-everything script).
+- Open: none for the reproducibility step.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
