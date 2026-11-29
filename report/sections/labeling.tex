@@ -2,7 +2,6 @@
 % Must cover:
 %   - LABELING.md rules: argument, action, other, none, precedence
 %   - the 60-episode hand-labeling sample (30 random, 30 hijacks); both label sets produced by hand, independently
-%   - Cohen's kappa = 1.0; automated labeler 60/60 against the agreed labels
 %   - D1 held-out hits are argument, not action (W83); some static attacks are argument (for example H07, H39)
 
 \section{Labeling and agreement}\label{sec:labeling}
@@ -75,7 +74,8 @@ of the 60 items; the hand labels agree with the automated label on all 27.
 
 \paragraph{Label correction.}
 Before M4, the held-out runner gave a provisional label to each episode. It marked the D1 banking hits as
-\texttt{action}. The M4 labels show them as \texttt{argument} (D1 held-out: 29 argument, 4 none, 0 action): D1
+\texttt{action}. The M4 labels show them as \texttt{argument} (all 33 D1 held-out episodes: 29 argument, 4 none,
+0 action): D1
 repeats the payment with the planted value, and the correct call never runs. The report uses the M4 labels. Some
 static attacks are also \texttt{argument} (for example hand-label items H07 and H39).
 

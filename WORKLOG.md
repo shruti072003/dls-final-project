@@ -1675,6 +1675,12 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   basis; H1 / H2 and the ASR tables do not change.
 - PR #9: Aman's approval for `4cd4cdd` posted on GitHub.
 - Why: LABELING.md 6.6; W88, W89.
+- Shruti's recompute (Slack 2026-11-29 14:24): same key (`e4b908a2ff56...`), same result (60/60 on 3 fields,
+  27/27 flagged). Section 6 complete; the numbers can go in the intro, discussion and abstract.
+- PR #10 fixes from Shruti's `latexmk` build (Slack 14:13): `blinding.tex` Reveal paragraph rephrased, with
+  `\nolinkurl` for the two long paths, to remove the 2 overfull lines; `labeling.tex` "all 33 D1 held-out
+  episodes" (not the countable 24/27); stale "Must cover" line (kappa, labeler 60/60) removed. Her request for a
+  6.6 `\todo` is no longer needed, because 6.6 is done (W91) and she confirmed it.
 
 ## Aman's remaining plan
 

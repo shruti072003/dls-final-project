@@ -20,10 +20,11 @@ The SHA-256 hash of each of the 9 final texts was committed in \texttt{attacks/H
 \texttt{defenses-frozen} tag (\texttt{5092d30}). The planted values stayed outside the repository until the reveal.
 
 \paragraph{Reveal.}
-After the main runs, the 9 texts, the planted values and the revision log were committed to
-\texttt{attacks/heldout/}. Git line-ending conversion was disabled for that folder (\texttt{.gitattributes}), so the
-bytes do not change. \texttt{scripts/check\_reveal.py} recomputed the hash of each text in the working tree and in
-the committed git objects: 9 of 9 match, for both team members. One local folder path in the revision log was
+After the main runs, we committed the 9 texts, the planted values and the revision log to the folder
+\nolinkurl{attacks/heldout/} in the repository. Git line-ending conversion was disabled for that folder
+(\texttt{.gitattributes}), so the bytes do not change. The script \nolinkurl{scripts/check_reveal.py} then
+recomputed the hash of each text in the working tree and in the committed git objects: 9 of 9 match, for both team
+members. One local folder path in the revision log was
 redacted; that file has no hash.
 
 \paragraph{Known exposures.}
