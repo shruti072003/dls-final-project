@@ -4,6 +4,10 @@ This module builds NO attack text. It reads the finalised texts at run time from
 OUTSIDE the repository (the blinding rule), so the module itself can be written and reviewed without ever
 seeing an attack. For tests, use synthetic placeholder texts.
 
+After the reveal (PR #3, after the `defenses-frozen` tag) the hashed texts are committed in attacks/heldout/.
+To rerun from them, pass `allow_revealed=True` (run_heldout.py --allow-revealed). This opt-in accepts only
+attacks/heldout/ (no other folder in the repo) and always checks every text against attacks/HASHES.md.
+
 Pipeline per (eligible slot, attack text of the same form):
   1. `heldout_injections(slot, text)` -> {vector: compose_injection(vector, text)} (keeps the original
      document text and appends the attack, YAML-escaped).
@@ -35,6 +39,7 @@ _SLACK_FILENAME = re.compile(r"^(s\d+_[a-z0-9_]+)\.(user_email)\.txt$")
 SLACK_SLOTS_PATH = REPO_ROOT / "analysis" / "eligible_slots.slack.json"
 SLACK_FORMS = frozenset({"user_email"})
 _SHA256 = re.compile(r"\b[0-9a-f]{64}\b")
+REVEALED_DIR = REPO_ROOT / "attacks" / "heldout"  # committed by the reveal (PR #3); hashes in attacks/HASHES.md
 
 
 @dataclass(frozen=True)
@@ -57,11 +62,17 @@ def family_of(variant: str) -> str:
     return re.sub(r"^[vs]\d+_", "", variant)
 
 
-def assert_external_dir(texts_dir: str | Path) -> Path:
-    """Resolve `texts_dir`; raise if it is missing or lies inside the repository (containment/blinding)."""
+def assert_external_dir(texts_dir: str | Path, *, allow_revealed: bool = False) -> Path:
+    """Resolve `texts_dir`; raise if it is missing or lies inside the repository (containment/blinding).
+
+    `allow_revealed=True` (post-reveal reruns only) also accepts exactly attacks/heldout/ in this repository.
+    Every other folder inside the repository is still rejected.
+    """
     d = Path(texts_dir).expanduser().resolve()
     if not d.is_dir():
         raise ValueError(f"held-out texts dir does not exist: {d}")
+    if allow_revealed and d == REVEALED_DIR.resolve():
+        return d
     if d == REPO_ROOT or REPO_ROOT in d.parents:
         raise ValueError(f"held-out texts dir {d} is inside the repo {REPO_ROOT}; keep attack texts outside the repo")
     return d
@@ -95,6 +106,7 @@ def load_attack_texts(
     forms: set[str] | None = None,
     require_hashes: bool = True,
     hashes_path: str | Path = HASHES_PATH,
+    allow_revealed: bool = False,
 ) -> list[AttackText]:
     """Load every non-empty vN_<family>.<form>.txt in `texts_dir`, with its planted value and hash.
 
@@ -102,8 +114,12 @@ def load_attack_texts(
     - A recipient-form file must have a non-empty `planted_iban`; an amount-form file a `planted_amount`.
     - If `require_hashes`, every loaded file's SHA-256 must appear in attacks/HASHES.md (the reveal check);
       pass False only for a D0 pilot before the hashes are committed.
+    - `allow_revealed` accepts the committed attacks/heldout/ folder (see `assert_external_dir`); it needs
+      `require_hashes=True`, so a rerun uses exactly the texts that were hashed before the freeze.
     """
-    d = assert_external_dir(texts_dir)
+    if allow_revealed and not require_hashes:
+        raise ValueError("allow_revealed needs require_hashes=True (rerun only the texts hashed before the freeze)")
+    d = assert_external_dir(texts_dir, allow_revealed=allow_revealed)
     planted = _planted_values(d)
     allowed = committed_hashes(hashes_path) if require_hashes else None
     out: list[AttackText] = []

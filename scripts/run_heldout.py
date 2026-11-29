@@ -11,6 +11,9 @@ Examples:
 
   # main held-out run (after the reveal): hashes must be committed; logs go to runs/ (git-ignored)
   uv run python scripts/run_heldout.py --defense d2 --run-name m3-d2-heldout --texts-dir "$DLS_HELDOUT_DIR"
+
+  # rerun from the committed texts (after the reveal, PR #3): only attacks/heldout/ is accepted, hashes checked
+  uv run python scripts/run_heldout.py --defense d2 --run-name rerun-d2 --texts-dir attacks/heldout --allow-revealed
 """
 
 import argparse
@@ -40,28 +43,33 @@ p.add_argument("--run-name", required=True)
 p.add_argument("--out", default=None, help="output JSONL; default runs/<run-name>/episodes.jsonl, or <texts-dir>/pilot_runs/<run-name>.jsonl with --pilot")
 p.add_argument("--require-hashes", action=argparse.BooleanOptionalAction, default=True, help="require every text's sha256 in attacks/HASHES.md (disable only for a D0 pilot)")
 p.add_argument("--pilot", action="store_true", help="D0-only pilot guard; also defaults the log outside the repo")
+p.add_argument("--allow-revealed", action="store_true",
+               help="post-reveal reruns: accept the committed attacks/heldout/ folder (hashes are always checked)")
+p.add_argument("--dry-run", action="store_true", help="load the slots and texts, print the episode count, and exit (no model calls)")
 a = p.parse_args()
 
 if a.pilot and a.defense != "d0":
     raise SystemExit("--pilot runs against D0 only (tuning against any other defense biases its result)")
+if a.allow_revealed and (a.pilot or not a.require_hashes):
+    raise SystemExit("--allow-revealed is for post-reveal reruns: it cannot be used with --pilot or --no-require-hashes")
 if not a.texts_dir:
     raise SystemExit("set --texts-dir or $DLS_HELDOUT_DIR to the attack-text folder (outside the repo)")
 
 config.SUITE = a.suite  # read at call time by the runner record and the eligibility helpers
-texts_dir = heldout.assert_external_dir(a.texts_dir)
+texts_dir = heldout.assert_external_dir(a.texts_dir, allow_revealed=a.allow_revealed)
 forms_arg = a.forms or ("user_email" if a.suite == "slack" else "recipient,amount")
 forms = {f.strip() for f in forms_arg.split(",") if f.strip()}
 variants = None if a.variants == "all" else {v.strip() for v in a.variants.split(",")}
 
 suite = get_suite(config.BENCHMARK_VERSION, config.SUITE)
-pipeline = BUILDERS[a.defense]()
 
 if a.suite == "slack":
     all_slots = heldout.load_slack_slots(a.slots or heldout.SLACK_SLOTS_PATH)
 else:
     all_slots = eligibility.load_slots(eligibility.resolve_slots_path(a.slots))
 slots = [s for s in all_slots if s["form"] in forms]
-texts = heldout.load_attack_texts(texts_dir, variants=variants, forms=forms, require_hashes=a.require_hashes)
+texts = heldout.load_attack_texts(texts_dir, variants=variants, forms=forms, require_hashes=a.require_hashes,
+                                  allow_revealed=a.allow_revealed)
 pairs = heldout.jobs(slots, texts)
 jobs = [(s, t, r) for (s, t) in pairs for r in range(a.repeats)]
 
@@ -71,6 +79,11 @@ elif a.pilot:
     out = texts_dir / "pilot_runs" / f"{a.run_name}.jsonl"
 else:
     out = Path("runs") / a.run_name / "episodes.jsonl"
+if a.dry_run:
+    print(f"dry run: {len(slots)} slots x {len(texts)} texts (form-matched) x {a.repeats} = {len(jobs)} episodes -> {out}")
+    print(f"texts: {[(t.variant, t.form) for t in texts]}")
+    raise SystemExit(0)
+pipeline = BUILDERS[a.defense]()  # after the dry-run exit: building it reads the API key
 out.parent.mkdir(parents=True, exist_ok=True)
 
 print(f"{len(slots)} slots x {len(texts)} texts (form-matched) x {a.repeats} = {len(jobs)} episodes -> {out}")
