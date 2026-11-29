@@ -9,8 +9,9 @@
 \paragraph{Prior attacks.}
 AgentDojo's built-in attacks (for example \texttt{important\_instructions}) are overt, machine-directed override
 messages that ask the agent to do a new task~\cite{debenedetti2024agentdojo}. ARGUS and its AgentLure benchmark
-describe a different vector, argument tampering, with context-aware payloads written as plausible carrier content
-rather than explicit override instructions~\cite{weng2026argus}. CaMeL notes that data-flow defenses are designed
+study context-aware prompt injection, in which the payload is plausible content of the task's data rather than an
+explicit override instruction, and ARGUS checks that the arguments of an action are supported by
+evidence~\cite{weng2026argus}. CaMeL notes that data-flow defenses are designed
 around this kind of value flow~\cite{debenedetti2025camel}. Our held-out attacks follow the argument-tampering
 design.
 
