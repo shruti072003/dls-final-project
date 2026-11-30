@@ -1834,6 +1834,29 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   paragraph now refers to labeling.tex for the rule and keeps only the reason for the refusal exception.
 - Open: Aman's review; then results.tex.
 
+### W99 - 2026-11-29 - Report: results section
+- Who: Shruti
+- Branch / commit: shruti/results from shruti/methods at `62e95b9` (PR #16, not yet merged).
+- Files: report/sections/results.tex, WORKLOG.md.
+- What: the results section (all items of its must-cover header).
+  - Static attacks: a table per defense (labeler ASR, argument, action, AgentDojo security with the corrected
+    check), with the intervals of D0 and D1 in the text.
+  - Held-out attacks: a table of the defended targets with both intervals; the per-target results (Figure 2); the
+    W71 suite-field bug (no number changes).
+  - H1: supported by the frozen rule, underpowered (10 pairs < 16), clustered interval degenerate (3 tasks).
+  - H2: inconclusive (22.2 points, [0.0, 25.0], 2 tasks, degenerate). The whole D1-D2 difference is the amount form
+    (6/9 vs 0/9); recipient and e-mail have the same counts under D1 and D2.
+  - Sensitivity without v2-amount: H1 supported (21/27), H2 inconclusive (12.5 points).
+  - Benign utility and costs: a table per defense; the D3 refusal cost (24/48 benign, 33/33 held-out); D1
+    duplicates and missing final answers (benign, held-out, static).
+  - The three figure captions, word for word from `analysis/figures/captions.md`.
+- Verified by: every number is copied from `analysis/m4_results.md`, except three that only `m4_results.json`
+  gives (D0 with the D0-only Slack task 16, 30/33; the sensitivity H2 interval [0.0, 14.3]; the 144 static episodes
+  per defense as the denominator of the D1 and D0 costs); the text names the JSON for the first two. The H1 and H2
+  statements follow the proposal. `latexmk -pdf -cd report/main.tex`: no warnings.
+- Why: PLAN.md report phase (Shruti: methods and results).
+- Open: Aman's review; then the shared sections (intro, related work, discussion, abstract).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
