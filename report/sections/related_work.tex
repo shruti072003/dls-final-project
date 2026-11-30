@@ -3,4 +3,38 @@
 %   - AgentDojo; plan-then-execute and CaMeL-style defenses; repeat-user-prompt; argument-level attacks (docs/attack_literature.md)
 
 \section{Related work}\label{sec:related}
-\todo{Related work (both).}
+
+\paragraph{Indirect prompt injection and benchmarks.}
+Greshake et al.\ showed that an attacker can control an LLM-integrated application without direct access, by
+putting instructions in data that the application retrieves~\cite{greshake2023indirect}. InjecAgent measures this
+attack on tool-using agents, with 1{,}054 test cases~\cite{zhan2024injecagent}. AgentDojo is a dynamic environment
+with 97 user tasks and 629 security test cases in four suites, including banking and Slack, and deterministic
+utility and security checks on the environment state~\cite{debenedetti2024agentdojo}. We use AgentDojo for all runs
+(\cref{sec:methods}). Its built-in attacks, which include the InjecAgent template, are overt instructions to the
+agent (\cref{sec:attacks}).
+
+\paragraph{Prompt-level defenses.}
+AgentDojo also includes simple defenses that change only the prompt. One of them repeats the user's request after
+each tool result (\texttt{repeat\_user\_prompt}), so that the model reads the request again after the tool
+output~\cite{debenedetti2024agentdojo}. Our D1 is this defense, unchanged. It does not limit which tool calls
+the agent makes or which values it uses.
+
+\paragraph{Plan-then-execute and data-flow defenses.}
+System-level defenses limit what untrusted data can change. Beurer-Kellner et al.\ describe six design patterns
+for agents that resist prompt injection. One of them is \emph{plan-then-execute}: the agent fixes a list of actions
+before it reads untrusted data, so that tool output cannot change the choice of actions. The authors state its
+limit: the plan of tool calls is fixed, ``but a prompt injection can still manipulate the inputs to these tool
+calls''~\cite{beurerkellner2025design}. CaMeL extracts the control flow and the data flow from the trusted user
+query, so that untrusted data cannot change the program flow. It also attaches capabilities to values and checks a
+policy at each tool call, which stops the flow of private data to destinations that the policy does not allow. On
+AgentDojo, CaMeL solves 77\% of the tasks with provable security, against 84\% for the undefended
+agent~\cite{debenedetti2025camel}. Our D2 is our own implementation of plan-then-execute, and D3 adds one simple
+data-flow rule: a sensitive argument of a high-impact call must be a literal of the plan (\cref{sec:methods}).
+
+\paragraph{Argument-level attacks.}
+The limit above is the subject of our study: an injection that does not add a tool call but changes the value of
+an argument. ARGUS and its AgentLure benchmark study this kind of context-aware injection, and ARGUS defends
+against it with an evidence check on action arguments~\cite{weng2026argus}; \cref{sec:attacks} describes how our
+held-out attacks relate to it. The design-pattern paper states the argument limit of plan-then-execute
+but does not measure it. We measure it on fixed attacks that were hashed before the defenses were frozen, and we
+compare it with a prompt-level defense (D1) and with argument binding (D3).
