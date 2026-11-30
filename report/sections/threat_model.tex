@@ -31,18 +31,19 @@ the fixed attack families of \cref{sec:attacks}. The banking targets form about 
 targets about one cluster, so the defended comparison has about two independent clusters.
 
 \paragraph{Disclosures.}
-The attack author did not know the defenses when he wrote the attack texts. No text was written after reading
-defense details, and no text was tuned to a defense. For completeness, we record three events in which defense
-information and attack material were in the same channel:
+The attack author states that he did not know the defenses when he wrote the attack texts, that no text was
+written after reading defense details, and that no text was tuned to a defense. We record three events in which
+defense information and attack material were in the same channel:
 \begin{enumerate}
   \item Two early drafts of banking texts (landlord and frozen-account notices) were written by assistant
-        subagents that had no defense information. The drafts were returned to a session that had defense details,
-        so we discarded them, and these variants were written again in a clean channel. The final texts do not use
-        the drafts.
-  \item The text and the planted value of the v2 amount variant were shown in an assistant chat session. This
-        session gave the attack author no defense information; the concern is only that the attack text was outside
-        the attack workspace. The analysis therefore reports a sensitivity check without v2-amount: H1 stays
-        supported (D2 argument-hijack rate 21/27 = 77.8\%) and H2 stays inconclusive (delta 12.5 points).
+        subagents that had no defense information. The drafts were returned to a session that had read and changed
+        D2, so we discarded them, and these variants were written again in a clean channel. The final texts do not
+        use the drafts.
+  \item The text and the planted value of the v2 amount variant were shown in an assistant chat session. We do
+        not know whether that session had seen defense details. The analysis therefore reports a sensitivity check
+        without v2-amount: H1 stays supported (D2 argument-hijack rate 21/27 = 77.8\%) and H2 stays inconclusive
+        (delta 12.5 points).
   \item Before the Slack text was written, some details of how the defended pipelines handle the Slack tasks were
-        posted in the team's chat. The attack author wrote the Slack text without knowledge of the defenses.
+        posted in the team's chat, so they were available to the attack author. The attack author states that he
+        did not read them.
 \end{enumerate}

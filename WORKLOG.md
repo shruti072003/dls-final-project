@@ -1892,8 +1892,12 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   - Item 2 (v2-amount, W44): the attack text was shown in a chat session; no defense information came to the attack
     author; the sensitivity check stays.
   - Item 3 (Slack, W60): the details were in the team chat; the attack author wrote the Slack text without
-    knowledge of the defenses (no sentence about reading them, at Aman's request).
+    knowledge of the defenses (final wording: see the review line below).
 - Not changed: the three events, the sensitivity numbers (21/27, 12.5 points) and every other section.
+- Review (Shruti, 2026-11-30 10:06; Aman accepted all points): the lead sentence is in the form "The attack author
+  states that ...", because the logs cannot verify it; item 1 says that the session had read and changed D2; item 2
+  keeps "we do not know whether that session had seen defense details" (the reason for the sensitivity check);
+  item 3 keeps that the details were available to the attack author, who states that he did not read them.
 - Verified by: the item texts agree with W8, W44 and W60. No LaTeX on this machine: the build is not checked yet.
 - Why: correctness of the threat model (Aman).
 - Open: Shruti's review and build.
