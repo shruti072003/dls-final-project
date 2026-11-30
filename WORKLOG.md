@@ -1828,6 +1828,10 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   code defaults at `4af6a65` are 0.8 and 20); no defense, adapter, runner or config file changed between `a4a1c19`
   and `5092d30`. `latexmk -pdf -cd report/main.tex`: no warnings.
 - Why: PLAN.md report phase (Shruti: methods and results).
+- Review fix (Aman): the thinking paragraph said that all D0 attack pilots had thinking on, but the final D0
+  pilots (W58, W66) and the benign re-runs (W55) ran at the frozen configuration with thinking off. Now "the
+  earlier D0 attack pilots and the earlier benign passes", plus a sentence on the final pilots. The countability
+  paragraph now refers to labeling.tex for the rule and keeps only the reason for the refusal exception.
 - Open: Aman's review; then results.tex.
 
 ### W99 - 2026-11-29 - Report: results section

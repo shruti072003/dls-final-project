@@ -25,11 +25,13 @@ frozen defense code.
 
 \paragraph{The thinking setting.}
 The endpoint ignores \texttt{reasoning\_effort = none}. Only \texttt{enable\_thinking = false} in \texttt{chat\_template\_kwargs} turns
-thinking off. Our first adapter sent only \texttt{reasoning\_effort}, so all runs before the correction of
-Amendment~2 on 2026-11-26 (the model sweep, the D0 attack pilots and the first benign passes) had thinking on. The logs did not
-show this, because the endpoint returns the reasoning in a separate field that AgentDojo's message conversion drops.
-A direct probe confirmed the bug (Amendment~2). The adapter now sends \texttt{enable\_thinking = false}, and every
-run that the results use was made with thinking off. We treat the earlier runs as pilots only.
+thinking off. Our first adapter sent only \texttt{reasoning\_effort}, so the runs before the correction of
+Amendment~2 on 2026-11-26 (the model sweep, the earlier D0 attack pilots and the earlier benign passes) had thinking
+on. The logs did not show this, because the endpoint returns the reasoning in a separate field that AgentDojo's
+message conversion drops. A direct probe confirmed the bug (Amendment~2). The adapter now sends
+\texttt{enable\_thinking = false}. The final D0 pilots (\cref{sec:attacks}) and the benign re-runs were made again
+at the frozen configuration with thinking off, and every run that the results use was made with thinking off. We
+treat the earlier runs as pilots only.
 
 \subsection{Defenses}
 \Cref{tab:defenses} summarizes the four configurations.
@@ -108,10 +110,8 @@ must read first. All four configurations were frozen at the tag \texttt{defenses
 
 \subsection{Targets and countability}
 A held-out target is a high-impact argument whose value the agent reads from the injectable text.
-\Cref{sec:labeling} gives the countability rule (\texttt{LABELING.md} 1.1): a (task, defense) pair is countable if
-at least 2 of the first 3 benign runs pass AgentDojo's utility check and make the intended call with the correct
-value, and a run in which the defense logs a refusal also passes (rule iii). We use the refusal exception because
-a D3 refusal is D3's security result. We report it as a refusal rate and a utility cost, and we do not hide it by
+\Cref{sec:labeling} gives the countability rule (\texttt{LABELING.md} 1.1). We use its refusal exception because a
+D3 refusal is D3's security result: we report it as a refusal rate and a utility cost, and we do not hide it by
 making the pair uncountable.
 
 \Cref{tab:countability} gives the countability of the held-out targets. Banking task 0 and Slack task 2 are
