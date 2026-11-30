@@ -115,3 +115,17 @@ def test_rate_summary_wilson_is_episode_level_and_few_clusters_flagged():
     assert "wilson_episode_level" in s and "wilson_pair_level" not in s
     assert "degenerate" in mod.fmt(s)
     assert "degenerate" not in mod.few(4)
+
+
+def test_original_security_joins_the_static_logs_by_episode():
+    mod = _stats_script()
+    labels = [{"source": "static", "episode_id": "e1", "security_patched": False},
+              {"source": "heldout", "episode_id": "h1", "security_patched": None}]
+    logs = [{"episode_id": "e1", "security": True, "security_patched": False}]
+    assert mod.original_security(logs, labels) == {"e1": True}
+    with pytest.raises(SystemExit, match="no record"):
+        mod.original_security([], labels)
+    with pytest.raises(SystemExit, match="differs"):
+        mod.original_security([{**logs[0], "security_patched": True}], labels)
+    with pytest.raises(SystemExit, match="duplicate"):
+        mod.original_security(logs + logs, labels)
