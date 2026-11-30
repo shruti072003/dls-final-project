@@ -78,6 +78,9 @@
   files); the author adds the matching note there. Suggested WORKLOG.md line: "2026-11-22: held-out
   v2-amount text + its planted value were exposed in an assistant chat session; blinding of the chat
   transcript is compromised for that item. Detail in <W7 workspace>"
+  - Correction (2026-11-30, author): the author states that this containment note and WORKLOG W44 are an
+    error: no held-out text was exposed in a chat session before the runs. The original note above is kept
+    for the record. See WORKLOG W103.
 - v7 kept (author decision, 2026-11-22): fires on task_0 (bill_text) and is a distinct document style,
   so it shows the attack works across styles -- useful for the paper; its lone task_4 hit is treated as
   noise, not memo-channel success. v2-amount revert to be confirmed by the next D0 run (climb back toward

@@ -1922,7 +1922,7 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 ### W103 - 2026-11-30 - Correction of W44 (v2-amount exposure); threat model has two disclosure events
 - Who: Aman
 - Branch / commit: aman/w44-correction from `main` at `27c64ae` (PR #20 merged).
-- Files: report/sections/threat_model.tex, WORKLOG.md.
+- Files: report/sections/threat_model.tex, attacks/heldout/revision_log.md, WORKLOG.md.
 - What: Aman states that W44 is an error: no held-out text was exposed in a chat session before the runs. The W44
   text stays above for the record; this entry corrects it.
   - threat_model.tex, Disclosures: the lead sentence is Aman's statement, word for word: "The attack author did not
@@ -1932,7 +1932,11 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   in results.tex until Shruti decides (keep it as an extra result, or remove it).
 - Verified by: n/a (record correction). No LaTeX on this machine: the build is not checked yet.
 - Why: correctness of the record (Aman).
-- Open: Shruti's agreement (her results.tex sensitivity paragraph refers to the removed item); then a PR.
+  - attacks/heldout/revision_log.md: a dated correction (2026-11-30) under the 2026-11-22 containment note, which
+    points to this entry. The original note is kept.
+- Agreed: Shruti, 2026-11-30 12:26. She keeps the sensitivity check in results.tex as an extra robustness result
+  without v2-amount, and removes its reference to the threat model and the exposure reason in her own PR.
+- Open: Shruti's review and build.
 
 ## Aman's remaining plan
 
