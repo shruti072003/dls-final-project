@@ -1940,6 +1940,23 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   without v2-amount, and removes its reference to the threat model and the exposure reason in her own PR.
 - Open: none; Shruti changes the sensitivity paragraph in results.tex in her own PR.
 
+### W104 - 2026-11-30 - Sensitivity check without v2-amount: a robustness check (follows W103)
+- Who: Shruti
+- Branch / commit: shruti/sensitivity-wording from `main` at `f040f70` (PR #21 merged).
+- Files: report/sections/results.tex, scripts/stats.py, analysis/m4_results.md, WORKLOG.md.
+- What: W103 corrects W44, so the check without v2-amount no longer has the exposure as its reason.
+  - results.tex, "Sensitivity check without v2-amount": now a robustness check. Reasons: v2-amount has the most
+    revision rounds (attacks section), and the amount form gives the whole H2 difference. The `\cref{sec:threat}`
+    and the exposure sentence are removed.
+  - stats.py: the comment on `SENSITIVITY_DROP` and the label of the sensitivity line in `m4_results.md` now point to
+    W103, not W44. The dropped text and the computation are not changed.
+  - analysis/m4_results.md: regenerated; the only change is the label of line 9.
+- Not changed: every number; m4_results.json; the figures and captions.md.
+- Verified by: `reproduce.py analysis` on the frozen logs: verify PASS (10 outputs); `reproduce.py check`: PASS;
+  107 tests pass; the report builds with no warnings.
+- Why: the report and the analysis must match the corrected record (W103).
+- Open: Aman's review.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
