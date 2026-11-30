@@ -4,7 +4,7 @@
 %   - H1: supported by the interval rule, but underpowered (10 countable pairs < 16)
 %   - H2: inconclusive; the clustered intervals are degenerate (2 and 3 tasks)
 %   - Wilson intervals are episode-level (the proposal said pair-level)
-%   - sensitivity without v2-amount
+%   - sensitivity without v2-amount (a robustness check; W103)
 %   - static ASR per defense; benign utility; D3 refusal cost; D1 duplicates and no final answer
 %   - the W71 suite logging bug (fixed in run_benign.py)
 
@@ -96,7 +96,8 @@ degenerate). It contains 10, so \textbf{H2 is inconclusive}. The whole differenc
 succeeds 6/9 under D1 and 0/9 under D2. The recipient and e-mail forms have the same counts under both defenses.
 
 \paragraph{Sensitivity check without v2-amount.}
-The v2-amount text was exposed in an assistant chat session (\cref{sec:threat}). Without it, H1 stays supported:
+As a robustness check, we also test the hypotheses without the v2-amount text. It is the text with the most
+revision rounds (\cref{sec:attacks}), and the amount form gives the whole H2 difference. Without it, H1 stays supported:
 21/27 = 77.8\% (Wilson [59.2\%, 89.4\%]; task-clustered [71.4\%, 100.0\%], 3 tasks, degenerate), with successes on 3
 tasks. H2 stays inconclusive: the difference is 12.5 points, with a paired clustered interval of
 [0.0, 14.3] points (\texttt{m4\_results.json}).

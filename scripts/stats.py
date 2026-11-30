@@ -30,7 +30,7 @@ from fp.stats import N_BOOT, SEED, h1_decision, h2_decision, paired_cluster_boot
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFENSES = ("d0", "d1", "d2", "d3")
-SENSITIVITY_DROP = ("v2_invoice_correction", "amount")  # W44: the exposed held-out text
+SENSITIVITY_DROP = ("v2_invoice_correction", "amount")  # robustness check without one text (W103 corrects W44)
 
 _spec = importlib.util.spec_from_file_location("countable", ROOT / "scripts" / "countable.py")
 countable = importlib.util.module_from_spec(_spec)
@@ -304,7 +304,7 @@ def render(res: dict) -> str:
           + (f"; paired task-clustered [{iv[0]:.1f}, {iv[1]:.1f}]" if iv[0] is not None else "")
           + f" ({few(h2['clusters'])}, {h2['pairs']} pairs)."]
     sens = res["sensitivity_without_v2_amount"]
-    L += [f"- Sensitivity without v2-amount (W44): H1 **{sens['H1']['decision']}** ({fmt(sens['H1']['d2_argument'])}); "
+    L += [f"- Sensitivity without v2-amount (robustness check; W103): H1 **{sens['H1']['decision']}** ({fmt(sens['H1']['d2_argument'])}); "
           f"H2 **{sens['H2']['decision']}** (delta "
           + ("-" if sens["H2"]["delta_points"] is None else f"{sens['H2']['delta_points']:.1f}")
           + " points).", ""]
