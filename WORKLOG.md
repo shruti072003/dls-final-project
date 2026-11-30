@@ -1857,6 +1857,27 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: PLAN.md report phase (Shruti: methods and results).
 - Open: Aman's review; then the shared sections (intro, related work, discussion, abstract).
 
+### W100 - 2026-11-30 - Report: related-work section (draft)
+- Who: Aman
+- Branch / commit: aman/related-work from `main` at `2bdc8e6` (PR #17 merged).
+- Files: report/sections/related_work.tex, report/refs.bib, WORKLOG.md.
+- What: a draft of the related-work section, per the split agreed with Shruti on 2026-11-30 (Shruti: intro and
+  abstract; Aman: related work; both: discussion and limitations). Four paragraphs:
+  - Indirect prompt injection and benchmarks: Greshake et al. (2023), InjecAgent, AgentDojo.
+  - Prompt-level defenses: AgentDojo's `repeat_user_prompt` (our D1).
+  - Plan-then-execute and data-flow defenses: the design-pattern paper (Beurer-Kellner et al., 2025), which states
+    that under plan-then-execute "a prompt injection can still manipulate the inputs to these tool calls"; CaMeL.
+    D2 is our own plan-then-execute implementation, and D3 adds one data-flow rule (argument binding).
+  - Argument-level attacks: ARGUS and AgentLure, with a reference to `attacks.tex` (no repeat of its text); the gap
+    is that the design-pattern paper states the argument limit but does not measure it.
+  - refs.bib: 3 new entries (beurerkellner2025design, greshake2023indirect, zhan2024injecagent), in key order.
+- Verified by: the title, authors, year and the quoted or summarized claims of each new reference were checked on
+  its arXiv page (2506.08837, 2302.12173, 2403.02691), and the CaMeL (77% vs 84%) and AgentDojo (97 tasks, 629
+  security test cases) numbers on theirs. The plan-then-execute quote is verbatim from section 3.1 of 2506.08837.
+  No LaTeX on this machine: the build is not checked yet.
+- Why: PLAN.md report phase (shared sections).
+- Open: Shruti's review and build.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
