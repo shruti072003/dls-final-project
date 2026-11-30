@@ -1878,6 +1878,21 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: PLAN.md report phase (shared sections).
 - Open: Shruti's review and build.
 
+### W101 - 2026-11-30 - Report: introduction (draft)
+- Who: Shruti
+- Branch / commit: shruti/intro from `main` at `7d874a7` (PR #18 merged).
+- Files: report/sections/intro.tex, WORKLOG.md.
+- What: a draft of the introduction, per the split agreed with Aman on 2026-11-30 (Shruti: intro and abstract).
+  Motivation (plan-then-execute fixes which calls run, but values read from data stay open; the design-pattern
+  paper's statement of this limit, `beurerkellner2025design`; indirect injection cites `greshake2023indirect`); the question; the approach (D0-D3, the 9 held-out
+  texts, blinding, the argument-hijack definition); H1 and H2 in one sentence each, as in the proposal; the headline
+  result; four contributions; scope.
+- Verified by: every number is copied from `analysis/m4_results.md` and also appears in the results section (D2
+  static 0/63; D2 held-out 21/30 = 70.0%; H1 10 pairs < 16; H2 9 pairs, 22.2 points, [0.0, 25.0]; D3 0/30, 33/33
+  held-out and 24/48 benign refusals). Citations only from refs.bib. `latexmk -pdf -cd report/main.tex`: no warnings.
+- Why: PLAN.md report phase (shared sections).
+- Open: Aman's review; then the discussion (both) and the abstract (Shruti, last).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
