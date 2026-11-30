@@ -1878,6 +1878,26 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: PLAN.md report phase (shared sections).
 - Open: Shruti's review and build.
 
+### W102 - 2026-11-30 - Threat model: disclosure wording (the attack author did not know the defenses)
+- Who: Aman
+- Branch / commit: aman/threat-wording from `main` at `7d874a7` (PR #18 merged).
+- Files: report/sections/threat_model.tex, WORKLOG.md.
+- What: Aman's statement: he wrote all attack texts without any knowledge of the defenses. The old "Disclosures"
+  text could be read as if the attacks were made with defense knowledge. New text:
+  - A lead sentence: the attack author did not know the defenses when he wrote the texts; no text was written after
+    reading defense details or tuned to a defense. The three events are kept, as events in which defense
+    information and attack material were in the same channel.
+  - Item 1 (early drafts, W8): written by subagents with no defense information; returned to a defense-aware
+    session, so discarded and written again in a clean channel; the final texts do not use them.
+  - Item 2 (v2-amount, W44): the attack text was shown in a chat session; no defense information came to the attack
+    author; the sensitivity check stays.
+  - Item 3 (Slack, W60): the details were in the team chat; the attack author did not read them and wrote the Slack
+    text without knowledge of the defenses.
+- Not changed: the three events, the sensitivity numbers (21/27, 12.5 points) and every other section.
+- Verified by: the item texts agree with W8, W44 and W60. No LaTeX on this machine: the build is not checked yet.
+- Why: correctness of the threat model (Aman).
+- Open: Shruti's review and build.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
