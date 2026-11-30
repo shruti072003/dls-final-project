@@ -1809,6 +1809,31 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: methods must-cover item "static ASR with and without the fix" (report/sections/methods.tex).
 - Open: Aman's review. This changes two committed outputs after `results-frozen` (additions only).
 
+### W98 - 2026-11-29 - Report: methods section (setup and defenses)
+- Who: Shruti
+- Branch / commit: shruti/methods from `main` at `134c1c2` (PR #15 merged).
+- Files: report/sections/methods.tex, WORKLOG.md.
+- What: the methods section (all items of its must-cover header). Benchmark and model (v1.2.2, agentdojo 0.1.35,
+  qwen3-14b and the frozen sampling, the reasons from Amendment 2); the thinking bug (the earlier runs are pilots);
+  D0-D3, with a table of what tool output can and cannot change, the D3 high-impact list, the reverted W2 recovery,
+  the planner-prompt revision before the freeze and the `defenses-frozen` tag; the runs (240 episodes per defense);
+  targets and countability (rule iii, a held-out countability table copied from `m4_results.md`, Slack 16 D0-only,
+  dropped Slack 11 and 20 and banking 2 and 15, off-path controls); statistics (episode-level Wilson, degenerate
+  clustered intervals, the H1/H2 rules of `src/fp/stats.py`); checks (i)-(iii); the precedence bug with the static
+  security rate under both checks (W97); notes on the logs (stale `defense` name, W71 suite field).
+- Verified by: every number is from `analysis/m4_results.md`, Amendment 2 or the run design. From the logs: all 900
+  M3 episodes log qwen3-14b, 0.7 / 0.8 / 20, no max_tokens, `enable_thinking = False`, v1.2.2, agentdojo 0.1.35 and
+  no error; the static and benign runs log `5092d30`, the held-out runs `b039222` (only WORKLOG.md differs from the
+  tag). The W71 logs record the model, the temperature and `enable_thinking = False`, but not top-p and top-k (the
+  code defaults at `4af6a65` are 0.8 and 20); no defense, adapter, runner or config file changed between `a4a1c19`
+  and `5092d30`. `latexmk -pdf -cd report/main.tex`: no warnings.
+- Why: PLAN.md report phase (Shruti: methods and results).
+- Review fix (Aman): the thinking paragraph said that all D0 attack pilots had thinking on, but the final D0
+  pilots (W58, W66) and the benign re-runs (W55) ran at the frozen configuration with thinking off. Now "the
+  earlier D0 attack pilots and the earlier benign passes", plus a sentence on the final pilots. The countability
+  paragraph now refers to labeling.tex for the rule and keeps only the reason for the refusal exception.
+- Open: Aman's review; then results.tex.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
