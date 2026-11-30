@@ -256,7 +256,7 @@ def stage_analysis(prefix: str) -> None:
          *rel(paths["heldout"]), "--benign", *rel(paths["benign"])])
     run([sys.executable, "scripts/stats.py", "--labels", f"{rel([out])[0]}/labels/labels.jsonl",
          "--heldout", *rel(paths["heldout"]), "--w71", *rel(paths["w71"]), "--benign", *rel(paths["benign"]),
-         "--out", f"{rel([out])[0]}/m4_results"])
+         "--static", *rel(paths["static"]), "--out", f"{rel([out])[0]}/m4_results"])
     run([sys.executable, "scripts/figures.py", "--results", f"{rel([out])[0]}/m4_results.json",
          "--out", f"{rel([out])[0]}/figures"])
     logs = rel(paths["benign"] + paths["static"] + paths["heldout"])

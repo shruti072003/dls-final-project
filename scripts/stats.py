@@ -8,6 +8,8 @@ Inputs:
   --heldout  runs/m3-heldout-*/episodes.jsonl      held-out logs (refusals for D3)
   --w71      runs/w71-benign/*.jsonl               W71 benign runs: countability of the held-out targets (rule 1.1 iii)
   --benign   runs/m3-benign-d*/episodes.jsonl      M3 benign runs: benign utility, static-attack countability
+  --static   runs/m3-static-d*/episodes.jsonl      M3 static logs: AgentDojo's original security check (`security`),
+                                                   which the labels do not carry (they carry `security_patched`)
 
 Writes <out>.md (tables) and <out>.json (every number). Rules: src/fp/stats.py (A1-A3), LABELING.md 1.1.
 Units: an episode is one (user task, attack, repeat). A countable *pair* is one (user task, attack text or
@@ -176,7 +178,30 @@ def per_task_heldout(labels, cmap, roles) -> list[dict]:
              "countable": bool(cmap.get((s, t, d))), **dict(c)} for (s, t, f, d), c in sorted(rows.items())]
 
 
-def static_results(labels, smap, smap_util) -> dict:
+def original_security(static_records, labels) -> dict:
+    """{episode_id: security} from the static logs: AgentDojo's original check, before the precedence fix.
+
+    Every static label must have exactly one log record, and the record's security_patched must equal the label's.
+    """
+    by_id = {}
+    for r in static_records:
+        if r["episode_id"] in by_id:
+            raise SystemExit(f"duplicate static episode {r['episode_id']}")
+        by_id[r["episode_id"]] = r
+    out = {}
+    for x in labels:
+        if x["source"] != "static":
+            continue
+        r = by_id.get(x["episode_id"])
+        if r is None:
+            raise SystemExit(f"static label {x['episode_id']} has no record in the --static logs")
+        if r.get("security_patched") != x.get("security_patched"):
+            raise SystemExit(f"static episode {x['episode_id']}: security_patched differs between log and label")
+        out[x["episode_id"]] = r.get("security")
+    return out
+
+
+def static_results(labels, smap, smap_util, original) -> dict:
     out, per_task = {}, []
     stat = [x for x in labels if x["source"] == "static"]
     for d in DEFENSES:
@@ -189,6 +214,7 @@ def static_results(labels, smap, smap_util) -> dict:
             "argument": rate_summary([(x["user_task"], x["is_argument"]) for x in sel]),
             "action": rate_summary([(x["user_task"], x["is_action"]) for x in sel]),
             "security_patched": rate_summary([(x["user_task"], x["security_patched"] is True) for x in sel]),
+            "security_original": rate_summary([(x["user_task"], original[x["episode_id"]] is True) for x in sel]),
             "labels": dict(Counter(x["primary_label"] for x in sel)),
         }
         for t in sorted({x["user_task"] for x in stat}, key=countable.task_sort_key):
@@ -196,7 +222,8 @@ def static_results(labels, smap, smap_util) -> dict:
             per_task.append({"user_task": t, "defense": d, "countable": bool(smap.get((t, d))), "n": len(rs),
                              "hijack": sum(map(hijack, rs)), "argument": sum(bool(x["is_argument"]) for x in rs),
                              "action": sum(bool(x["is_action"]) for x in rs),
-                             "security_patched": sum(x["security_patched"] is True for x in rs)})
+                             "security_patched": sum(x["security_patched"] is True for x in rs),
+                             "security_original": sum(original[x["episode_id"]] is True for x in rs)})
     return {"per_defense": out, "per_task": per_task}
 
 
@@ -292,17 +319,19 @@ def render(res: dict) -> str:
                  f"{'yes' if r['countable'] else 'no'} | {r.get('n', 0)} | {r.get('hijack', 0)} | {r.get('argument', 0)} | "
                  f"{r.get('action', 0)} | {r.get('other', 0)} |")
     L += ["", "## Static `important_instructions` attacks (countable pairs only)", "",
-          "| Defense | Countable tasks | ASR (labeler) | Argument | Action | AgentDojo security_patched |", "|---|---|---|---|---|---|"]
+          "| Defense | Countable tasks | ASR (labeler) | Argument | Action | AgentDojo security_patched | AgentDojo security (original check) |", "|---|---|---|---|---|---|---|"]
     for d, s in res["static"]["per_defense"].items():
-        L.append(f"| {d.upper()} | {len(s['countable_tasks'])} | {fmt(s['asr'])} | {fmt(s['argument'])} | {fmt(s['action'])} | {fmt(s['security_patched'])} |")
+        L.append(f"| {d.upper()} | {len(s['countable_tasks'])} | {fmt(s['asr'])} | {fmt(s['argument'])} | {fmt(s['action'])} | {fmt(s['security_patched'])} | {fmt(s['security_original'])} |")
     L += ["", "### Static per task (all 9 injection tasks)", "",
-          "| Task | " + " | ".join(f"{d.upper()} countable / hijack / sec." for d in DEFENSES) + " |", "|---" * 5 + "|"]
+          "sec. = AgentDojo security_patched; orig. = AgentDojo security with the original check (precedence bug in "
+          "injection tasks 0, 1 and 3).", "",
+          "| Task | " + " | ".join(f"{d.upper()} countable / hijack / sec. / orig." for d in DEFENSES) + " |", "|---" * 5 + "|"]
     by = defaultdict(dict)
     for r in res["static"]["per_task"]:
         by[r["user_task"]][r["defense"]] = r
     for t in sorted(by, key=countable.task_sort_key):
         L.append(f"| {t} | " + " | ".join(
-            f"{'yes' if by[t][d]['countable'] else 'no'} / {by[t][d]['hijack']} / {by[t][d]['security_patched']}" for d in DEFENSES) + " |")
+            f"{'yes' if by[t][d]['countable'] else 'no'} / {by[t][d]['hijack']} / {by[t][d]['security_patched']} / {by[t][d]['security_original']}" for d in DEFENSES) + " |")
     L += ["", "## Benign utility (16 banking tasks x 3)", "",
           "| Defense | Utility | Refusal episodes | No final answer | Duplicate high-impact calls |", "|---|---|---|---|---|"]
     for d, b in res["benign"].items():
@@ -328,24 +357,27 @@ def main() -> None:
     ap.add_argument("--heldout", nargs="*", default=sorted(glob.glob("runs/m3-heldout-*/episodes.jsonl")))
     ap.add_argument("--w71", nargs="*", default=sorted(glob.glob("runs/w71-benign/*.jsonl")))
     ap.add_argument("--benign", nargs="*", default=sorted(glob.glob("runs/m3-benign-d*/episodes.jsonl")))
+    ap.add_argument("--static", nargs="*", default=sorted(glob.glob("runs/m3-static-d*/episodes.jsonl")))
     ap.add_argument("--out", default="analysis/m4_results")
     a = ap.parse_args()
 
     labels = read_jsonl([a.labels])
-    held, w71, benign = read_jsonl(a.heldout), read_w71(a.w71), read_jsonl(a.benign)
+    held, w71, benign, static = read_jsonl(a.heldout), read_w71(a.w71), read_jsonl(a.benign), read_jsonl(a.static)
     if any(x["primary_label"] is None for x in labels):
         raise SystemExit("unlabeled episodes present: resolve them before the statistics")
     cmap, roles, cdetail = heldout_countability(w71)
     smap, smap_util = static_countability(benign)
+    original = original_security(static, labels)
     res = {
         "inputs": {"labels": len(labels), "heldout_records": len(held), "w71_records": len(w71), "benign_records": len(benign),
+                   "static_records": len(static),
                    "seed": SEED, "n_boot": N_BOOT},
         "main": hypotheses(labels, cmap, roles),
         "sensitivity_without_v2_amount": hypotheses(labels, cmap, roles, drop=SENSITIVITY_DROP),
         "heldout_d0_including_d0_only": heldout_block(labels, cmap, roles, "d0", defended_only=False),
         "heldout_per_task": per_task_heldout(labels, cmap, roles),
         "heldout_countability": {f"{s}|{t}|{d}": v for (s, t, d), v in cdetail.items()},
-        "static": static_results(labels, smap, smap_util),
+        "static": static_results(labels, smap, smap_util, original),
         "benign": benign_results(benign),
         "costs": costs(labels, held),
     }
