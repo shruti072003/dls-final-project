@@ -1957,6 +1957,29 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: the report and the analysis must match the corrected record (W103).
 - Open: Aman's review.
 
+### W105 - 2026-11-30 - Report: discussion and limitations, Shruti's part (draft)
+- Who: Shruti
+- Branch / commit: shruti/discussion from `main` at `99974f7` (PR #22 merged).
+- Files: report/sections/discussion.tex, report/refs.bib, WORKLOG.md.
+- What: Shruti's part of the split agreed with Aman on 2026-11-30 (Slack, 16:16).
+  - Plan-then-execute stops the static attacks (D2 0/63; D0 66/72, 54/72 action hijacks) but not the argument
+    attacks (D2 recipient 15/15, e-mail 3/3 on Slack 2 and 17); D2 also has no static argument hijack (D0 14/72).
+  - The amount exception (D0/D1 6/9, D2 0/9, 3 `other`; 3 texts on one task) and why it matters for H2.
+  - D3 closes the channel only by refusing (0/30; 33/33 held-out and 24/48 benign refusals).
+  - Task 20 as an uncounted note (the utility check passes with the wrong e-mail; countable for D0, D2 and D3 under
+    a utility-only rule, W71); off-path controls rest on the value source.
+  - Limitations: few clusters (10 pairs < 16; 2 or 3 tasks; about two independent clusters); one model and one
+    setting, with Jia et al. (arXiv 2610.24048, v1) cited for the direction only: their Table 3 does not state the
+    label of its ASR, and its Qwen3-8B banking rate (0.60) differs from both labels in their Table 2 (48% comply,
+    34% official).
+  - refs.bib: new entry `jia2026window`.
+  - A `\todo` marks Aman's part: the trace-review notes and the attacker.
+- Verified by: every number is copied from `analysis/m4_results.md`, methods.tex or attacks.tex (tab:variants),
+  except the W71 countability statement and the Jia et al. numbers (read from the arXiv HTML of v1). The report
+  builds with no warnings and no undefined citations.
+- Why: the discussion section of the report.
+- Open: Aman's review; then Aman adds his subsections on a branch from `main`.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
