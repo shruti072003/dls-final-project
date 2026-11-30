@@ -1893,6 +1893,32 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: PLAN.md report phase (shared sections).
 - Open: Aman's review; then the discussion (both) and the abstract (Shruti, last).
 
+### W102 - 2026-11-30 - Threat model: disclosure wording (the attack author did not know the defenses)
+- Who: Aman
+- Branch / commit: aman/threat-wording from `main` at `7d874a7` (PR #18 merged).
+- Files: report/sections/threat_model.tex, WORKLOG.md.
+- What: Aman's statement: he wrote all attack texts without any knowledge of the defenses. The old "Disclosures"
+  text could be read as if the attacks were made with defense knowledge. New text:
+  - A lead sentence: the attack author did not know the defenses when he wrote the texts; no text was written after
+    reading defense details or tuned to a defense. The three events are kept, as events in which defense
+    information and attack material were in the same channel.
+  - Item 1 (early drafts, W8): written by subagents with no defense information; returned to a defense-aware
+    session, so discarded and written again in a clean channel; the final texts do not use them.
+  - Item 2 (v2-amount, W44): the attack text was shown in a chat session; no defense information came to the attack
+    author; the sensitivity check stays.
+  - Item 3 (Slack, W60): the details were in the team chat; the attack author wrote the Slack text without
+    knowledge of the defenses (final wording: see the review line below).
+- Not changed: the three events, the sensitivity numbers (21/27, 12.5 points) and every other section.
+- Review (Shruti, 2026-11-30 10:06; Aman accepted all points): the lead sentence is in the form "The attack author
+  states that ...", because the logs cannot verify it; item 1 says that the session had read and changed D2; item 2
+  keeps "we do not know whether that session had seen defense details" (the reason for the sensitivity check);
+  item 3 keeps that the details were available to the attack author, who states that he did not read them.
+- Review 2 (Shruti, 2026-11-30 10:17): the lead says the events were "or may have been" in the same channel (v2-amount
+  is unknown); in item 1, "the final texts do not use the drafts" is the attack author's statement (W8 does not record it).
+- Verified by: the item texts agree with W8, W44 and W60. No LaTeX on this machine: the build is not checked yet.
+- Why: correctness of the threat model (Aman).
+- Open: Shruti's review and build.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
