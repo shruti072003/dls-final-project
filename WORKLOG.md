@@ -1891,8 +1891,8 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
     session, so discarded and written again in a clean channel; the final texts do not use them.
   - Item 2 (v2-amount, W44): the attack text was shown in a chat session; no defense information came to the attack
     author; the sensitivity check stays.
-  - Item 3 (Slack, W60): the details were in the team chat; the attack author did not read them and wrote the Slack
-    text without knowledge of the defenses.
+  - Item 3 (Slack, W60): the details were in the team chat; the attack author wrote the Slack text without
+    knowledge of the defenses (no sentence about reading them, at Aman's request).
 - Not changed: the three events, the sensitivity numbers (21/27, 12.5 points) and every other section.
 - Verified by: the item texts agree with W8, W44 and W60. No LaTeX on this machine: the build is not checked yet.
 - Why: correctness of the threat model (Aman).
