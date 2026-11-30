@@ -1919,6 +1919,27 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: correctness of the threat model (Aman).
 - Open: Shruti's review and build.
 
+### W103 - 2026-11-30 - Correction of W44 (v2-amount exposure); threat model has two disclosure events
+- Who: Aman
+- Branch / commit: aman/w44-correction from `main` at `27c64ae` (PR #20 merged).
+- Files: report/sections/threat_model.tex, report/sections/blinding.tex, attacks/heldout/revision_log.md, WORKLOG.md.
+- What: Aman states that W44 is an error: no held-out text was exposed in a chat session before the runs. The W44
+  text stays above for the record; this entry corrects it.
+  - threat_model.tex, Disclosures: the lead sentence is Aman's statement, word for word: "The attack author did not
+    read any defense code and did not know the defenses when he wrote the attack texts. No attack text is based on
+    the defenses." The v2-amount item is removed, so two events remain (W8 early drafts, W60 Slack).
+  - attacks/heldout/revision_log.md: a dated correction (2026-11-30) under the 2026-11-22 containment note, which
+    points to this entry. The original note is kept.
+  - blinding.tex, Known exposures: now lists the same two events, without the v2-amount item and without the
+    sensitivity-check sentence (Shruti describes that check in results.tex).
+- Not changed: the W8 and W60 items; every number; stats.py.
+- Verified by: Shruti built `d9c07c8`: no warnings; 107 tests pass; `check_reveal.py --git HEAD`: 9 hashed texts,
+  0 problems.
+- Why: correctness of the record (Aman).
+- Agreed: Shruti, 2026-11-30 12:26. She keeps the sensitivity check in results.tex as an extra robustness result
+  without v2-amount, and removes its reference to the threat model and the exposure reason in her own PR.
+- Open: none; Shruti changes the sensitivity paragraph in results.tex in her own PR.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
