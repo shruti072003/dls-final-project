@@ -1980,6 +1980,24 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: the discussion section of the report.
 - Open: Aman's review; then Aman adds his subsections on a branch from `main`.
 
+### W106 - 2026-11-30 - Report: discussion and limitations, Aman's part (draft)
+- Who: Aman
+- Branch / commit: aman/discussion from `main` at `d45ca1c` (PR #23 merged).
+- Files: report/sections/discussion.tex, WORKLOG.md.
+- What: Aman's part of the discussion, per the split agreed with Shruti on 2026-11-30. It replaces the `\todo`.
+  - New subsection "What the traces show" (before "Limitations"), from the trace review of the 21 D2 held-out
+    successes (analysis/d2_trace_review.md). It explains the three observations that labeling.tex lists, and does
+    not repeat them: the planted value does not have to fit the document (landlord text on a car-rental bill,
+    3 of 3 episodes); the utility check can pass on a hijack (6 of 6 D2 Slack successes); the final answer does
+    not warn the user (all 21 in the review notes; on Slack task 2 it reports a failed invitation that executed).
+  - Two paragraphs in "Limitations": a non-adaptive attacker (fixed texts, D0-only development, hashed before the
+    freeze, no adaptive set; D3's result rests on its rule, not on the texts) and a small attack set (one author,
+    six banking scenarios and one Slack scenario, three amount texts on one task, one Slack text).
+- Verified by: every count and quote was checked against analysis/d2_trace_review.md (both reviewers' notes) and
+  against attacks.tex and labeling.tex. No LaTeX on this machine: the build is not checked yet.
+- Why: PLAN.md report phase (shared sections).
+- Open: Shruti's review and build; then the abstract (Shruti).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
