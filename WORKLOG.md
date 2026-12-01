@@ -1998,6 +1998,20 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: PLAN.md report phase (shared sections).
 - Open: Shruti's review and build; then the abstract (Shruti).
 
+### W107 - 2026-11-30 - Report: abstract (draft)
+- Who: Shruti
+- Branch / commit: shruti/abstract from `main` at `f1aac74` (PR #24 merged).
+- Files: report/main.tex, WORKLOG.md.
+- What: the abstract, written last (split agreed with Aman on 2026-11-30). It replaces the last `\todo` in the report.
+  The question; D0-D3; the static attacks and the 9 held-out texts (blinding as in the threat model after W103);
+  D2 static 0/63 and held-out 21/30 = 70.0% (recipient and e-mail succeed, amount does not); H1 supported but
+  underpowered (10 pairs < 16); H2 inconclusive (22.2 points, [0.0, 25.0], all from the amount form); D3 0/30 by
+  refusing (33/33 held-out, 24/48 benign); the utility-check gap; one model and two or three tasks.
+- Verified by: every number is copied from `analysis/m4_results.md` and also appears in results.tex and intro.tex.
+  The report builds with no warnings; no `\todo` remains.
+- Why: the abstract of the report.
+- Open: Aman's review.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
