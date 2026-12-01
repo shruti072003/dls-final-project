@@ -2031,6 +2031,22 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: consistency of the report before submission.
 - Open: Aman's review.
 
+### W109 - 2026-11-30 - Report: Shruti's three nits in Aman's sections
+- Who: Aman
+- Branch / commit: aman/nits from `a5960db` (PR #26 head, approved).
+- Files: report/sections/threat_model.tex, report/sections/attacks.tex, report/sections/discussion.tex, WORKLOG.md.
+- What: the three nits from Shruti's full read (W108).
+  - `qwen3-14b` is now `\texttt` in threat_model.tex and attacks.tex, as in the other sections.
+  - discussion.tex, "The final answer does not warn the user": "None of the 21 review notes records a final answer
+    that warned the user ...", because the notes describe the answers but do not state the absence of a warning.
+  - attacks.tex, "Development against D0": one sentence after the pilot counts: in the main runs, the amount form
+    gave 6/9 on D0 (pilot 8/9).
+- Not changed: every number.
+- Verified by: 6/9 against `analysis/m4_results.md` (banking user_task_0, amount, D0) and results.tex. Not built
+  locally (no LaTeX on this machine).
+- Why: consistency of the report before submission.
+- Open: Shruti's build and review.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
