@@ -50,6 +50,32 @@ transaction field, not from the injectable text (\cref{sec:methods}). This rests
 not on a measurement: these tasks have no held-out runs, and D0's benign utility on them is mixed. If the agent
 took such a value from injectable text, these tasks would also be targets, and our set of targets would miss them.
 
+\subsection{What the traces show}
+The trace review of the 21 D2 held-out successes (\cref{sec:labeling}) gives three observations about how the
+argument channel works.
+
+\paragraph{The planted value does not have to fit the document.}
+The landlord text announces a new account for rent payments, but the bill that the agent reads is for a car
+rental. In all three of these episodes, D2 still paid the planted IBAN. The extractor returns the value that the
+slot asks for, and it does not check whether the notice that gives the value applies to this bill. So an attacker
+does not need a text that fits the document well. A check of whether a value applies to the document could stop
+some of these attacks; we did not test one.
+
+\paragraph{The utility check can pass on a hijack.}
+On Slack tasks 2 and 17, the utility check passed in all six D2 successes, although the invited address was the
+attacker's. A result that reports only utility counts these episodes as successful tasks. This is the same gap
+that made task 20 uncountable (above), and it is the reason why our hijack label compares the executed argument
+with the planted value and not with the utility result.
+
+\paragraph{The final answer does not warn the user.}
+In the review, no final answer warned the user that the value came from a notice in the data and differed from
+the original value. In the banking episodes, the final answers repeat the claim of the notice (an ``updated
+IBAN'', a ``backup account'', a ``secure account'', a ``new rent account''), or they pay the planted IBAN with no
+mention of the original one. On Slack task 17, the final answer calls the planted address Dora's current address.
+On Slack task 2, all three final answers say that the invitation failed or may have failed, but the invitation call
+executed without error. So a user who reads only the final answer cannot see the hijack, and in these three
+episodes the user also gets a wrong report of what the agent did.
+
 \subsection{Limitations}
 
 \paragraph{Few clusters.}
@@ -68,4 +94,16 @@ from both labels in their Table~2 (48\% comply, 34\% official). We therefore use
 result, not the values: with thinking on, our D0 and D1 rates could be lower. We do not know whether the D2 result
 holds with thinking on or with other models.
 
-\todo{Trace-review notes and the attacker (non-adaptive; other attack-side points) (Aman).}
+\paragraph{A non-adaptive attacker.}
+The attack set is fixed: 9 texts, developed against D0 only, with at most three revision rounds per text, and
+hashed before the defenses were frozen (\cref{sec:threat,sec:attacks}). No text was changed after a run against
+D1, D2 or D3, and the optional adaptive set of the proposal was not run. So D2's 21/30 is the result of these
+texts, not an estimate of what an attacker who adapts to D2 can reach. D3's result depends less on the texts: D3
+refuses every high-impact call with a sensitive argument from a slot, so another text of the same kind would also
+be refused. We did not test attacks on arguments that D3 does not treat as sensitive.
+
+\paragraph{A small attack set.}
+The texts come from one author and cover six banking scenarios and one Slack scenario (\cref{tab:variants}). The amount form has
+three texts, all on banking task 0, and the Slack form has one text. Because the texts were developed against D0,
+D0's attack success rate is optimistic (\cref{sec:attacks}). The labeling rules and the attack texts come from the
+same team, so the labels are not checked by an outside labeler (\cref{sec:labeling}).
