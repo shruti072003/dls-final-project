@@ -73,7 +73,7 @@ the e-mail attack in 3/3 on Slack task 2 and 3/3 on Slack task 17. The amount at
 (0/9); 3 of these 9 episodes are \texttt{other}. Under D0 and D1, the amount attack succeeds in 6/9 episodes. D3
 logged a refusal in all 33 held-out episodes, and no executed call carried a planted value.
 
-The countability of the held-out targets uses the W71 benign runs. Their Slack records log the wrong suite, because
+The countability of the held-out targets uses the countability runs (\cref{tab:runs}). Their Slack records log the wrong suite, because
 of a bug in \texttt{scripts/run\_benign.py} that is now fixed. \texttt{scripts/stats.py} takes the suite from the
 file name and checks each task against the Slack task list (\cref{sec:methods}), so the bug does not change any
 number.
@@ -138,7 +138,7 @@ made 381 duplicate calls in the 33 held-out episodes and 793 in the 144 static e
 gave a final answer. D0 made 11 duplicate calls and gave no final answer in 14 of the 144 static episodes.
 
 % Figures: made by scripts/figures.py. Captions copied from analysis/figures/captions.md.
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig1_asr_by_defense.pdf}
   \caption{Attack success rate (argument or action hijack) per defense, on countable pairs only. Blue: AgentDojo
@@ -149,7 +149,7 @@ gave a final answer. D0 made 11 duplicate calls and gave no final answer in 14 o
   \label{fig:asr}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig2_heldout_per_target.pdf}
   \caption{Held-out argument hijacks per target (user task and attacked argument) and defense, all episodes:
@@ -162,7 +162,7 @@ gave a final answer. D0 made 11 duplicate calls and gave no final answer in 14 o
   \label{fig:per-target}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{fig3_benign_utility.pdf}
   \caption{Benign utility per defense on the 16 banking user tasks, 3 runs each (no attack). Labels are utility

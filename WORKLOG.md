@@ -2012,6 +2012,25 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: the abstract of the report.
 - Open: Aman's review.
 
+### W108 - 2026-11-30 - Report: consistency fixes after a full read of the PDF
+- Who: Shruti
+- Branch / commit: shruti/consistency-fixes from `main` at `782b9a3` (PR #25 merged).
+- Files: report/refs.bib, report/main.tex, report/sections/methods.tex, report/sections/results.tex, WORKLOG.md.
+- What: fixes from one read of the full 15-page PDF; no number changes.
+  - refs.bib: `howpublished = {arXiv:ID}` in all 7 entries, because plainnat does not print `eprint`
+    (CaMeL as 2503.18813v2, the version that gives 77% and 84%).
+  - main.tex: `placeins` with the `section` option, so that no float moves past its section; the 3 results
+    figures are now `[!htbp]`. The figures now come before the discussion (they were on pages 12-14, inside it).
+  - methods.tex: Amendment 2 is defined at first use (the second amendment to the preregistered proposal,
+    `docs/amendment_2.md`, written before the main runs); M3 and M4 are defined; "condition 2" (no numbered
+    conditions exist) is now "the correct-value condition".
+  - results.tex: "the W71 benign runs" is now "the countability runs (tab:runs)".
+  - Abstract: "AgentDojo's static attacks on banking" (the static attacks ran on banking only).
+- Not changed: every number; Aman's sections (nits sent separately).
+- Verified by: the report builds with no warnings; 15 pages.
+- Why: consistency of the report before submission.
+- Open: Aman's review.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
