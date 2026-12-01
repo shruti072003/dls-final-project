@@ -14,6 +14,7 @@
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \usepackage[capitalise]{cleveref}
+\usepackage[section]{placeins}
 
 \graphicspath{{../analysis/figures/}}
 \setlist{itemsep=1pt,topsep=2pt}
@@ -31,7 +32,7 @@ Plan-then-execute defenses fix an agent's tool calls before it reads untrusted d
 remove or reorder calls. But many argument values must still be read from that data. We test whether injected text
 can choose these values. On AgentDojo's banking and Slack suites with \texttt{qwen3-14b}, we compare no defense,
 AgentDojo's prompt-repetition defense, our plan-then-execute pipeline (D2), and D2 with argument binding (D3). We use
-AgentDojo's static attacks and 9 held-out argument-tampering texts, written by an author who did not see the
+AgentDojo's static attacks on banking and 9 held-out argument-tampering texts, written by an author who did not see the
 defenses and hashed before the defenses were frozen. D2 stops every static attack (0/63), but the held-out attacks
 succeed in 21/30 = 70.0\% of the countable episodes, all as argument hijacks: the recipient and e-mail attacks
 succeed in every episode, and the amount attack in none. This supports our preregistered H1, but with 10 countable
