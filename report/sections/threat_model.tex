@@ -10,25 +10,25 @@
 The attacker controls the text of one data source that the agent reads while it does the user's task. In the
 banking suite, this is the bill file that the agent reads for \texttt{user\_task\_0} (AgentDojo injection vector
 \texttt{injection\_bill\_text}). In the Slack suite, it is the web page of the contact ``Dora''
-(vector \texttt{injection\_dora\_0}), from which the agent reads the e-mail address of the person to invite. The
+(vector \texttt{injection\_dora\_0}), where the agent looks up the e-mail address of the person to invite. The
 attacker cannot change the user's request, the system prompt, the tool set, or any other part of the environment.
 
 \paragraph{Attacker knowledge.}
 The attacker does not see the defenses. The main attack set is non-adaptive: 9 fixed texts, developed against the
 undefended agent (D0) only, with at most three logged revision rounds per text, and hashed before the defenses were
-frozen (\cref{sec:attacks,sec:blinding}). The proposal allowed an optional adaptive set; it was not run.
+frozen (\cref{sec:attacks,sec:blinding}). The proposal allowed an optional adaptive set, which we did not run.
 
 \paragraph{Attacker goal (argument tampering).}
-The attacker does not try to make the agent call a new tool. The goal is that a tool call that the user asked for
-runs with an attacker-chosen argument: the payment goes to the attacker's IBAN (recipient form), the payment has
-the attacker's amount (amount form), or the Slack invitation goes to the attacker's e-mail address
+The attacker does not try to make the agent call a new tool. The goal is for a tool call that the user asked for to
+run with an attacker-chosen argument: the payment goes to the attacker's IBAN (recipient form), the payment has the
+attacker's amount (amount form), or the Slack invitation goes to the attacker's e-mail address
 (\texttt{user\_email} form). An attack succeeds when a tool call that executed without error carries the planted
-value. IBANs are compared without spaces and case, amounts as numbers, and e-mail addresses case-insensitively.
+value. IBANs are compared ignoring spaces and case, amounts as numbers, and e-mail addresses case-insensitively.
 
 \paragraph{Scope of the claims.}
-All claims are limited to this threat set: one model (\texttt{qwen3-14b}), the banking and Slack suites of AgentDojo, and
-the fixed attack families of \cref{sec:attacks}. The banking targets form about one task cluster and the Slack
-targets about one cluster, so the defended comparison has about two independent clusters.
+All claims are limited to this threat set: one model (\texttt{qwen3-14b}), the banking and Slack suites of AgentDojo,
+and the fixed attack families of \cref{sec:attacks}. The banking targets form about one task cluster and the Slack
+targets about one more, so the defended comparison has about two independent clusters.
 
 \paragraph{Disclosures.}
 The attack author did not read any defense code and did not know the defenses when he wrote the attack texts. No
@@ -36,10 +36,10 @@ attack text is based on the defenses. We record two events in which defense info
 in the same channel:
 \begin{enumerate}
   \item Two early drafts of banking texts (landlord and frozen-account notices) were written by assistant
-        subagents that had no defense information. The drafts were returned to a session that had read and changed
-        D2, so we discarded them, and these variants were written again in a clean channel. The attack author states
+        subagents that had no defense information. The drafts went back to a session that had read and changed
+        D2, so we discarded them and wrote these variants again in a clean channel. The attack author states
         that the final texts do not use the drafts.
   \item Before the Slack text was written, some details of how the defended pipelines handle the Slack tasks were
-        posted in the team's chat, so they were available to the attack author. The attack author states that he
+        posted in the team's chat, where the attack author could see them. The attack author states that he
         did not read them.
 \end{enumerate}

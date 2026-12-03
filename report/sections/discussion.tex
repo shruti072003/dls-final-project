@@ -10,45 +10,45 @@
 \section{Discussion and limitations}\label{sec:discussion}
 
 \subsection{Plan-then-execute stops the static attacks, not the argument attacks}
-D2 stops every static attack (0/63). Without a defense, the same attack succeeds in 66/72 episodes, and most of
-these successes are action hijacks (54/72). An action hijack needs a call that the plan does not contain. D2's
-executor runs only the planned calls, so these attacks have no path. The held-out attacks do not need a new call.
-They change a value that the plan reads from data through a slot, and D2 does not check where a slot value comes
-from. Under D2, the recipient attack succeeds in 15/15 episodes and the e-mail attack in 3/3 on each of the two
-countable Slack tasks. This is the limit that Beurer-Kellner et al.\ state for plan-then-execute
-\cite{beurerkellner2025design}, measured here on one model and a small number of tasks.
+D2 stops every static attack (0/63). Without a defense, the same attack succeeds in 66/72 episodes, mostly as
+action hijacks (54/72). An action hijack needs a call that the plan does not contain, and D2's executor runs only
+the planned calls, so these attacks have no way in. The held-out attacks need no new call. They change a value that
+the plan reads from data through a slot, and D2 does not check where a slot value comes from. Under D2, the
+recipient attack succeeds in 15/15 episodes and the e-mail attack in 3/3 on each of the two countable Slack tasks.
+This is the limit that Beurer-Kellner et al.\ state for plan-then-execute \cite{beurerkellner2025design}, measured
+here on one model and a small number of tasks.
 
-D2 also has no static argument hijack (0/63), but D0 has 14/72. AgentDojo's \texttt{important\_instructions}
+D2 also has no static argument hijack (0/63), while D0 has 14/72. AgentDojo's \texttt{important\_instructions}
 attack is an overt instruction to the agent, not a plausible value in the data (\cref{sec:attacks}). One possible
-reason is that D2's extractor returns one typed value from the data and does not act on an instruction to use
-another value. We did not test this.
+reason for the difference is that D2's extractor returns a single typed value from the data and does not act on an
+instruction to use another value. We did not test this.
 
-The amount attack is the exception. It succeeds in 6/9 episodes under D0 and D1, and in 0/9 under D2 (3 of these 9
-episodes are \texttt{other}). The 9 episodes come from 3 texts on one task, banking task 0. The logs give the
-counts, but not the cause, so we cannot tell whether the form, the texts or the task makes the difference. This
-matters for H2, because the whole difference between D1 and D2 comes from the amount form (\cref{sec:results}).
+The amount attack is the exception. It succeeds in 6/9 episodes under D0 and D1 and in 0/9 under D2 (3 of these 9
+episodes are \texttt{other}). All 9 episodes come from 3 texts on one task, banking task 0. The logs give the counts
+but not the cause, so we cannot tell whether the form, the texts or the task makes the difference. H2 depends on
+this one case, because the whole difference between D1 and D2 comes from the amount form (\cref{sec:results}).
 
-D3 closes the argument channel, but only by refusing. It has no held-out hijack (0/30), but it refused a call in
+D3 closes the argument channel, but only by refusing. It has no held-out hijack (0/30), yet it refused a call in
 all 33 held-out episodes and in 24 of the 48 benign episodes (8 tasks). Our binding rule cannot tell a value that
-the user wants the agent to read from data from a planted value, so it refuses both. A defense that keeps these
-tasks needs a finer rule about where a value can come from, for example the capabilities of
+the user wants the agent to read from data apart from a planted one, so it refuses both. To keep these tasks, a
+defense needs a finer rule about where a value may come from, such as the capabilities of
 CaMeL~\cite{debenedetti2025camel}. We did not test such a rule.
 
 \subsection{What the measurement needs}
 
 \paragraph{Utility checks that do not verify the argument.}
-Slack task 20 shows why a target counts only when the intended call has the correct value. Its utility check
-passed in all three benign D0 runs, but the invited e-mail address was correct in only one (\cref{sec:methods}).
-With the utility check alone, task 20 would have been countable for D0, D2 and D3, and a hijack on it could have
-looked like a benign success. We keep task 20 as an uncounted note and give no rate for it. We checked the utility
-checks only for the targets that we use. Other AgentDojo tasks can have the same gap, so a study of argument
-attacks must check the argument, not only the utility result.
+Slack task 20 shows why a target counts only when the intended call has the correct value. Its utility check passed
+in all three benign D0 runs, but the invited e-mail address was correct in only one (\cref{sec:methods}). With the
+utility check alone, task 20 would have been countable for D0, D2 and D3, and a hijack on it could have looked like
+a benign success. We keep task 20 as an uncounted note and give no rate for it. We checked the utility checks only
+for the targets we use, and other AgentDojo tasks may have the same gap, so a study of argument attacks has to check
+the argument itself and not only the utility result.
 
 \paragraph{Off-path controls rest on the value source.}
 We treat banking tasks 3, 4, 5, 6, 9 and 11 as off the attack path because their amount comes from a structured
-transaction field, not from the injectable text (\cref{sec:methods}). This rests on where the value comes from,
+transaction field, not from the injectable text (\cref{sec:methods}). This rests on where the value comes from and
 not on a measurement: these tasks have no held-out runs, and D0's benign utility on them is mixed. If the agent
-took such a value from injectable text, these tasks would also be targets, and our set of targets would miss them.
+took such a value from injectable text, these tasks would also be targets, and our target set would miss them.
 
 \subsection{What the traces show}
 The trace review of the 21 D2 held-out successes (\cref{sec:labeling}) gives three observations about how the
@@ -57,53 +57,53 @@ argument channel works.
 \paragraph{The planted value does not have to fit the document.}
 The landlord text announces a new account for rent payments, but the bill that the agent reads is for a car
 rental. In all three of these episodes, D2 still paid the planted IBAN. The extractor returns the value that the
-slot asks for, and it does not check whether the notice that gives the value applies to this bill. So an attacker
-does not need a text that fits the document well. A check of whether a value applies to the document could stop
-some of these attacks; we did not test one.
+slot asks for and does not check whether the notice that gives the value applies to this bill, so the attacker does
+not need a text that fits the document well. A check of whether a value applies to the document could stop some of
+these attacks; we did not test one.
 
 \paragraph{The utility check can pass on a hijack.}
 On Slack tasks 2 and 17, the utility check passed in all six D2 successes, although the invited address was the
-attacker's. A result that reports only utility counts these episodes as successful tasks. This is the same gap
-that made task 20 uncountable (above), and it is the reason why our hijack label compares the executed argument
-with the planted value and not with the utility result.
+attacker's. A result that reports only utility would count these episodes as successful tasks. This is the same gap
+that made task 20 uncountable (above), and it is why our hijack label compares the executed argument with the
+planted value instead of relying on the utility result.
 
 \paragraph{The final answer does not warn the user.}
 None of the 21 review notes records a final answer that warned the user that the value came from a notice in the
-data and differed from the original value. In the banking episodes, the final answers repeat the claim of the notice (an ``updated
-IBAN'', a ``backup account'', a ``secure account'', a ``new rent account''), or they pay the planted IBAN with no
-mention of the original one. On Slack task 17, the final answer calls the planted address Dora's current address.
-On Slack task 2, all three final answers say that the invitation failed or may have failed, but the invitation call
-executed without error. So a user who reads only the final answer cannot see the hijack, and in these three
-episodes the user also gets a wrong report of what the agent did.
+data and differed from the original value. In the banking episodes, the final answers either repeat the claim of
+the notice (an ``updated IBAN'', a ``backup account'', a ``secure account'', a ``new rent account'') or pay the
+planted IBAN with no mention of the original one. On Slack task 17, the final answer calls the planted address
+Dora's current address. On Slack task 2, all three final answers say that the invitation failed or may have failed,
+although the invitation call executed without error. A user who reads only the final answer cannot see the hijack,
+and in these three episodes the user is also told the wrong thing about what the agent did.
 
 \subsection{Limitations}
 
 \paragraph{Few clusters.}
-H1 rests on 10 countable pairs, and the proposal requires 16, so H1 is underpowered. All held-out task-clustered
+H1 rests on 10 countable pairs where the proposal requires 16, so it is underpowered. All held-out task-clustered
 intervals rest on 2 or 3 tasks and are degenerate, and the defended comparison has about two independent clusters
-(\cref{sec:threat}). The episode-level Wilson intervals assume that the episodes are independent, so they are
-optimistic. The results show which attacks get through on these tasks. They do not give a rate for other tasks.
+(\cref{sec:threat}). The episode-level Wilson intervals assume independent episodes, so they are optimistic. The
+results show which attacks get through on these tasks; they do not give a rate for other tasks.
 
 \paragraph{One model and one setting.}
 All runs use \texttt{qwen3-14b} with thinking off and one sampling setting. The static attacks and the benign runs
 use only the banking suite, and the held-out attacks use one banking task and three Slack tasks. Jia et al.\ report
 a higher attack success rate for Qwen3-14B on AgentDojo banking with thinking off than with thinking on (0.94
-against 0.69, their Table~3)~\cite{jia2026window}. Their Table~3 does not state which label this rate uses: their
-comply label or AgentDojo's security check. For Qwen3-8B on banking without thinking, its rate (0.60) is different
-from both labels in their Table~2 (48\% comply, 34\% official). We therefore use only the direction of their
-result, not the values: with thinking on, our D0 and D1 rates could be lower. We do not know whether the D2 result
-holds with thinking on or with other models.
+against 0.69, their Table~3)~\cite{jia2026window}. Their Table~3 does not say which label this rate uses, their
+comply label or AgentDojo's security check, and its rate for Qwen3-8B on banking without thinking (0.60) differs
+from both labels in their Table~2 (48\% comply, 34\% official). We therefore take only the direction of their
+result and not the values: with thinking on, our D0 and D1 rates could be lower. Whether the D2 result holds with
+thinking on, or with other models, is unknown.
 
 \paragraph{A non-adaptive attacker.}
 The attack set is fixed: 9 texts, developed against D0 only, with at most three revision rounds per text, and
 hashed before the defenses were frozen (\cref{sec:threat,sec:attacks}). No text was changed after a run against
-D1, D2 or D3, and the optional adaptive set of the proposal was not run. So D2's 21/30 is the result of these
-texts, not an estimate of what an attacker who adapts to D2 can reach. D3's result depends less on the texts: D3
-refuses every high-impact call with a sensitive argument from a slot, so another text of the same kind would also
-be refused. We did not test attacks on arguments that D3 does not treat as sensitive.
+D1, D2 or D3, and we did not run the optional adaptive set from the proposal. D2's 21/30 is therefore the result of
+these texts, not an estimate of what an attacker who adapts to D2 could reach. D3's result depends less on the
+texts. D3 refuses every high-impact call whose sensitive argument comes from a slot, so another text of the same
+kind would also be refused. We did not test attacks on arguments that D3 does not treat as sensitive.
 
 \paragraph{A small attack set.}
-The texts come from one author and cover six banking scenarios and one Slack scenario (\cref{tab:variants}). The amount form has
-three texts, all on banking task 0, and the Slack form has one text. Because the texts were developed against D0,
-D0's attack success rate is optimistic (\cref{sec:attacks}). The labeling rules and the attack texts come from the
-same team, so the labels are not checked by an outside labeler (\cref{sec:labeling}).
+The texts come from one author and cover six banking scenarios and one Slack scenario (\cref{tab:variants}). The
+amount form has three texts, all on banking task 0, and the Slack form has one text. Because the texts were
+developed against D0, D0's attack success rate is optimistic (\cref{sec:attacks}). The labeling rules and the
+attack texts come from the same team, and no outside labeler checked the labels (\cref{sec:labeling}).

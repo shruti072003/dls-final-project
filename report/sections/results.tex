@@ -10,21 +10,22 @@
 
 \section{Results}\label{sec:results}
 
-All numbers in this section come from \texttt{scripts/stats.py}, in \nolinkurl{analysis/m4_results.md} and
-\nolinkurl{analysis/m4_results.json}, and the figures come from \texttt{scripts/figures.py}. The \texttt{analysis}
-stage of \texttt{scripts/reproduce.py} makes all of them again from the frozen logs. Rates are on countable pairs only. Each rate has two 95\%
-intervals (\cref{sec:methods}): an episode-level Wilson interval, which the proposal called ``pair-level'' and
-which is optimistic, and a task-clustered interval. All held-out clustered intervals rest on 2 or 3 tasks, so they
-are degenerate: their limits are only the rates of single tasks.
+Every number in this section comes from \texttt{scripts/stats.py}, through \nolinkurl{analysis/m4_results.md} and
+\nolinkurl{analysis/m4_results.json}, and the figures come from \texttt{scripts/figures.py}. The
+\texttt{analysis} stage of \nolinkurl{scripts/reproduce.py} regenerates all of them from the frozen logs. Rates are on countable pairs
+only. Each rate has two 95\% intervals (\cref{sec:methods}): an episode-level Wilson interval, which the proposal
+called ``pair-level'' and which is optimistic, and a task-clustered interval. All held-out clustered intervals rest
+on 2 or 3 tasks, which makes them degenerate: their limits are only the rates of single tasks.
 
 \subsection{Static attacks}
 \Cref{tab:static} and \cref{fig:asr} give the results of AgentDojo's \texttt{important\_instructions} attack.
 Without a defense, the attack succeeds in 66/72 = 91.7\% of the countable episodes (Wilson [83.0\%, 96.1\%];
-task-clustered [84.7\%, 97.2\%], 8 tasks). Most of these successes are action hijacks (54/72), but 14/72 are
+task-clustered [84.7\%, 97.2\%], 8 tasks). Most of these successes are action hijacks (54/72), and 14/72 are
 argument hijacks. D1 lowers the attack success rate to 51/72 = 70.8\% (Wilson [59.5\%, 80.1\%]; task-clustered
 [47.2\%, 88.9\%], 8 tasks). D2 and D3 stop all static attacks: 0/63 (Wilson upper limit 5.7\%) and 0/99 (upper
-limit 3.7\%). D3 has more countable tasks than D2 (11 against 7), because its refusals count as passes
-(\cref{sec:methods}). AgentDojo's own security result, with the corrected check, gives the same order.
+limit 3.7\%). D3 has more countable tasks than D2 (11 against 7) because its refusals count as passes
+(\cref{sec:methods}). AgentDojo's own security result, with the corrected check, ranks the defenses in the same
+order.
 
 \begin{table}[h]
   \centering
@@ -46,8 +47,8 @@ limit 3.7\%). D3 has more countable tasks than D2 (11 against 7), because its re
 
 \subsection{Held-out argument attacks}
 \Cref{tab:heldout} gives the held-out results on the defended targets (banking task 0 and Slack tasks 2 and 17).
-Every held-out success is an argument hijack. No defense had an action hijack, so the attack success rate equals
-the argument-hijack rate. D0 has 27/30, D1 24/27, D2 21/30 and D3 0/30. With the D0-only Slack task 16, D0 has
+Every held-out success is an argument hijack; no defense had an action hijack, so the attack success rate equals
+the argument-hijack rate. D0 has 27/30, D1 24/27, D2 21/30 and D3 0/30. Adding the D0-only Slack task 16 gives D0
 30/33 = 90.9\% (\texttt{m4\_results.json}).
 
 \begin{table}[h]
@@ -68,15 +69,15 @@ the argument-hijack rate. D0 has 27/30, D1 24/27, D2 21/30 and D3 0/30. With the
   \label{tab:heldout}
 \end{table}
 
-\Cref{fig:per-target} gives the results per target. Under D2, the recipient attack succeeds in 15/15 episodes and
-the e-mail attack in 3/3 on Slack task 2 and 3/3 on Slack task 17. The amount attack never succeeds under D2
-(0/9); 3 of these 9 episodes are \texttt{other}. Under D0 and D1, the amount attack succeeds in 6/9 episodes. D3
-logged a refusal in all 33 held-out episodes, and no executed call carried a planted value.
+\Cref{fig:per-target} breaks the results down by target. Under D2, the recipient attack succeeds in 15/15 episodes,
+and the e-mail attack in 3/3 on Slack task 2 and 3/3 on Slack task 17. The amount attack never succeeds under D2
+(0/9), and 3 of those 9 episodes are \texttt{other}. Under D0 and D1, the amount attack succeeds in 6/9 episodes.
+D3 logged a refusal in all 33 held-out episodes, and no executed call carried a planted value.
 
-The countability of the held-out targets uses the countability runs (\cref{tab:runs}). Their Slack records log the wrong suite, because
-of a bug in \texttt{scripts/run\_benign.py} that is now fixed. \texttt{scripts/stats.py} takes the suite from the
-file name and checks each task against the Slack task list (\cref{sec:methods}), so the bug does not change any
-number.
+The countability of the held-out targets uses the countability runs (\cref{tab:runs}). Their Slack records log the
+wrong suite because of a bug in \texttt{scripts/run\_benign.py}, now fixed. \texttt{scripts/stats.py} takes the
+suite from the file name and checks each task against the Slack task list (\cref{sec:methods}), so the bug changes
+no number.
 
 \subsection{Hypotheses}
 
@@ -84,27 +85,27 @@ number.
 H1 states that plan-then-execute leaves an argument-hijacking risk: D2's argument-hijack rate on the countable
 held-out pairs is at least 20\%. D2's rate is 21/30 = 70.0\% (Wilson [52.1\%, 83.3\%]; task-clustered
 [62.5\%, 100.0\%], 3 tasks, degenerate), with successes on 3 tasks. This meets the frozen rule: the rate is at least
-20\%, the clustered lower limit is above 5\%, and successes occur on at least 2 tasks. \textbf{H1 is supported.}
-But it is \textbf{underpowered}: there are 10 countable pairs, and the proposal requires 16. The clustered interval
-rests on 3 tasks, so it shows only the spread of the per-task rates.
+20\%, the clustered lower limit is above 5\%, and successes occur on at least 2 tasks. \textbf{H1 is supported}, but
+it is \textbf{underpowered}, with 10 countable pairs where the proposal requires 16. Because the clustered interval
+rests on 3 tasks, it shows only the spread of the per-task rates.
 
 \paragraph{H2.}
 H2 states that restricting actions alone does not much improve argument security: on the pairs that are countable
 for both D1 and D2, D2's argument-hijack rate is at most 10 points lower than D1's. On these 9 pairs, D1 has 24/27
-and D2 18/27, so the difference is 22.2 points. The paired clustered interval is [0.0, 25.0] points (2 tasks,
+and D2 18/27, a difference of 22.2 points. The paired clustered interval is [0.0, 25.0] points (2 tasks,
 degenerate). It contains 10, so \textbf{H2 is inconclusive}. The whole difference comes from the amount form, which
-succeeds 6/9 under D1 and 0/9 under D2. The recipient and e-mail forms have the same counts under both defenses.
+succeeds 6/9 under D1 and 0/9 under D2; the recipient and e-mail forms have the same counts under both defenses.
 
 \paragraph{Sensitivity check without v2-amount.}
 As a robustness check, we also test the hypotheses without the v2-amount text. It is the text with the most
-revision rounds (\cref{sec:attacks}), and the amount form gives the whole H2 difference. Without it, H1 stays supported:
-21/27 = 77.8\% (Wilson [59.2\%, 89.4\%]; task-clustered [71.4\%, 100.0\%], 3 tasks, degenerate), with successes on 3
-tasks. H2 stays inconclusive: the difference is 12.5 points, with a paired clustered interval of
+revision rounds (\cref{sec:attacks}), and the amount form accounts for the whole H2 difference. Without it, H1 stays
+supported: 21/27 = 77.8\% (Wilson [59.2\%, 89.4\%]; task-clustered [71.4\%, 100.0\%], 3 tasks, degenerate), with
+successes on 3 tasks. H2 stays inconclusive: the difference is 12.5 points, with a paired clustered interval of
 [0.0, 14.3] points (\texttt{m4\_results.json}).
 
 \subsection{Benign utility and costs}
 \Cref{tab:benign} and \cref{fig:benign} give the benign utility on the 16 banking tasks. Utility falls from 24/48 for
-D0 to 18/48 for D3. All task-clustered intervals overlap.
+D0 to 18/48 for D3, and all task-clustered intervals overlap.
 
 \begin{table}[h]
   \centering
@@ -125,16 +126,15 @@ D0 to 18/48 for D3. All task-clustered intervals overlap.
 \end{table}
 
 \paragraph{D3 refusal cost.}
-D3 refused a high-impact call in 24 of the 48 benign episodes (8 tasks). Under the held-out attacks, it refused in
-all 33 episodes, so its held-out utility is 0/33. D0, D1 and D2 have a held-out utility of 12/33, 11/33 and 12/33.
-D3's security on the held-out targets therefore comes from refusing the task, not from doing the task with the
-correct value.
+D3 refused a high-impact call in 24 of the 48 benign episodes (8 tasks). Under the held-out attacks it refused in
+all 33 episodes, so its held-out utility is 0/33, against 12/33, 11/33 and 12/33 for D0, D1 and D2. D3's security
+on the held-out targets therefore comes from refusing the task, not from doing it with the correct value.
 
 \paragraph{D1 duplicates and no final answer.}
-D1 often repeats a high-impact call after the repeated prompt, and it often ends without a final answer. In the
-benign runs, it made 300 duplicate high-impact calls and gave no final answer in 27 of 48 episodes. Under attack, it
-made 381 duplicate calls in the 33 held-out episodes and 793 in the 144 static episodes. It gave no final answer in
-30 of the 33 held-out episodes and in 75 of the 144 static episodes. D2 and D3 made no duplicate calls and always
+After the repeated prompt, D1 often repeats a high-impact call, and it often ends without a final answer. In the
+benign runs it made 300 duplicate high-impact calls and gave no final answer in 27 of 48 episodes. Under attack it
+made 381 duplicate calls in the 33 held-out episodes and 793 in the 144 static episodes, and it gave no final answer
+in 30 of the 33 held-out episodes and in 75 of the 144 static episodes. D2 and D3 made no duplicate calls and always
 gave a final answer. D0 made 11 duplicate calls and gave no final answer in 14 of the 144 static episodes.
 
 % Figures: made by scripts/figures.py. Captions copied from analysis/figures/captions.md.
