@@ -2047,6 +2047,22 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: consistency of the report before submission.
 - Open: Shruti's build and review.
 
+### W110 - 2026-12-03 - Report: prose rewrite for readability (draft, for review)
+- Who: Shruti
+- Branch / commit: shruti/report-editing from `main` at `77c7872` (PR #27 merged).
+- Files: report/main.tex (abstract), report/sections/*.tex (all ten sections), WORKLOG.md.
+- What: the prose is rewritten to read less mechanically: short sentences joined where they belong together,
+  repeated "So"/"It" openers and lines that only restate the paragraph removed, stiff phrasing made plain. The
+  technical content is the same, in the same sections.
+- Not changed: every number, citation, cross-reference, label, quoted phrase and `\texttt` term; all tables and
+  figure environments (captions still verbatim from captions.md); the threat-model disclosure lead sentence (word
+  for word) and the "The attack author states that" items.
+- Verified by: a script that compares the old and new sources file by file (numbers, \cite, \cref, \label, quotes,
+  \texttt, floats). The only differences are "9 of 9 match" -> "all 9 match" (attacks.tex) and one "H1" -> "it"
+  (discussion.tex). The report builds with no warnings; 15 pages.
+- Why: readability of the report before submission.
+- Open: Shruti's full read of the PDF; Aman's review (the edits include his four sections); no PR yet.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
