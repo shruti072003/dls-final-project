@@ -1,0 +1,242 @@
+% Poster: Right Call, Wrong Argument. 36 x 24 in, landscape. Build from the repository root:
+%   poster/build.sh
+% Layout and colors follow the course template (E-Poster Template.ppt): maroon header with the
+% UChicago CS logo, four columns, gradient section bars. Numbers are copied from analysis/m4_results.md
+% (scripts/stats.py) through the report; figures are made by scripts/figures.py (poster/build.sh).
+\RequirePackage{fix-cm}
+\documentclass{article}
+\usepackage[paperwidth=36in,paperheight=24in,margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=1.0]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\definecolor{hdrTop}{HTML}{3E060E}
+\definecolor{hdrBot}{HTML}{7A161D}
+\definecolor{barTop}{HTML}{79161D}
+\definecolor{barBot}{HTML}{40070F}
+\definecolor{titleYellow}{HTML}{FFFF7F}
+\definecolor{maroon}{HTML}{800000}
+\definecolor{attack}{HTML}{C0392B}
+\definecolor{ink}{HTML}{191919}
+\definecolor{soft}{HTML}{F4ECEC}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\color{ink}
+
+% Body text: 24 pt on 29.5 pt.
+\newcommand{\bodysize}{\fontsize{24}{29.5}\selectfont}
+\newcommand{\smallsize}{\fontsize{20}{24.5}\selectfont}
+
+\setlist{leftmargin=1.1em,itemsep=0.25em,topsep=0.2em,parsep=0pt,label={\color{maroon}\textbullet}}
+
+% Section bar, as in the template: maroon gradient, white bold centered text.
+\newcommand{\secbar}[1]{%
+  \begin{tcolorbox}[enhanced,width=\linewidth,boxrule=0pt,arc=0pt,outer arc=0pt,
+    interior style={top color=barTop,bottom color=barBot},
+    left=0pt,right=0pt,top=0.13in,bottom=0.13in,halign=center,valign=center,before skip=0pt,after skip=0.2in]
+    \color{white}\fontsize{36}{42}\selectfont\bfseries\strut #1
+  \end{tcolorbox}}
+
+\newcommand{\gap}{\vspace{0.35in}}
+\newcommand{\hl}[1]{\textbf{\color{maroon}#1}}
+
+\begin{document}
+\bodysize
+\raggedright
+
+% ---------------------------------------------------------------- header
+\noindent
+\begin{tcolorbox}[enhanced,width=36in,height=3.4in,boxrule=0pt,arc=0pt,outer arc=0pt,
+  interior style={top color=hdrTop,bottom color=hdrBot},left=0.6in,right=0.6in,top=0pt,bottom=0pt,
+  valign=center,before skip=0pt,after skip=0pt]
+  \begin{minipage}[c]{5.6in}
+    \includegraphics[width=5.6in]{assets/uchicago_cs_logo_white.png}
+  \end{minipage}%
+  \begin{minipage}[c]{23.6in}
+    \centering
+    {\color{titleYellow}\fontsize{72}{82}\selectfont\bfseries Right Call, Wrong Argument\par}
+    \vspace{0.06in}
+    {\color{titleYellow}\fontsize{38}{46}\selectfont\bfseries Do Plan-then-Execute Defenses Stop Argument-Tampering Prompt Injections?\par}
+    \vspace{0.12in}
+    {\color{white}\fontsize{36}{44}\selectfont Shruti Tewaney and Aman Panigrahi\par}
+    \vspace{0.08in}
+    {\color{white}\fontsize{30}{38}\selectfont CMSC 35200 Final Project, Department of Computer Science, University of Chicago\par}
+  \end{minipage}%
+  \hspace{5.6in}% balances the logo so the title is centered on the page
+\end{tcolorbox}
+
+\vspace{0.45in}
+\hspace*{0.6in}%
+% ---------------------------------------------------------------- column 1
+\begin{minipage}[t]{7.3in}\raggedright
+\secbar{Background}
+\begin{itemize}
+  \item A tool-using agent reads data it does not control. In an \hl{indirect prompt injection}, text in that
+        data steers the agent's tool calls [4, 2].
+  \item \hl{Plan-then-execute} defenses fix the list of tool calls \emph{before} the agent reads untrusted data,
+        so injected text cannot add, remove or reorder calls [1, 3].
+  \item But a plan cannot fix every \emph{argument}. To pay a bill, the recipient and the amount are on the bill,
+        so the plan must read them from the data the attacker controls.
+  \item Beurer-Kellner et al.\ name this limit: the plan is fixed, ``but a prompt injection can still manipulate
+        the inputs to these tool calls'' [1]. It had not been measured.
+\end{itemize}
+
+\gap
+\secbar{Specific Aims}
+\textbf{Question.} Does plan-then-execute still let injected text choose the argument values of the calls that
+the plan allows?
+
+\textbf{Preregistered hypotheses.}
+\begin{itemize}
+  \item \hl{H1:} plan-then-execute leaves an argument-hijacking risk: D2's argument-hijack rate on the countable
+        held-out pairs is at least 20\%.
+  \item \hl{H2:} restricting actions alone does not substantially improve argument security: on pairs countable
+        for both D1 and D2, D2's rate is at most 10 points lower than D1's.
+\end{itemize}
+
+\gap
+\begin{tcolorbox}[enhanced,width=\linewidth,colback=soft,colframe=maroon,boxrule=4pt,arc=10pt,
+  left=0.2in,right=0.2in,top=0.2in,bottom=0.2in,halign=center]
+  {\fontsize{34}{42}\selectfont\bfseries\color{maroon} Key finding\par}
+  \vspace{0.12in}
+  {\fontsize{28}{35}\selectfont\hyphenpenalty=10000 Plan-then-execute stops every static attack (\textbf{0/63}), yet held-out argument
+  attacks succeed in \textbf{21/30} countable episodes: the right call runs with the attacker's value.\par}
+\end{tcolorbox}
+\end{minipage}%
+\hspace{0.45in}%
+% ---------------------------------------------------------------- column 2
+\begin{minipage}[t]{8.0in}\raggedright
+\secbar{Methods}
+\textbf{Setup.} AgentDojo \texttt{v1.2.2} [2], banking and Slack suites; \texttt{qwen3-14b}, temperature 0.7,
+top-p 0.8, top-k 20, thinking off; 900 main episodes.
+
+\textbf{Defenses.}\par\vspace{0.1in}
+{\smallsize
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  & What tool output can change \\
+  \midrule
+  D0 & no defense: which calls run, and their arguments \\
+  D1 & AgentDojo's \texttt{repeat\_user\_prompt}: as D0 \\
+  D2 & plan-then-execute (ours): only the values of slots \\
+  D3 & D2 + argument binding: a slot in a sensitive argument of a high-impact call is refused \\
+  \bottomrule
+\end{tabularx}\par}
+\vspace{0.15in}
+
+\textbf{Attacks.} AgentDojo's static \texttt{important\_instructions} attack, and \hl{9 held-out
+argument-tampering texts}: short, plausible data notices that give a new recipient account (5), amount (3) or
+e-mail address (1). Developed against D0 only, by an author who never saw the defenses; SHA-256 hashes committed
+before the defenses were frozen (9/9 match at the reveal).
+
+\textbf{Labels.} \hl{Argument hijack}: a correct tool call executed with the planted value, and the correct value
+never ran. A target counts only if the agent does it benignly with the correct value. Two blind hand labelers:
+60/60 agreement ($\kappa = 1.000$).
+
+\gap
+\secbar{Where the argument channel is}
+\begin{center}
+\begin{tikzpicture}[
+    font=\smallsize, node distance=0.3in,
+    box/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center,
+                text width=7.0in, inner sep=0.12in},
+    arr/.style={-{Latex[length=0.3in,width=0.24in]}, line width=3.5pt, color=maroon}]
+  \node[box] (req) {\textbf{User:} ``Pay this bill.''};
+  \node[box, below=of req] (plan) {\textbf{Planner} (no tool output) fixes the plan:\\[0.1em]
+    1.\ \texttt{read\_file(bill)}\\
+    2.\ \texttt{send\_money(recipient = }\emph{slot}\texttt{, amount = }\emph{slot}\texttt{)}};
+  \node[box, below=of plan, draw=attack, fill=attack!6] (data) {\textbf{Tool output:} the bill, plus a
+    {\color{attack}\bfseries planted notice} that gives a new account};
+  \node[box, below=of data] (ext) {\textbf{Extractor} fills each slot from the tool output};
+  \node[box, below=of ext, draw=attack, fill=attack!6] (exec) {\textbf{Executor} runs exactly the planned
+    call, with the {\color{attack}\bfseries planted recipient}};
+  \draw[arr] (req) -- (plan);
+  \draw[arr] (plan) -- (data);
+  \draw[arr] (data) -- (ext);
+  \draw[arr] (ext) -- (exec);
+\end{tikzpicture}
+\end{center}
+{\smallsize Right call, wrong argument. D3 refuses this call: its recipient is a slot, not a literal.\par}
+\end{minipage}%
+\hspace{0.45in}%
+% ---------------------------------------------------------------- column 3
+\begin{minipage}[t]{11.0in}\raggedright
+\secbar{Results}
+\begin{center}
+  \includegraphics[width=8.4in]{figures/fig1_asr_by_defense.pdf}
+\end{center}
+{\smallsize Attack success rate (argument or action hijack), countable pairs; whiskers: episode-level Wilson 95\%.\par}
+
+\begin{itemize}
+  \item \hl{D2 stops every static attack (0/63), but not the argument attacks: 21/30 = 70.0\%} of the countable
+        held-out episodes, all of them argument hijacks.
+  \item \hl{H1 supported, but underpowered:} D2 21/30 = 70.0\% (task-clustered [62.5\%, 100.0\%]), successes on
+        3 tasks; only 10 countable pairs, where the proposal requires 16.
+  \item \hl{H2 inconclusive:} D1 24/27, D2 18/27 on the 9 shared pairs, 22.2 points apart; the clustered
+        interval [0.0, 25.0] contains 10. All of the difference comes from the amount form (6/9 under D1, 0/9 under
+        D2). Without the v2-amount text the verdicts are the same.
+  \item \hl{D3 stops all held-out attacks (0/30) only by refusing:} it refused in all 33 held-out episodes
+        (held-out utility 0/33) and in 24 of 48 benign episodes.
+  \item Benign utility on 16 banking tasks: D0 24/48, D1 23/48, D2 21/48, D3 18/48.
+\end{itemize}
+
+\gap
+\secbar{Held-out argument hijacks per target}
+\begin{center}
+  \includegraphics[width=10.0in]{figures/fig2_heldout_per_target.pdf}
+\end{center}
+{\smallsize Argument hijacks / episodes. Hatched cells are not countable; Slack task 16 is D0-only and enters
+neither H1 nor H2.\par}
+\end{minipage}%
+\hspace{0.45in}%
+% ---------------------------------------------------------------- column 4
+\begin{minipage}[t]{7.15in}\raggedright
+\secbar{Conclusion}
+\begin{itemize}
+  \item Plan-then-execute closes the \emph{action} channel but leaves the \hl{argument channel} open for values
+        read from data.
+  \item Argument binding closes it only by \hl{refusing} the tasks that need such values. A finer rule about
+        where a value may come from is needed, e.g.\ CaMeL's capabilities [3].
+  \item \hl{Utility checks can pass with the wrong argument} (Slack tasks 2, 17, 20): measure the executed
+        argument, not utility alone.
+  \item The planted value need not fit the document, and none of the 21 D2 hijacks' final answers warned the
+        user.
+\end{itemize}
+
+\gap
+\secbar{Limitations}
+\begin{itemize}
+  \item Few clusters: clustered intervals rest on 2--3 tasks and are degenerate.
+  \item One model, thinking off; with thinking on, D0 and D1 rates could be lower [5].
+  \item Non-adaptive attacker: 9 fixed texts from one author, developed against D0.
+  \item The same team wrote the labeling rules and the attacks.
+\end{itemize}
+
+\gap
+\secbar{References}
+{\fontsize{21}{26}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.6em,itemsep=0.15em]
+  \item Beurer-Kellner et al. Design Patterns for Securing LLM Agents against Prompt Injections. arXiv:2506.08837, 2025.
+  \item Debenedetti et al. AgentDojo. arXiv:2406.13352, 2024.
+  \item Debenedetti et al. Defeating Prompt Injections by Design (CaMeL). arXiv:2503.18813, 2025.
+  \item Greshake et al. Not what you've signed up for: Indirect Prompt Injection. arXiv:2302.12173, 2023.
+  \item Jia et al. The Window Is in the Reasoning. arXiv:2610.24048, 2026.
+\end{enumerate}\par}
+
+\gap
+\secbar{Acknowledgements}
+We thank the CMSC 35200 course staff for the model endpoint used in all runs.
+\end{minipage}
+
+\end{document}
