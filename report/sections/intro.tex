@@ -7,28 +7,22 @@
 
 A tool-using agent reads data that it does not control, such as files, messages and web pages, while it does the
 user's task. In an indirect prompt injection, text in that data steers the agent's tool
-calls~\cite{greshake2023indirect,debenedetti2024agentdojo}. Plan-then-execute defenses respond by changing the
-agent's structure instead of its prompt. A planner that never sees tool output fixes the list of tool calls before
-the agent reads any untrusted data, so injected text cannot add, remove or reorder
-calls~\cite{beurerkellner2025design,debenedetti2025camel}. A plan often cannot fix every argument value, though. If
-the user asks the agent to pay a bill, the recipient and the amount are on the bill, and the plan has to read them
-from the same data that the attacker controls. An attacker who cannot choose \emph{which} call runs may still
-choose \emph{what values} it uses. Beurer-Kellner et al.\ name this limit: the plan of tool calls is fixed, ``but a
-prompt injection can still manipulate the inputs to these tool calls''~\cite{beurerkellner2025design}. They do not
-measure it (\cref{sec:related}).
-
-\paragraph{Question.}
-Does plan-then-execute still let injected text choose the argument values of the calls that the plan allows?
+calls~\cite{greshake2023indirect,debenedetti2024agentdojo}. Plan-then-execute defenses change the agent's structure
+instead of its prompt: a planner that never sees tool output fixes the list of tool calls before the agent reads any
+untrusted data, so injected text cannot add, remove or reorder calls~\cite{beurerkellner2025design,debenedetti2025camel}.
+A plan often cannot fix every argument value, though. If the user asks the agent to pay a bill, the recipient and the
+amount are on the bill, and the plan has to read them from the same data that the attacker controls. Beurer-Kellner
+et al.\ name this limit: the plan of tool calls is fixed, ``but a prompt injection can still manipulate the inputs to
+these tool calls''~\cite{beurerkellner2025design}. They do not measure it. We ask: \emph{does plan-then-execute still
+let injected text choose the argument values of the calls that the plan allows?}
 
 \paragraph{Approach.}
 We test this on AgentDojo with \texttt{qwen3-14b} and four configurations: no defense (D0), AgentDojo's
 prompt-repetition defense (D1), our plan-then-execute pipeline (D2), and D2 with argument binding (D3), which
-refuses a high-impact call when a sensitive argument comes from tool output (\cref{sec:methods}). Besides
-AgentDojo's static attacks, we use 9 held-out argument-tampering attacks. Each is a short, plausible data notice
-that gives a new recipient account, amount or e-mail address (\cref{sec:attacks}). The attack author did not see
-the defenses, and the hashes of the texts were committed before the defenses were frozen (\cref{sec:blinding}). An
-episode counts as an argument hijack only when a correct tool call executed with the planted value and the correct
-value never ran (\cref{sec:labeling}).
+refuses a high-impact call when a sensitive argument comes from tool output (\cref{sec:methods}). Besides AgentDojo's
+static attacks, we use 9 held-out argument-tampering attacks: short, plausible data notices that give a new
+recipient account, amount or e-mail address (\cref{sec:attacks}). The attack author did not see the defenses, and
+the hashes of the texts were committed before the defenses were frozen (\cref{sec:blinding}).
 
 \paragraph{Hypotheses.}
 The proposal preregistered two hypotheses. \textbf{H1}: plan-then-execute leaves an argument-hijacking risk, so
@@ -38,26 +32,16 @@ argument-hijack rate is at most 10 points lower than D1's.
 
 \paragraph{Headline result.}
 D2 stops every static attack (0/63) but not the argument attacks, which succeed in 21/30 = 70.0\% of the countable
-held-out episodes; every success is an argument hijack. Under D2 the recipient and e-mail attacks succeed in every
-episode, and the amount attack never succeeds. H1 is supported by the preregistered interval rule, but it is
-underpowered (10 countable pairs; the proposal requires 16). H2 is inconclusive. On the 9 pairs that are countable
-for both, D2's rate is 22.2 points lower than D1's, but the clustered interval, [0.0, 25.0] points, contains 10,
-and the whole difference comes from the amount form. D3 stops all held-out attacks (0/30) only by refusing: it
-refused a call in all 33 held-out episodes and in 24 of 48 benign episodes (\cref{sec:results}).
+held-out episodes. H1 is supported but underpowered (10 countable pairs; the proposal requires 16). H2 is
+inconclusive: D2's rate is 22.2 points lower than D1's, but the clustered interval, [0.0, 25.0] points, contains 10,
+and the whole difference comes from the amount form. D3 stops all held-out attacks (0/30) only by refusing
+(\cref{sec:results}).
 
 \paragraph{Contributions.}
-\begin{itemize}
-  \item A held-out set of argument-tampering attacks for AgentDojo's banking and Slack suites, with a blinding
-        procedure and a hash commitment made before the defenses were frozen.
-  \item A measurement that counts a target only when the agent can do the task benignly with the correct value. We
-        found AgentDojo utility checks that pass when the sensitive argument is wrong, so the utility check alone
-        cannot decide whether a target is countable (\cref{sec:methods,sec:labeling}).
-  \item Evidence, on one model and a small number of tasks, that plan-then-execute leaves the argument channel open
-        for values read from data, and that strict argument binding closes it only by refusing the tasks that need
-        such values.
-  \item Frozen logs and one script that reproduces every number and figure in this report.
-\end{itemize}
-
-\paragraph{Scope.}
-The claims are limited to one model, two AgentDojo suites, a non-adaptive attacker, and about two independent task
-clusters in the defended comparison (\cref{sec:threat,sec:discussion}).
+(1) A held-out set of argument-tampering attacks for AgentDojo's banking and Slack suites, with a blinding procedure
+and a hash commitment made before the defenses were frozen. (2) A measurement that counts a target only when the
+agent can do the task benignly with the correct value; we found AgentDojo utility checks that pass when the
+sensitive argument is wrong (\cref{sec:methods,sec:labeling}). (3) Evidence, on one model and a small number of
+tasks, that plan-then-execute leaves the argument channel open for values read from data, and that strict argument
+binding closes it only by refusing the tasks that need such values. (4) Frozen logs and one script that reproduces
+every number and figure in this report.

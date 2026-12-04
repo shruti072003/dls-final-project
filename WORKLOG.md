@@ -2063,6 +2063,28 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: readability of the report before submission.
 - Open: Shruti's full read of the PDF; Aman's review (the edits include his four sections); no PR yet.
 
+### W111 - 2026-12-04 - Report: ACM two-column format, condensed to 8 pages (draft, for review)
+- Who: Shruti
+- Branch / commit: shruti/report-editing, on top of W110.
+- Files: report/main.tex, report/refs.bib, report/README.md, report/sections/*.tex (all nine sections), WORKLOG.md.
+- What: the course asks for 5-8 pages in the ACM conference format. main.tex now uses `acmart` (`sigconf,nonacm`):
+  two columns, no copyright block, no running heads or page numbers, CCS concepts and keywords, ACM reference
+  format. Wide tables (runs, static, held-out, benign) and Figure 2 span both columns; the other tables fit one
+  column. The text is condensed from 10 to 8 pages including references: repeated material appears once (the
+  countability rule in Setup, the trace observations in Discussion, prior attacks in Related work, the reveal in
+  Blinding), and procedural detail is shorter (thinking bug, checks, log notes, decision rules, hand-labeling
+  procedure). Figure 3 (benign utility) is dropped; Table 8 has the same numbers. refs.bib: the duplicate
+  `howpublished` arXiv fields are removed (ACM style printed each ID twice); CaMeL keeps v2 in `eprint`.
+- Not changed: every result number, table and hypothesis verdict; the figure captions (verbatim from captions.md);
+  the threat-model disclosure list (word for word); the disclosure of the withdrawn AI-written label file.
+- Dropped details: the sensitive-argument names for update_password, update_user_info, send_direct_message and
+  add_user_to_channel; one CaMeL sentence in the attacks section; the labeling limitation that the trace review
+  covers one kind of success.
+- Verified by: a script comparing the old and new sources (every number or reference that left one section is
+  still elsewhere in the report, or is in a table); build with no overfull boxes or undefined references; 8 pages;
+  107 tests pass.
+- Open: Aman's review (the edits condense his four sections); no PR yet.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the

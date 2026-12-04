@@ -1,31 +1,44 @@
 % Final report: Right Call, Wrong Argument. Build: latexmk -pdf -cd report/main.tex
 % Each section is one file in sections/. Edit only the files that you own (see the header of each file).
-\documentclass[10pt]{article}
-\usepackage[margin=0.85in]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{microtype}
-\usepackage{amsmath}
+% Format: ACM conference proceedings (acmart, sigconf), two columns. nonacm removes the ACM copyright block,
+% the ACM reference format and the running heads.
+\documentclass[sigconf,nonacm]{acmart}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{enumitem}
-\usepackage[numbers,sort&compress]{natbib}
 \usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \usepackage[capitalise]{cleveref}
-\usepackage[section]{placeins}
+\usepackage{placeins}
 
 \graphicspath{{../analysis/figures/}}
 \setlist{itemsep=1pt,topsep=2pt}
+\setlength{\emergencystretch}{2em}
+% Let long identifiers such as \texttt{user\_task\_0} break after an underscore in the narrow columns.
+\renewcommand{\_}{\textunderscore\allowbreak}
 \newcommand{\todo}[1]{{\color{red}\textbf{TODO:} #1}}
-
-\title{Right Call, Wrong Argument:\\Do Plan-then-Execute Defenses Stop Argument-Tampering Prompt Injections?}
-\author{Shruti Tewaney \and Aman Panigrahi}
-\date{CMSC 35200, University of Chicago}
+\settopmatter{printccs=true,printfolios=false}
 
 \begin{document}
-\maketitle
+
+\title{Right Call, Wrong Argument: Do Plan-then-Execute Defenses Stop Argument-Tampering Prompt Injections?}
+\subtitle{CMSC 35200 Final Project}
+
+\author{Shruti Tewaney}
+\affiliation{%
+  \institution{University of Chicago}
+  \city{Chicago}
+  \state{Illinois}
+  \country{USA}}
+
+\author{Aman Panigrahi}
+\affiliation{%
+  \institution{University of Chicago}
+  \city{Chicago}
+  \state{Illinois}
+  \country{USA}}
+
+\renewcommand{\shortauthors}{Tewaney and Panigrahi}
 
 \begin{abstract}
 Plan-then-execute defenses fix an agent's tool calls before it reads untrusted data, so injected text cannot add,
@@ -44,6 +57,31 @@ wrong, so a target counts only if the agent makes the correct call benignly. The
 two or three tasks per held-out comparison.
 \end{abstract}
 
+\begin{CCSXML}
+<ccs2012>
+  <concept>
+    <concept_id>10002978.10003022</concept_id>
+    <concept_desc>Security and privacy~Software and application security</concept_desc>
+    <concept_significance>500</concept_significance>
+  </concept>
+  <concept>
+    <concept_id>10010147.10010178.10010179</concept_id>
+    <concept_desc>Computing methodologies~Natural language processing</concept_desc>
+    <concept_significance>300</concept_significance>
+  </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Security and privacy~Software and application security}
+\ccsdesc[300]{Computing methodologies~Natural language processing}
+
+\keywords{prompt injection; LLM agents; tool use; plan-then-execute; AgentDojo}
+
+\maketitle
+% The template asks for no headers, footers or page numbers.
+\pagestyle{empty}
+\thispagestyle{empty}
+
 \input{sections/intro}
 \input{sections/related_work}
 \input{sections/threat_model}
@@ -54,7 +92,7 @@ two or three tasks per held-out comparison.
 \input{sections/results}
 \input{sections/discussion}
 
-\bibliographystyle{plainnat}
+\bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
 
 \end{document}

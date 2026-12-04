@@ -4,6 +4,8 @@ LaTeX source of the final report. Build from the repository root:
 
     latexmk -pdf -cd report/main.tex
 
+The format is ACM conference proceedings (`acmart`, `sigconf`, two columns); the course limit is 5–8 pages.
+
 | File | Owner |
 |---|---|
 | `sections/threat_model.tex`, `sections/attacks.tex`, `sections/blinding.tex`, `sections/labeling.tex` | Aman |
