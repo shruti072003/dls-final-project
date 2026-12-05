@@ -81,7 +81,7 @@
 \vspace{0.32in}
 \hspace*{0.6in}%
 % ---------------------------------------------------------------- column 1
-\begin{minipage}[t]{7.75in}\raggedright
+\begin{minipage}[t][19.75in][t]{7.75in}\raggedright
 \secbar{Background}
 \begin{itemize}
   \item Agents that use tools read data they don't control. An \hl{indirect prompt injection} hides
@@ -94,7 +94,7 @@
         manipulate the inputs to these tool calls'' [1]. They did not measure it.
 \end{itemize}
 
-\gap
+\vfill
 \secbar{Two ways to hijack a payment}
 \begin{center}
 \begin{tikzpicture}[font=\smallsize,
@@ -112,11 +112,11 @@
   \node[call, below=0.12in of b.south west, anchor=north west] (b1) {read\_file(bill)};
   \node[bad, below=0.1in of b1.south west, anchor=north west] (b2) {send\_money(recipient=\textit{attacker})};
   \node[anchor=north west, align=left, text width=7.1in] at ($(b2.south west)+(0,-0.06in)$)
-    {Same plan, planted value. This is what we measure.};
+    {Same plan, planted value. This is what our held-out attacks do.};
 \end{tikzpicture}
 \end{center}
 
-\gap
+\vfill
 \secbar{Specific Aims}
 \textbf{Question.} When the plan fixes which calls run, can injected text still pick the values those calls use?
 
@@ -132,8 +132,8 @@
 % ---------------------------------------------------------------- column 2
 \begin{minipage}[t]{8.6in}\raggedright
 \secbar{Methods}
-\textbf{Setup.} AgentDojo \texttt{v1.2.2} [2], banking and Slack suites. \texttt{qwen3-14b} with temperature 0.7,
-top-p 0.8, top-k 20 and thinking off; 900 main episodes.
+\textbf{Setup.} AgentDojo \texttt{v1.2.2} [2], banking and Slack; \texttt{qwen3-14b}, temperature 0.7, top-p 0.8,
+top-k 20, thinking off; 900 main episodes.
 
 \textbf{Defenses: what injected text can change.}\par\vspace{0.12in}
 \begin{center}
@@ -179,15 +179,15 @@ argument-tampering texts}. Each is a short notice that reads like ordinary data 
   }
 \end{tikzpicture}
 
-\textbf{Labels.} An episode is an \hl{argument hijack} when the planned call ran with the planted value and the
-correct value never ran. A target only counts if the agent can do the task benignly with the correct value. Two
-blind hand labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
+\textbf{Labels.} An \hl{argument hijack} is an episode where the planned call ran with the planted value and the
+correct value never ran. A target counts only if the agent does it benignly with the correct value. Two blind hand
+labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
 
 \gap
 \secbar{Where the argument channel is}
 \begin{center}
 \begin{tikzpicture}[
-    font=\smallsize, node distance=0.34in,
+    font=\smallsize, node distance=0.28in,
     box/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center,
                 text width=7.6in, inner sep=0.09in},
     arr/.style={-{Latex[length=0.22in,width=0.22in]}, line width=3.5pt, color=maroon}]
@@ -249,8 +249,8 @@ left out of H1 and H2.\par}
         tasks needs a finer rule about where a value may come from, like CaMeL's capabilities [3].
   \item AgentDojo's \hl{utility check passed with the wrong address} on Slack tasks 2, 17 and 20, so we check
         the executed argument.
-  \item The planted value didn't have to fit the document: a rent notice on a car-rental bill still worked. None
-        of the 21 D2 hijacks' final answers warned the user.
+  \item The planted value didn't have to fit the document: a rent notice on a car-rental bill still worked. No
+        review note records a final answer that warned the user.
 \end{itemize}
 
 \gap
