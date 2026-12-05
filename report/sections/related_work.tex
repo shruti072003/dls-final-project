@@ -26,6 +26,6 @@ data-flow rule (\cref{sec:methods}).
 \paragraph{Argument-level attacks.}
 ARGUS and its AgentLure benchmark study context-aware injection, where the payload looks like ordinary content of
 the task's data and carries no override instruction; ARGUS defends by checking that action arguments are supported
-by evidence~\cite{weng2026argus}. Our held-out attacks follow this design. The design-pattern paper states the
-argument limit of plan-then-execute but does not measure it. We measure it with fixed attacks that were hashed
-before the defenses were frozen, and compare plan-then-execute with a prompt-level defense and with argument binding.
+by evidence~\cite{weng2026argus}. Our held-out attacks follow this design. We measure the argument limit that the
+design-pattern paper states, with fixed attacks hashed before the defenses were frozen, and compare plan-then-execute
+with a prompt-level defense and with argument binding.

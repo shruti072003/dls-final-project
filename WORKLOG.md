@@ -2085,6 +2085,23 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   107 tests pass.
 - Open: Aman's review (the edits condense his four sections); no PR yet.
 
+### W112 - 2026-12-04 - Report: two diagrams and a second prose pass (draft, for review)
+- Who: Shruti
+- Branch / commit: shruti/report-editing, on top of W111.
+- Files: report/main.tex (tikz), report/sections/{intro,related_work,threat_model,methods,blinding,results,discussion}.tex,
+  WORKLOG.md.
+- What: Figure 1 (threat model) shows the executed calls of an action hijack and an argument hijack on banking
+  task 0; Figure 2 (methods) shows how a planted value reaches a D2 call through a slot. Both are TikZ, column
+  width, with \Description text; no attack text or planted value appears. A second prose pass splits the long
+  sentences that the 8-page condensation produced (setup, thinking bug, countability, decision rules, blinding
+  workspace), smooths the intro and contributions, and restores the clause that other AgentDojo tasks may have the
+  same utility-check gap.
+- Not changed: every number, citation, quote and cross-reference (script comparison; the only differences are
+  "keep it" -> "keep task 20" and "H1 and H2" -> "both hypotheses"); the disclosure list (byte for byte); tables and
+  result figures.
+- Verified by: build with no overfull boxes, undefined references or font warnings; 8 pages including references.
+- Open: Aman's review (Figure 1 and one sentence in threat_model.tex, one sentence in blinding.tex); no PR yet.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the

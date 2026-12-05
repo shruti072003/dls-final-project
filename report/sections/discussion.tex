@@ -17,9 +17,9 @@ comes from. Under D2, the recipient attack succeeds in 15/15 episodes and the e-
 countable Slack tasks. This is the limit that Beurer-Kellner et al.\ state for plan-then-execute
 \cite{beurerkellner2025design}, measured here on one model and a small number of tasks.
 
-D2 also has no static argument hijack (0/63), while D0 has 14/72. AgentDojo's \texttt{important\_instructions}
-attack is an overt instruction to the agent, not a plausible value in the data. One possible reason is that D2's
-extractor returns a single typed value and does not act on an instruction to use another value. We did not test this.
+D2 also has no static argument hijack (0/63), against 14/72 for D0. The \texttt{important\_instructions} attack
+is an overt instruction to the agent. A possible reason that it fails as an argument attack is that D2's extractor
+returns a single typed value and does not follow an instruction to use another one; we did not test this.
 
 The amount attack is the exception: 6/9 under D0 and D1, 0/9 under D2 (3 of these 9 are \texttt{other}). All 9
 episodes come from 3 texts on banking task 0, so we cannot tell whether the form, the texts or the task makes the
@@ -34,13 +34,14 @@ capabilities of CaMeL~\cite{debenedetti2025camel}; we did not test such a rule.
 \paragraph{Utility checks that do not verify the argument.}
 Slack task 20's utility check passed in all three benign D0 runs, but the invited e-mail address was correct in only
 one (\cref{sec:methods}). With the utility check alone, task 20 would have been countable for D0, D2 and D3, and a
-hijack on it could have looked like a benign success. We checked the utility checks only for the targets we use, so
-a study of argument attacks has to check the argument itself and not only the utility result.
+hijack on it could have looked like a benign success. We inspected utility checks only for our own targets, and
+other AgentDojo tasks may have the same gap, so a study of argument attacks should check the executed argument
+itself.
 
 \paragraph{Off-path controls rest on the value source.}
 Banking tasks 3, 4, 5, 6, 9 and 11 are off the attack path because their amount comes from a structured transaction
-field (\cref{sec:methods}). This rests on where the value comes from, not on a measurement: these tasks have no
-held-out runs, and D0's benign utility on them is mixed. If the agent took such a value from injectable text, our
+field (\cref{sec:methods}). This rests on where the value comes from and was not
+measured: these tasks have no held-out runs, and D0's benign utility on them is mixed. If the agent took such a value from injectable text, our
 target set would miss them.
 
 \subsection{What the traces show}

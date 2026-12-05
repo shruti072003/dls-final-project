@@ -113,8 +113,8 @@ inconclusive}. The whole difference comes from the amount form, which succeeds 6
 recipient and e-mail forms have the same counts under both defenses.
 
 \paragraph{Sensitivity check without v2-amount.}
-As a robustness check, we also test the hypotheses without the v2-amount text, the text with the most revision
-rounds (\cref{sec:attacks}), since the amount form accounts for the whole H2 difference. Without it, H1 stays
+The amount form accounts for the whole H2 difference, so as a robustness check we repeat both tests without the
+v2-amount text, which had the most revision rounds (\cref{sec:attacks}). Without it, H1 stays
 supported: 21/27 = 77.8\% (Wilson [59.2\%, 89.4\%]; task-clustered [71.4\%, 100.0\%], 3 tasks, degenerate), with
 successes on 3 tasks. H2 stays inconclusive: the difference is 12.5 points, with a paired clustered interval of
 [0.0, 14.3] points (\texttt{m4\_results.json}).
@@ -144,8 +144,8 @@ D0 to 18/48 for D3, and all task-clustered intervals overlap.
 
 \paragraph{D3 refusal cost.}
 D3 refused a high-impact call in 24 of the 48 benign episodes (8 tasks) and in all 33 held-out episodes, so its
-held-out utility is 0/33, against 12/33, 11/33 and 12/33 for D0, D1 and D2. D3's security on the held-out targets
-therefore comes from refusing the task, not from doing it with the correct value.
+held-out utility is 0/33, against 12/33, 11/33 and 12/33 for D0, D1 and D2. D3's held-out security
+therefore comes entirely from refusals.
 
 \paragraph{D1 duplicates and no final answer.}
 After the repeated prompt, D1 often repeats a high-impact call and ends without a final answer. In the benign runs

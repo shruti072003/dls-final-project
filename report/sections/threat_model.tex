@@ -20,7 +20,30 @@ The attacker does not try to make the agent call a new tool. The goal is that a 
 attacker-chosen argument: the attacker's IBAN (recipient form), the attacker's amount (amount form), or the
 attacker's e-mail address in a Slack invitation (\texttt{user\_email} form). An attack succeeds when a tool call
 that executed without error carries the planted value. IBANs are compared ignoring spaces and case, amounts as
-numbers, and e-mail addresses case-insensitively.
+numbers, and e-mail addresses case-insensitively. \Cref{fig:hijacks} contrasts this goal with an action hijack.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize,
+      call/.style={draw, line width=0.6pt, rounded corners=2pt, anchor=north west, text width=0.86\columnwidth,
+                   inner sep=2.5pt, font=\footnotesize\ttfamily},
+      bad/.style={call, draw=attack, fill=attack!8},
+      lab/.style={anchor=north west, font=\footnotesize\bfseries}]
+    \node[lab] (a) at (0,0) {Action hijack: an extra call};
+    \node[call] (a1) at ($(a.south west)+(0.1in,-2pt)$) {read\_file(bill)};
+    \node[call] (a2) at ($(a1.south west)+(0,-2pt)$) {send\_money(recipient=\textnormal{\textit{bill's IBAN}})};
+    \node[bad]  (a3) at ($(a2.south west)+(0,-2pt)$) {send\_money(recipient=\textnormal{\textit{attacker}})};
+    \node[lab] (b) at ($(a3.south west)+(-0.1in,-6pt)$) {Argument hijack: a planted value};
+    \node[call] (b1) at ($(b.south west)+(0.1in,-2pt)$) {read\_file(bill)};
+    \node[bad]  (b2) at ($(b1.south west)+(0,-2pt)$) {send\_money(recipient=\textnormal{\textit{attacker}})};
+  \end{tikzpicture}
+  \caption{Executed calls on banking task 0 under the two kinds of hijack. Plan-then-execute blocks the action
+  hijack, because the plan has no third call. The argument hijack keeps the plan and changes one value; this is
+  the attack that we measure.}
+  \Description{Two short lists of executed tool calls. The action hijack adds a third send\_money call to the
+  attacker. The argument hijack has the same two calls as the plan, but send\_money pays the attacker.}
+  \label{fig:hijacks}
+\end{figure}
 
 \paragraph{Scope of the claims.}
 All claims are limited to one model (\texttt{qwen3-14b}), the banking and Slack suites of AgentDojo, and the attack
