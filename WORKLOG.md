@@ -2102,6 +2102,17 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Verified by: build with no overfull boxes, undefined references or font warnings; 8 pages including references.
 - Open: Aman's review (Figure 1 and one sentence in threat_model.tex, one sentence in blinding.tex); no PR yet.
 
+### W113 - 2026-12-04 - Report: Aman's review of the ACM version
+- Who: Shruti
+- Branch / commit: shruti/report-editing, on top of W112.
+- Files: report/sections/{threat_model,discussion,methods,results}.tex, WORKLOG.md.
+- What: Aman's two requests on `4c85e7f`: threat model "about one more" -> "about one cluster"; the trace-review
+  limitation is back as the last sentence of "A non-adaptive attacker and a small attack set". To stay at 8 pages,
+  "Notes on the logs" and the opening of Results are one line shorter each, and the heat map is 90% of the text
+  width. No number, caption or table changed.
+- Verified by: build with no warnings; 8 pages including references.
+- Open: Aman's notes on the poster timeline and the Attacks/Labels lines; no PR yet.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the

@@ -191,7 +191,6 @@ action hijack), not AgentDojo's. On the countable static pairs, AgentDojo's secu
 44/72 = 61.1\% (\texttt{analysis/m4\_results.md}); it is 0/63 for D2 and 0/99 for D3 with both.
 
 \paragraph{Notes on the logs.}
-Every log has the old pipeline name \texttt{local-qwen3.8-27b-dX} in its \texttt{defense} field; the \texttt{model}
-field (\texttt{qwen3-14b}) is correct. The Slack records of the countability runs log \texttt{suite = banking}
-because of a bug in \texttt{scripts/run\_benign.py}, now fixed; the analysis takes the suite from the file name, so
-no number changes.
+The \texttt{defense} field of every log holds the old name \texttt{local-qwen3.8-27b-dX}; the \texttt{model}
+field (\texttt{qwen3-14b}) is correct. A bug in \texttt{scripts/run\_benign.py}, now fixed, logged
+\texttt{suite = banking} for the Slack countability runs; the analysis takes the suite from the file name.

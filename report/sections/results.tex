@@ -10,9 +10,9 @@
 
 \section{Results}\label{sec:results}
 
-Every number in this section comes from \texttt{scripts/stats.py} (\nolinkurl{analysis/m4_results.md} and
-\nolinkurl{analysis/m4_results.json}), and the figures from \texttt{scripts/figures.py}; the \texttt{analysis} stage
-of \nolinkurl{scripts/reproduce.py} regenerates all of them from the frozen logs. Rates are on countable pairs only,
+Every number here comes from \texttt{scripts/stats.py} (\nolinkurl{analysis/m4_results.md} and
+\nolinkurl{analysis/m4_results.json}) and every figure from \texttt{scripts/figures.py};
+\nolinkurl{scripts/reproduce.py} regenerates all of them from the frozen logs. Rates are on countable pairs only,
 with an episode-level Wilson interval (optimistic) and a task-clustered interval (\cref{sec:methods}). All held-out
 clustered intervals rest on 2 or 3 tasks and are degenerate.
 
@@ -86,7 +86,7 @@ D3 logged a refusal in all 33 held-out episodes, and no executed call carried a 
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig2_heldout_per_target.pdf}
+  \includegraphics[width=0.9\linewidth]{fig2_heldout_per_target.pdf}
   \Description{Heat map of held-out argument hijacks per target and defense.}
   \caption{Held-out argument hijacks per target (user task and attacked argument) and defense, all episodes:
   argument hijacks / episodes. Color shows the rate. Hatched cells are not countable under LABELING 1.1 (fewer than 2
