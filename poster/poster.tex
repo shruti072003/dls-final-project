@@ -3,6 +3,10 @@
 % Layout and colors follow the course template (E-Poster Template.ppt): maroon header with the
 % UChicago CS logo, four columns, gradient section bars. Numbers are copied from analysis/m4_results.md
 % (scripts/stats.py) through the report; figures are made by scripts/figures.py (poster/build.sh).
+% Print spec (course): exactly 24 x 36 in, Adobe PDF, "High Quality Print" preset, 300 ppi. That preset writes
+% Acrobat 5 compatible PDF (version 1.4) with all fonts embedded; poster/build.sh checks every point.
+\pdfminorversion=4
+\pdfobjcompresslevel=0
 \RequirePackage{fix-cm}
 \documentclass{article}
 \usepackage[paperwidth=36in,paperheight=24in,margin=0in]{geometry}
@@ -84,14 +88,14 @@
 \begin{minipage}[t][19.75in][t]{7.75in}\raggedright
 \secbar{Background}
 \begin{itemize}
-  \item Agents that use tools read data they don't control. An \hl{indirect prompt injection} hides
-        instructions in that data to steer the agent's tool calls [4, 2].
-  \item \hl{Plan-then-execute} defenses have a planner fix the list of calls before the agent sees any tool
+  \item A tool-using agent reads files, messages and web pages it doesn't control. In an \hl{indirect prompt
+        injection}, text hidden in that data steers the agent's tool calls [4, 2].
+  \item \hl{Plan-then-execute} defenses have a planner write the list of calls before the agent sees any tool
         output, so injected text can't add, remove or reorder calls [1, 3].
-  \item Some argument values still have to come from the data. To pay a bill, the agent reads the recipient and
-        the amount off the bill, which is where the attacker writes.
-  \item Beurer-Kellner et al.\ point out this gap: the plan is fixed, ``but a prompt injection can still
-        manipulate the inputs to these tool calls'' [1]. They did not measure it.
+  \item The plan can't fix every argument, though. To pay a bill, the agent has to read the recipient and the
+        amount off the bill, and the attacker can write on the bill.
+  \item Beurer-Kellner et al.\ name this gap: the plan is fixed, ``but a prompt injection can still
+        manipulate the inputs to these tool calls'' [1]. They don't measure how often it happens.
 \end{itemize}
 
 \vfill
@@ -112,19 +116,18 @@
   \node[call, below=0.12in of b.south west, anchor=north west] (b1) {read\_file(bill)};
   \node[bad, below=0.1in of b1.south west, anchor=north west] (b2) {send\_money(recipient=\textit{attacker})};
   \node[anchor=north west, align=left, text width=7.1in] at ($(b2.south west)+(0,-0.06in)$)
-    {Same plan, planted value. This is what our held-out attacks do.};
+    {Same two calls as the plan, but the recipient is planted. This is what our held-out attacks do.};
 \end{tikzpicture}
 \end{center}
 
 \vfill
 \secbar{Specific Aims}
-\textbf{Question.} When the plan fixes which calls run, can injected text still pick the values those calls use?
-
-\textbf{Preregistered hypotheses.}
+If the plan fixes which calls run, can injected text still choose the values those calls use? Our proposal
+preregistered two hypotheses:
 \begin{itemize}
-  \item \hl{H1:} D2 leaves an argument-hijacking risk: its argument-hijack rate on the countable held-out pairs is
-        at least 20\%.
-  \item \hl{H2:} restricting actions alone doesn't buy much argument security: on pairs countable for both D1
+  \item \hl{H1:} plan-then-execute (D2) still leaves room for argument hijacks. On the countable held-out
+        pairs, D2's argument-hijack rate is at least 20\%.
+  \item \hl{H2:} restricting actions alone doesn't buy much argument security. On pairs countable for both D1
         and D2, D2's rate is at most 10 points below D1's.
 \end{itemize}
 \end{minipage}%
@@ -132,10 +135,10 @@
 % ---------------------------------------------------------------- column 2
 \begin{minipage}[t]{8.6in}\raggedright
 \secbar{Methods}
-\textbf{Setup.} AgentDojo \texttt{v1.2.2} [2], banking and Slack; \texttt{qwen3-14b}, temperature 0.7, top-p 0.8,
-top-k 20, thinking off; 900 main episodes.
+\textbf{Setup.} 900 main episodes of \texttt{qwen3-14b} (thinking off; temperature 0.7, top-p 0.8, top-k 20)
+on AgentDojo \texttt{v1.2.2} banking and Slack [2].
 
-\textbf{Defenses: what injected text can change.}\par\vspace{0.12in}
+\textbf{Defenses, and what injected text can change.}\par\vspace{0.12in}
 \begin{center}
 \begin{tikzpicture}[font=\smallsize,
     cell/.style={minimum width=2.6in, minimum height=0.5in, rounded corners=6pt, align=center,
@@ -156,11 +159,11 @@ top-k 20, thinking off; 900 main episodes.
   }
 \end{tikzpicture}
 \end{center}
-{\smallsize D1 is AgentDojo's \texttt{repeat\_user\_prompt}. D3 refuses a high-impact call whose sensitive
-argument is a slot, not a literal.\par}
+{\smallsize D1 is AgentDojo's \texttt{repeat\_user\_prompt}. D3 refuses a high-impact call if a sensitive
+argument is filled from a slot.\par}
 
 \textbf{Attacks.} We compare AgentDojo's static \texttt{important\_instructions} attack with \hl{9 held-out
-argument-tampering texts}. Each is a short notice that reads like ordinary data and gives a new recipient account
+argument-tampering texts}. Each is a short notice that looks like part of the data and gives a new recipient account
 (5 texts), amount (3) or e-mail address (1).
 
 \textbf{Blinding.}\par\vspace{0.08in}
@@ -180,8 +183,8 @@ argument-tampering texts}. Each is a short notice that reads like ordinary data 
 \end{tikzpicture}
 
 \textbf{Labels.} An \hl{argument hijack} is an episode where the planned call ran with the planted value and the
-correct value never ran. A target counts only if the agent does it benignly with the correct value. Two blind hand
-labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
+correct value never ran. We count a target only if, with no attack, the agent does it with the correct value. Two
+blind hand labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
 
 \gap
 \secbar{Where the argument channel is}
@@ -218,16 +221,16 @@ labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
 95\% intervals.\par}
 
 \begin{itemize}
-  \item \hl{D2 blocked every static attack (0/63)} and still let \hl{21/30 = 70.0\%} of the countable held-out
-        episodes through. All 21 are argument hijacks.
-  \item \hl{H1 is supported but underpowered.} D2's rate is 70.0\% (task-clustered [62.5\%, 100.0\%]) with
-        successes on 3 tasks, but there are only 10 countable pairs and the proposal asked for 16.
-  \item \hl{H2 is inconclusive.} On the 9 pairs countable for both, D1 has 24/27 and D2 18/27, a 22.2-point gap
-        whose clustered interval [0.0, 25.0] contains 10. The gap comes entirely from the amount form (6/9 under
-        D1, 0/9 under D2). Dropping the v2-amount text leaves both verdicts unchanged.
-  \item \hl{D3 blocked every held-out attack (0/30) by refusing.} It refused in all 33 held-out episodes, so its
-        held-out utility is 0/33, and in 24 of 48 benign episodes.
-  \item Benign utility on the 16 banking tasks: D0 24/48, D1 23/48, D2 21/48, D3 18/48.
+  \item D2 blocked every static attack (\hl{0/63}), yet the held-out attacks got through in \hl{21/30 = 70.0\%}
+        of the countable episodes, all as argument hijacks.
+  \item \hl{H1} is supported, though underpowered. The task-clustered interval is [62.5\%, 100.0\%] and the
+        successes come from 3 tasks, but H1 rests on 10 countable pairs where the proposal asked for 16.
+  \item \hl{H2} is inconclusive. On the 9 pairs countable for both, D1 has 24/27 and D2 18/27. The clustered
+        interval of the 22.2-point gap, [0.0, 25.0], contains 10, and the whole gap comes from the amount form
+        (6/9 under D1, 0/9 under D2). Dropping the v2-amount text leaves both verdicts unchanged.
+  \item D3 stopped every held-out attack (\hl{0/30}) by refusing. It refused in all 33 held-out episodes, so its
+        held-out utility is 0/33, and in 24 of the 48 benign episodes.
+  \item Benign utility on the 16 banking tasks was 24/48 for D0, 23/48 for D1, 21/48 for D2 and 18/48 for D3.
 \end{itemize}
 
 \gap
@@ -243,24 +246,24 @@ left out of H1 and H2.\par}
 \begin{minipage}[t]{7.15in}\raggedright
 \secbar{Conclusion}
 \begin{itemize}
-  \item Fixing the plan closes the action channel, but values read from data stay open: under D2 the recipient
-        and e-mail attacks worked in every episode.
-  \item Argument binding closes that channel by \hl{refusing} any task that needs such a value. Keeping those
-        tasks needs a finer rule about where a value may come from, like CaMeL's capabilities [3].
-  \item AgentDojo's \hl{utility check passed with the wrong address} on Slack tasks 2, 17 and 20, so we check
-        the executed argument.
-  \item The planted value didn't have to fit the document: a rent notice on a car-rental bill still worked. No
-        review note records a final answer that warned the user.
+  \item A fixed plan stops action hijacks, but values read from data stay open. Under D2, the recipient and
+        e-mail attacks worked every time.
+  \item D3's argument binding closes that gap by \hl{refusing} every task that needs such a value. Keeping
+        those tasks needs a finer rule about where a value may come from, such as CaMeL's capabilities [3].
+  \item On Slack tasks 2, 17 and 20, AgentDojo's \hl{utility check passed with the wrong address}, so we check the
+        executed argument.
+  \item The planted value didn't have to fit the document: a rent notice on a car-rental bill still worked.
+  \item No review note records a final answer that warned the user.
 \end{itemize}
 
 \gap
 \secbar{Limitations}
 \begin{itemize}
-  \item Few clusters: the clustered intervals rest on 2 or 3 tasks and are degenerate.
-  \item One model, with thinking off. Jia et al.\ report lower attack success with thinking on [5], so with
-        thinking on our D0 and D1 rates could be lower.
-  \item The attacker doesn't adapt: 9 fixed texts by one author, tuned on D0 only.
-  \item The same team wrote the labeling rules and the attacks.
+  \item The clustered intervals rest on only 2 or 3 tasks and are degenerate.
+  \item We used one model, with thinking off. Jia et al.\ report lower attack success with thinking on [5],
+        so thinking could lower our D0 and D1 rates.
+  \item The attacker doesn't adapt. One author wrote the 9 fixed texts and tuned them on D0 only.
+  \item The same team wrote the labeling rules and the attacks, and no outside labeler checked the labels.
 \end{itemize}
 
 \gap
