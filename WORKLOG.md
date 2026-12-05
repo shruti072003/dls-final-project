@@ -2113,6 +2113,18 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Verified by: build with no warnings; 8 pages including references.
 - Open: Aman's notes on the poster timeline and the Attacks/Labels lines; no PR yet.
 
+### W114 - 2026-12-05 - Report and poster: Aman's last notes
+- Who: Shruti
+- Branch / commit: report on shruti/report-editing (on top of W113); poster on shruti/poster (`68f93ab`).
+- Files: report/sections/threat_model.tex (Figure 1 caption), poster/poster.tex, WORKLOG.md.
+- What: Figure 1 caption ends "this is what our held-out attacks do" (the static attacks are measured too, and
+  most D0 static successes are action hijacks). Poster: the same wording under the argument-hijack trace; the
+  last Conclusion bullet now says that no review note records a final answer that warned the user; the timeline
+  says "developed against D0 only"; Methods text is tighter and column 1's spare space sits between its sections.
+- Verified by: report 8 pages with no warnings; poster one page, 36 x 24 in, fonts embedded, images 392/433 ppi.
+- Open: Aman has no more notes on either document. PRs for both branches when Shruti approves; who uploads the
+  poster (LastNameFirstName_24x36.pdf, due 2026-12-07 11:59 pm).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
