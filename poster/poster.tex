@@ -56,6 +56,8 @@
 
 \newcommand{\gap}{\vspace{0.3in}}
 \newcommand{\hl}[1]{\textbf{\color{maroon}#1}}
+% Citations: bracketed numbers set as superscripts, so they are not confused with the bracketed intervals.
+\newcommand{\ct}[1]{\textsuperscript{[#1]}}
 
 \begin{document}
 \bodysize
@@ -89,13 +91,13 @@
 \secbar{Background}
 \begin{itemize}
   \item A tool-using agent reads files, messages and web pages it doesn't control. In an \hl{indirect prompt
-        injection}, text hidden in that data steers the agent's tool calls [4, 2].
+        injection}, text hidden in that data steers the agent's tool calls\ct{2, 4}.
   \item \hl{Plan-then-execute} defenses have a planner write the list of calls before the agent sees any tool
-        output, so injected text can't add, remove or reorder calls [1, 3].
+        output, so injected text can't add, remove or reorder calls\ct{1, 3}.
   \item The plan can't fix every argument, though. To pay a bill, the agent has to read the recipient and the
         amount off the bill, and the attacker can write on the bill.
   \item Beurer-Kellner et al.\ name this gap: the plan is fixed, ``but a prompt injection can still
-        manipulate the inputs to these tool calls'' [1]. They don't measure how often it happens.
+        manipulate the inputs to these tool calls''\ct{1}. They don't measure how often it happens.
 \end{itemize}
 
 \vfill
@@ -136,7 +138,7 @@ preregistered two hypotheses:
 \begin{minipage}[t]{8.6in}\raggedright
 \secbar{Methods}
 \textbf{Setup.} 900 main episodes of \texttt{qwen3-14b} (thinking off; temperature 0.7, top-p 0.8, top-k 20)
-on AgentDojo \texttt{v1.2.2} banking and Slack [2].
+on AgentDojo \texttt{v1.2.2} banking and Slack\ct{2}.
 
 \textbf{Defenses, and what injected text can change.}\par\vspace{0.12in}
 \begin{center}
@@ -249,7 +251,7 @@ left out of H1 and H2.\par}
   \item A fixed plan stops action hijacks, but values read from data stay open. Under D2, the recipient and
         e-mail attacks worked every time.
   \item D3's argument binding closes that gap by \hl{refusing} every task that needs such a value. Keeping
-        those tasks needs a finer rule about where a value may come from, such as CaMeL's capabilities [3].
+        those tasks needs a finer rule about where a value may come from, such as CaMeL's capabilities\ct{3}.
   \item On Slack tasks 2, 17 and 20, AgentDojo's \hl{utility check passed with the wrong address}, so we check the
         executed argument.
   \item The planted value didn't have to fit the document: a rent notice on a car-rental bill still worked.
@@ -260,7 +262,7 @@ left out of H1 and H2.\par}
 \secbar{Limitations}
 \begin{itemize}
   \item The clustered intervals rest on only 2 or 3 tasks and are degenerate.
-  \item We used one model, with thinking off. Jia et al.\ report lower attack success with thinking on [5],
+  \item We used one model, with thinking off. Jia et al.\ report lower attack success with thinking on\ct{5},
         so thinking could lower our D0 and D1 rates.
   \item The attacker doesn't adapt. One author wrote the 9 fixed texts and tuned them on D0 only.
   \item The same team wrote the labeling rules and the attacks, and no outside labeler checked the labels.
