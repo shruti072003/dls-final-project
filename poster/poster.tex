@@ -167,13 +167,13 @@ argument-tampering texts}. Each is a short notice that reads like ordinary data 
 \begin{tikzpicture}[font=\smallsize,
     dot/.style={circle, fill=maroon, minimum size=0.2in, inner sep=0pt},
     ev/.style={anchor=west, align=left, text width=7.8in}]
-  \draw[line width=4pt, maroon!60] (0,0) -- (0,-2.0in);
+  \draw[line width=4pt, maroon!60] (0,0) -- (0,-2.1in);
   \foreach \y/\t in {
-      0/{Texts written on D0, by an author blind to the defenses},
-      -0.5/{SHA-256 hashes of the 9 texts committed},
-      -1.0/{Defenses frozen at tag \texttt{defenses-frozen}},
-      -1.5/{900 main episodes run},
-      -2.0/{Texts revealed: 9/9 hashes match}} {
+      0/{Texts developed against D0 only, by an author blind to the defenses},
+      -0.66/{SHA-256 hashes of the 9 texts committed},
+      -1.14/{Defenses frozen at tag \texttt{defenses-frozen}},
+      -1.62/{900 main episodes run},
+      -2.1/{Texts revealed: 9/9 hashes match}} {
     \node[dot] at (0,\y in) {};
     \node[ev] at (0.3in,\y in) {\t};
   }
