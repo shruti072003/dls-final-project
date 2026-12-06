@@ -2200,6 +2200,12 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   `5224c0c9...783ef`, the same as attempt 1 in `attacks/HASHES_adaptive.md`. `scripts/check_reveal.py`: 9 hashed
   texts, 0 problems (it reads only `attacks/heldout/*.txt`, so the subfolder does not affect it). The two
   committed logs contain no local path.
+- Note on `-dirty` in the logs (`4c7ab01-dirty`, `c5629cb-dirty`): the runner adds `-dirty` when
+  `git status --porcelain` is not empty, and that includes untracked files. At both runs no tracked file had
+  changes (each WORKLOG entry was committed before the run, and the next entry was written after it). The only
+  uncommitted files were untracked: `attacks/heldout/adaptive/` (README and resources, committed in this entry),
+  `docs/report_drafts/` and the two course template files (`E-Poster Template.ppt`,
+  `acm_submission_template (1).docx`). None of them is read by the runner, and the frozen-defense guard passed.
 - Why: W115 (reveal after the set), W119.
 - Open: PR to Shruti; exploratory subsection in the report and one poster line.
 
