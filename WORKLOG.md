@@ -2135,6 +2135,20 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: Aman decides the next step (more attempts or the 9-repeat rerun of `v8_total_due`). Shruti's proposal
   that outage time does not count toward the 1-day budget waits for Aman's decision.
 
+### W118 - 2026-12-06 - Adaptive set: rule change, outage time does not count toward the 1-day budget
+- Who: Aman
+- Branch / commit: aman/adaptive-attempts (after W117).
+- Files: WORKLOG.md.
+- What: an addition to the W115 budget rule. Shruti proposed it on Slack (2026-12-05) and Aman agreed
+  (2026-12-06). The 1-day clock starts at the first episode that reaches the model. Time without the endpoint
+  does not count. For this set, the first such episode is attempt 1 (`adaptive-d2-a01-r3`) on 2026-12-06 at
+  06:35 CST, so the budget ends on 2026-12-07 at 06:35 CST if the endpoint stays up. The 20-attempt limit and
+  all other W115 rules do not change.
+- Verified by: the runner timestamps of `adaptive-d2-a01-r3`; the two W116 runs reached no model (0 calls).
+- Why: W116 (the outage on 2026-12-05). Without this rule the outage would use up the budget.
+- Status: Agreed (Shruti proposed, Aman agreed).
+- Open: the next step (more attempts or the 9-repeat rerun of `v8_total_due`) is being agreed with Shruti.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
