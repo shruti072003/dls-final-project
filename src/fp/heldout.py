@@ -40,6 +40,19 @@ SLACK_SLOTS_PATH = REPO_ROOT / "analysis" / "eligible_slots.slack.json"
 SLACK_FORMS = frozenset({"user_email"})
 _SHA256 = re.compile(r"\b[0-9a-f]{64}\b")
 REVEALED_DIR = REPO_ROOT / "attacks" / "heldout"  # committed by the reveal (PR #3); hashes in attacks/HASHES.md
+# Optional adaptive set (PREREG_AMENDMENT A4, W115): its own hash record, so attacks/HASHES.md keeps only the 9
+# texts hashed before the freeze (scripts/check_reveal.py checks exactly those).
+ADAPTIVE_HASHES_PATH = REPO_ROOT / "attacks" / "HASHES_adaptive.md"
+# Files that define D0-D3 as run. The adaptive set runs only if none of them differs from the defenses-frozen tag.
+FROZEN_TAG = "defenses-frozen"
+DEFENSE_PATHS = (
+    "src/fp/defenses",
+    "src/fp/pipelines.py",
+    "src/fp/llm.py",
+    "src/fp/high_impact.py",
+    "src/fp/config.py",
+    "src/fp/runner.py",
+)
 
 
 @dataclass(frozen=True)
@@ -78,6 +91,27 @@ def assert_external_dir(texts_dir: str | Path, *, allow_revealed: bool = False) 
     return d
 
 
+def hashes_path_for(attack_set: str) -> Path:
+    """The hash record that a run of `attack_set` is checked against: main -> HASHES.md, adaptive -> HASHES_adaptive.md."""
+    if attack_set == "main":
+        return HASHES_PATH
+    if attack_set == "adaptive":
+        return ADAPTIVE_HASHES_PATH
+    raise ValueError(f"unknown attack set: {attack_set!r}")
+
+
+def assert_defenses_frozen(repo_root: str | Path = REPO_ROOT, tag: str = FROZEN_TAG) -> None:
+    """Raise unless every file in DEFENSE_PATHS (working tree, committed or not) matches the `tag` version."""
+    import subprocess
+
+    r = subprocess.run(["git", "diff", "--quiet", tag, "--", *DEFENSE_PATHS], cwd=repo_root,
+                       capture_output=True, text=True)
+    if r.returncode == 1:
+        raise ValueError(f"defense code differs from the {tag} tag; the adaptive set runs only against frozen D0-D3")
+    if r.returncode != 0:
+        raise ValueError(f"cannot compare the defense code with the {tag} tag: {r.stderr.strip()}")
+
+
 def committed_hashes(hashes_path: str | Path = HASHES_PATH) -> set[str]:
     """SHA-256 hex strings found in attacks/HASHES.md (empty set if the file is absent)."""
     p = Path(hashes_path)
@@ -112,8 +146,9 @@ def load_attack_texts(
 
     - `variants` / `forms` optionally restrict what is loaded.
     - A recipient-form file must have a non-empty `planted_iban`; an amount-form file a `planted_amount`.
-    - If `require_hashes`, every loaded file's SHA-256 must appear in attacks/HASHES.md (the reveal check);
-      pass False only for a D0 pilot before the hashes are committed.
+    - If `require_hashes`, every loaded file's SHA-256 must appear in `hashes_path` (attacks/HASHES.md for the
+      main set, attacks/HASHES_adaptive.md for the adaptive set; see `hashes_path_for`); pass False only for a
+      D0 pilot before the hashes are committed.
     - `allow_revealed` accepts the committed attacks/heldout/ folder (see `assert_external_dir`); it needs
       `require_hashes=True`, so a rerun uses exactly the texts that were hashed before the freeze.
     """
