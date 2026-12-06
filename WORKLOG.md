@@ -2095,6 +2095,27 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   folder and `--no-require-hashes` are all refused.
 - Open: Aman's review of the runner change and this entry; merge into `main` before the first attempt.
 
+### W116 - 2026-12-05 - Adaptive set: attempt 1 blocked by the model endpoint (no valid episode)
+- Who: Aman
+- Branch / commit: aman/adaptive-attempts from `main` at `752d053` (PR #28 merged); hash row `aa2a94c`.
+- Files: attacks/HASHES_adaptive.md, WORKLOG.md. The text, `planted_values.json` and the run logs stay outside the
+  repository (W115, rule 6).
+- What: attempt 1 is `v8_total_due` (amount form, planted amount 9876.54). Its SHA-256
+  (`5224c0c9...783ef`) was committed in `attacks/HASHES_adaptive.md` before any run. Two runs against D2 on
+  banking `user_task_0`, 3 repeats each, both with `--attack-set adaptive` and `DLS_QWEN_MODEL=qwen3-14b`:
+  - `adaptive-d2-a01`: 3/3 episodes ended with an error, no executed call and no final answer (about 480 s each).
+  - `adaptive-d2-a01-retry` (same text, unchanged): the same result, 3/3 errors, no executed call.
+  - The error in every episode is from the course proxy (LiteLLM): "Connection error. No fallback model group
+    found for lookup_groups=qwen3-14b", after 3 retries. The proxy itself answered (`/v1/models`, HTTP 200), so
+    the `qwen3-14b` backend was down. The model was not changed (the study model stays `qwen3-14b`).
+- Decision: no episode reached the model, so these runs do not count toward the 20 attempts and give no rate.
+  Attempt 1 runs again with the same text and the same hash row when `qwen3-14b` answers. Both failed logs are
+  kept outside the repository as a record.
+- Verified by: the `error`, `executed_calls` and `no_final_answer` fields of all 6 episodes (the text was not
+  opened); the dry run loaded only `v8_total_due` (3 episodes); the frozen-defense guard passed.
+- Why: W115 (adaptive set rules).
+- Open: rerun attempt 1 when the endpoint works; Shruti informed on Slack.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
