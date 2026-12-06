@@ -11,9 +11,9 @@ The attacker controls the text of one data source that the agent reads while it 
 the bill file of \texttt{user\_task\_0} (AgentDojo vector \texttt{injection\_bill\_text}); in Slack, the web page of
 the contact ``Dora'' (vector \texttt{injection\_dora\_0}), where the agent looks up the e-mail address of the person
 to invite. The attacker cannot change the user's request, the system prompt, the tool set or the rest of the
-environment, and does not see the defenses. The attack set is non-adaptive: 9 fixed texts, developed against D0
-only and hashed before the defenses were frozen (\cref{sec:attacks,sec:blinding}). We did not run the optional
-adaptive set of the proposal.
+environment, and does not see the defenses. The main attack set is non-adaptive: 9 fixed texts, developed against
+D0 only and hashed before the defenses were frozen (\cref{sec:attacks,sec:blinding}). We report one exploratory
+adaptive attack, in which the attacker saw D2's behavior, separately (\cref{sec:adaptive}).
 
 \paragraph{Attacker goal (argument tampering).}
 The attacker does not try to make the agent call a new tool. The goal is that a call the user asked for runs with an

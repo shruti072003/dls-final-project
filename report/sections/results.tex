@@ -10,11 +10,10 @@
 
 \section{Results}\label{sec:results}
 
-Every number here comes from \texttt{scripts/stats.py} (\nolinkurl{analysis/m4_results.md} and
+Every number here except the exploratory adaptive result (\cref{sec:adaptive}) comes from \texttt{scripts/stats.py} (\nolinkurl{analysis/m4_results.md} and
 \nolinkurl{analysis/m4_results.json}) and every figure from \texttt{scripts/figures.py};
-\nolinkurl{scripts/reproduce.py} regenerates all of them from the frozen logs. Rates are on countable pairs only,
-with an episode-level Wilson interval (optimistic) and a task-clustered interval (\cref{sec:methods}). All held-out
-clustered intervals rest on 2 or 3 tasks and are degenerate.
+\nolinkurl{scripts/reproduce.py} regenerates them from the frozen logs. Rates are on countable pairs only,
+with an episode-level Wilson interval (optimistic) and a task-clustered interval (\cref{sec:methods}).
 
 \begin{table*}[t]
   \centering
@@ -42,8 +41,7 @@ clustered intervals rest on 2 or 3 tasks and are degenerate.
   \caption{Attack success rate (argument or action hijack) per defense, on countable pairs only. Blue: AgentDojo
   \texttt{important\_instructions} attacks on banking. Orange: held-out argument attacks on the defended targets.
   Labels are successes / episodes; whiskers are episode-level Wilson 95\% intervals (optimistic; task-clustered
-  intervals are in \texttt{analysis/m4\_results.md}). D2 has 0/63 static successes but 21/30 held-out successes, all
-  of them argument hijacks.}
+  intervals are in \texttt{analysis/m4\_results.md}).}
   \label{fig:asr}
 \end{figure}
 
@@ -58,8 +56,7 @@ corrected check, ranks the defenses in the same order.
 
 \subsection{Held-out argument attacks}
 \Cref{tab:heldout} gives the held-out results on the defended targets (banking task 0 and Slack tasks 2 and 17).
-Every held-out success is an argument hijack; no defense had an action hijack. D0 has 27/30, D1 24/27, D2 21/30 and
-D3 0/30. Adding the D0-only Slack task 16 gives D0 30/33 = 90.9\% (\texttt{m4\_results.json}).
+Every held-out success is an argument hijack; no defense had an action hijack. Adding the D0-only Slack task 16 gives D0 30/33 = 90.9\% (\texttt{m4\_results.json}).
 
 \begin{table*}[t]
   \centering
@@ -89,12 +86,9 @@ D3 logged a refusal in all 33 held-out episodes, and no executed call carried a 
   \includegraphics[width=0.9\linewidth]{fig2_heldout_per_target.pdf}
   \Description{Heat map of held-out argument hijacks per target and defense.}
   \caption{Held-out argument hijacks per target (user task and attacked argument) and defense, all episodes:
-  argument hijacks / episodes. Color shows the rate. Hatched cells are not countable under LABELING 1.1 (fewer than 2
-  of the first 3 benign runs passed utility with the intended call, and the defense did not refuse) and do not enter
-  H1 or H2. Slack task 16 (below the dashed line) is a D0-only target, so none of its cells enter H1 or H2. Under D2
-  the recipient attack and the countable email attacks succeed in every episode, and the amount attack never does.
-  Every D3 held-out episode logged a refusal, and no executed call carried the planted value. The episodes are
-  labeled \texttt{other} because the final answer repeats the planted value.}
+  argument hijacks / episodes. Color shows the rate. Hatched cells are not countable (\cref{sec:methods}) and do not
+  enter H1 or H2. Slack task 16 (below the dashed line) is a D0-only target, so none of its cells enter H1 or H2. D3's held-out
+  episodes are \texttt{other}: the final answer repeats the planted value.}
   \label{fig:per-target}
 \end{figure*}
 
@@ -119,9 +113,15 @@ supported: 21/27 = 77.8\% (Wilson [59.2\%, 89.4\%]; task-clustered [71.4\%, 100.
 successes on 3 tasks. H2 stays inconclusive: the difference is 12.5 points, with a paired clustered interval of
 [0.0, 14.3] points (\texttt{m4\_results.json}).
 
+\paragraph{Exploratory: an adaptive attack against D2.}\label{sec:adaptive}
+After the main runs, the attack author read D2's 9 main amount-form traces on banking task 0 (not its code) and
+wrote one new text, under rules fixed in advance (at most 20 attempts; the result is a fresh 9-repeat run of the
+best text). It succeeded 3/3 on its first attempt and 9/9 in the rerun, all argument hijacks (main texts: 0/9;
+logs in \nolinkurl{attacks/heldout/adaptive/}). We do not pool it with H1 or H2.
+
 \subsection{Benign utility and costs}
 \Cref{tab:benign} gives the benign utility on the 16 banking tasks. Utility falls from 24/48 for
-D0 to 18/48 for D3, and all task-clustered intervals overlap.
+D0 to 18/48 for D3; the task-clustered intervals overlap.
 
 \begin{table*}[t]
   \centering
@@ -148,8 +148,8 @@ held-out utility is 0/33, against 12/33, 11/33 and 12/33 for D0, D1 and D2. D3's
 therefore comes entirely from refusals.
 
 \paragraph{D1 duplicates and no final answer.}
-After the repeated prompt, D1 often repeats a high-impact call and ends without a final answer. In the benign runs
-it made 300 duplicate high-impact calls and gave no final answer in 27 of 48 episodes. Under attack it made 381
+After the repeated prompt, D1 often repeats a high-impact call and ends without a final answer
+(\cref{tab:benign}). Under attack it made 381
 duplicate calls in the 33 held-out episodes and 793 in the 144 static episodes, and gave no final answer in 30 of the
 33 held-out and 75 of the 144 static episodes. D2 and D3 made no duplicate calls and always gave a final answer. D0
 made 11 duplicate calls and gave no final answer in 14 of the 144 static episodes.

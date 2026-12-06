@@ -2125,6 +2125,36 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: Aman has no more notes on either document. PRs for both branches when Shruti approves; who uploads the
   poster (LastNameFirstName_24x36.pdf, due 2026-12-07 11:59 pm).
 
+### W121 - 2026-12-06 - Report and poster: the exploratory adaptive result (draft, for Aman's review)
+- Who: Shruti
+- Branch / commit: shruti/report-editing (report), shruti/poster (poster).
+- Files: report/sections/results.tex, report/sections/discussion.tex, report/sections/threat_model.tex,
+  poster/poster.tex, WORKLOG.md.
+- What: the adaptive set (W115-W120 on `main`, PR #28 and #29) goes into the report and the poster, as
+  exploratory and never pooled with H1 or H2.
+  - results.tex: new paragraph "Exploratory: an adaptive attack against D2" (`sec:adaptive`), placed after the
+    H2 sensitivity check. The first sentence of the section now says that the adaptive result does not come
+    from `scripts/stats.py`.
+  - discussion.tex: the amount-form paragraph says that one adaptive text succeeded 9/9 on the same task, so D2's
+    0/9 shows that the main texts failed, not that D2 protects amounts. The attacker limitation no longer says
+    that we did not run the adaptive set, and points to `sec:adaptive`.
+  - threat_model.tex (Aman's file): "The attack set is non-adaptive" is now "The main attack set is
+    non-adaptive", and the sentence "We did not run the optional adaptive set" is replaced by a pointer to the
+    exploratory result.
+  - To keep the report at 8 pages, five passages in results.tex that repeat a table or figure were cut. No
+    number changes.
+    - The held-out totals per defense (they are in Table 5).
+    - The last sentence of the Figure 3 caption (it is in the text).
+    - Two sentences of the Figure 4 caption (in the text), and its countability definition (it is in Section 4).
+    - The D1 benign duplicate counts (they are in Table 6).
+    - "All held-out clustered intervals ... are degenerate" (it is in the tables and the limitations).
+  - poster.tex: the Limitations bullet on the non-adaptive attacker gets the adaptive result.
+- Numbers: 3/3, 9/9, 1 of 20 attempts and 0/9 come from W117 and W119 (the run logs on `main` in
+  attacks/heldout/adaptive/runs/), not from scripts/stats.py.
+- Verified by: the report builds as 8 pages, with no overfull boxes, undefined references or font warnings. The
+  poster build passes poster/build.sh (print spec: OK).
+- Open: Aman's review, in particular of his file threat_model.tex and of his part of discussion.tex.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the

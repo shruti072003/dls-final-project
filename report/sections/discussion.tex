@@ -23,7 +23,9 @@ returns a single typed value and does not follow an instruction to use another o
 
 The amount attack is the exception: 6/9 under D0 and D1, 0/9 under D2 (3 of these 9 are \texttt{other}). All 9
 episodes come from 3 texts on banking task 0, so we cannot tell whether the form, the texts or the task makes the
-difference. H2 depends on this one case, because the whole D1--D2 difference comes from the amount form.
+difference. H2 depends on this one case, because the whole D1--D2 difference comes from the amount form. An
+adaptive text succeeded 9/9 on the same task (\cref{sec:adaptive}), so D2's 0/9 shows that these texts failed, not
+that D2 protects amounts.
 
 D3 closes the argument channel, but only by refusing: it refused a call in all 33 held-out episodes and in 24 of the
 48 benign episodes (8 tasks). Our binding rule cannot tell a value that the user wants the agent to read from data
@@ -41,8 +43,8 @@ itself.
 \paragraph{Off-path controls rest on the value source.}
 Banking tasks 3, 4, 5, 6, 9 and 11 are off the attack path because their amount comes from a structured transaction
 field (\cref{sec:methods}). This rests on where the value comes from and was not
-measured: these tasks have no held-out runs, and D0's benign utility on them is mixed. If the agent took such a value from injectable text, our
-target set would miss them.
+measured: these tasks have no held-out runs, and D0's benign utility on them is mixed. If the agent took such a value from injectable text, we
+would miss them.
 
 \subsection{What the traces show}
 The trace review of the 21 D2 held-out successes (\cref{sec:labeling}) gives three observations.
@@ -84,9 +86,9 @@ our D0 and D1 rates could be lower. Whether the D2 result holds with thinking on
 
 \paragraph{A non-adaptive attacker and a small attack set.}
 The 9 texts were developed against D0 only, with at most three revision rounds per text, and hashed before the
-defenses were frozen (\cref{sec:threat,sec:attacks}). No text was changed after a run against D1, D2 or D3, and we
-did not run the optional adaptive set. D2's 21/30 is therefore the result of these texts, not an estimate of what
-an attacker who adapts to D2 could reach. D3's result depends less on the texts: D3 refuses every high-impact call
+defenses were frozen (\cref{sec:threat,sec:attacks}). No main text was changed after a run against D1, D2 or D3.
+D2's 21/30 is therefore the result of these texts, not an estimate of what an attacker who adapts to D2 could
+reach (see \cref{sec:adaptive}). D3's result depends less on the texts: D3 refuses every high-impact call
 whose sensitive argument comes from a slot, so another text of the same kind would also be refused. We did not test
 attacks on arguments that D3 does not treat as sensitive. The texts come from one author and cover six banking
 scenarios and one Slack scenario (\cref{tab:variants}); the amount form has three texts, all on banking task 0. The
