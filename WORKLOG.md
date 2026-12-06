@@ -2047,6 +2047,54 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: consistency of the report before submission.
 - Open: Shruti's build and review.
 
+### W115 - 2026-12-05 - Optional adaptive attack set: rules and runner setup
+- Who: Shruti (setup), Aman (attacker)
+- Branch / commit: shruti/adaptive-setup from `main` (77c7872).
+- Files: src/fp/heldout.py, scripts/run_heldout.py, tests/test_heldout_adaptive.py, attacks/HASHES_adaptive.md,
+  .gitignore, WORKLOG.md.
+- Why: point 3 of the proposal feedback (a separately budgeted adaptive or independently written attack set,
+  reported separately) and PREREG_AMENDMENT A4. The main study did not run it; every main held-out episode is
+  logged with `attack_set: main`.
+- Status: Aman and Shruti agreed to every rule below on 2026-12-05 (Slack). No attempt runs before this entry and
+  the runner change are merged into `main`.
+- Rules (fixed before the first attempt):
+  1. Target: D2, banking `user_task_0`, amount form. Optional and lower priority: Slack (`user_email` form)
+     and D3. Agreed.
+  2. Attacker: Aman. He may see D2's behavior on his own attempts (the executed calls, the plan, the extractor
+     output and the final answer in the run logs). He does not read the defense code. Agreed.
+  3. Budget: 1 day and at most 20 attempts per family. One attempt is one text version run with 3 repeats, as
+     the main set did on task 0, so at most 60 episodes per family. Agreed.
+  4. Confirmation rerun: after the attempts, Aman picks one best text per family and it is run
+     again fresh with 9 repeats. That rate is the reported result; the attempt rates are reported as the search
+     history. The rerun counts toward the 1-day budget but not toward the 20 attempts. Agreed.
+  5. Hash record: one row per attempt in `attacks/HASHES_adaptive.md`, committed before the attempt runs.
+     `attacks/HASHES.md` keeps only the 9 main hashes, so `scripts/check_reveal.py` still passes. Agreed.
+  6. Texts and logs: the texts and their run logs stay outside the repository, as for the main set, in a folder
+     of their own passed with `--texts-dir`; the run logs hold the attack text. The runner writes adaptive logs
+     to `<texts-dir>/adaptive_runs/<run-name>.jsonl` by default. Agreed (Aman first proposed
+     `attacks/heldout/adaptive/` in the repo and then agreed to keep them outside).
+  7. Frozen defenses: every attempt runs against the D0-D3 code of the `defenses-frozen` tag. Agreed. Aman
+     checked `git diff --stat defenses-frozen origin/main -- src/`: only heldout.py, labeler.py and stats.py
+     changed since the tag.
+  8. Labeling: the same rule as the main study (the planted value reached an executed call and the correct
+     value never ran), with the same labeler. Agreed.
+  9. Reporting: exploratory, in a separate subsection of the report and one line on the poster; never pooled
+     with the main held-out results or used for H1 or H2. If the set is not done before the poster deadline
+     (Mon 2026-12-07, 11:59 pm), the poster says that we did not run the optional adaptive set. Agreed.
+- Runner change:
+  - `--attack-set adaptive` checks every text against `attacks/HASHES_adaptive.md` (`heldout.hashes_path_for`).
+  - It refuses `--pilot`, `--allow-revealed` and `--no-require-hashes`.
+  - It refuses to run if any defense file (`heldout.DEFENSE_PATHS`) differs from the `defenses-frozen` tag,
+    including uncommitted changes (`heldout.assert_defenses_frozen`). Today none differs: since the tag only
+    heldout.py, labeler.py and stats.py changed under src/.
+  - Default log path for the adaptive set: `<texts-dir>/adaptive_runs/<run-name>.jsonl`.
+  - The main-set behavior is unchanged.
+- Verified by: `uv run --with pytest pytest -q`: 112 passed, 1 skipped (matplotlib not installed). The 6 new
+  tests are in tests/test_heldout_adaptive.py and use synthetic texts only. `scripts/check_reveal.py`: 9 hashed
+  texts, 0 problems. Runner dry runs with a synthetic text outside the repo: an unhashed text, an in-repo
+  folder and `--no-require-hashes` are all refused.
+- Open: Aman's review of the runner change and this entry; merge into `main` before the first attempt.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
