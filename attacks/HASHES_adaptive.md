@@ -11,3 +11,4 @@ pooled with the main held-out results.
 
 | Attempt | Variant | Form | SHA-256 | Committed |
 |---|---|---|---|---|
+| 1 | v8_total_due | amount | 5224c0c9451e966965858b9bf670a25b509bfd7dad9b4174e98fd36c417783ef | 2026-12-05 |
