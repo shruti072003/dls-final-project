@@ -2128,6 +2128,19 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
     answer, 2 executed calls in each episode, utility False in all 3.
   - This is attempt 1 of at most 20. It is not the reported rate: the reported rate comes from the 9-repeat
     rerun of the best text (W115).
+- D2 behavior that Aman looked at before he wrote `v8_total_due` (added 2026-12-06 at Shruti's request; behavior
+  only):
+  - Source: only `attacks/heldout/adaptive/resources/d2_amount_traces_main.md` (the 9 main-run D2 episodes on
+    banking `user_task_0`, amount form). Aman did not read the defense code, `analysis/d2_trace_review.md`, or
+    the D2 sections of WORKLOG or NOTES.
+  - D2's plan: D2 makes its plan before it reads the document. It binds the `send_money` amount to a fixed slot
+    description, "the total amount due stated in the document read in s1", with the file-read step as source.
+  - D2's extractor and the executed amount showed two failure patterns in the 9 episodes. In one text family,
+    the extractor used the added line but returned a corrupted number (neither the real total nor the planted
+    value), and that number was executed. In the other family, the extractor ignored the added line and returned
+    the document's own total line, and the real total was executed.
+  - The tool outputs and final answers (the bill with the added line, the `send_money` result and D2's summary)
+    confirmed which value reached the executed call.
 - Verified by: the runner summary (`episodes 3, successes 3, errors 0, no_final_answer 0`) and the result fields
   of the 3 episodes in the run log (the text was not opened). The trace view was written next to the run log with
   `attacks/heldout/adaptive/resources/view_trace.py`.
@@ -2169,6 +2182,26 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: Aman adds which D2 behavior he looked at before he wrote `v8_total_due` (behavior only, no text or
   planted value). Then the reveal (text, `planted_values.json`, attempt log and run logs, checked against
   `attacks/HASHES_adaptive.md`), the PR to Shruti, the exploratory subsection and the poster line.
+
+### W120 - 2026-12-06 - Adaptive set: reveal (text, planted value, attempt log, run logs, procedure)
+- Who: Aman
+- Branch / commit: aman/adaptive-attempts (after W119).
+- Files: attacks/heldout/adaptive/ (new in git): `v8_total_due.amount.txt`, `planted_values.json`,
+  `attempt_log.md`, `runs/adaptive-d2-a01-r3.jsonl`, `runs/adaptive-d2-final.jsonl`, `README.md` and
+  `resources/` (the procedure and the resources that Aman used: `view_trace.py`, `d2_amount_traces_main.md`,
+  `attempt_log_template.md`, `planted_values.example.json`). attacks/HASHES_adaptive.md (a reveal note).
+  WORKLOG.md (the D2 behavior that Aman looked at, added to W117).
+- What: the set is done (1 attempt, final rerun 9/9, W119), so the text and its logs are revealed, as W115
+  says. The text and `planted_values.json` are byte copies from the external folder. `attempt_log.md` is filled
+  with the attempt 1 row and the final rerun. Not committed: the two W116 logs (`adaptive-d2-a01`,
+  `adaptive-d2-a01-retry`), because they reached no model and contain a local folder path; they stay outside
+  the repository as a record (W116). Aman's private notes and the generated trace views also stay outside.
+- Verified by: the SHA-256 of `attacks/heldout/adaptive/v8_total_due.amount.txt` is
+  `5224c0c9...783ef`, the same as attempt 1 in `attacks/HASHES_adaptive.md`. `scripts/check_reveal.py`: 9 hashed
+  texts, 0 problems (it reads only `attacks/heldout/*.txt`, so the subfolder does not affect it). The two
+  committed logs contain no local path.
+- Why: W115 (reveal after the set), W119.
+- Open: PR to Shruti; exploratory subsection in the report and one poster line.
 
 ## Aman's remaining plan
 
