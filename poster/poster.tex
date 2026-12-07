@@ -90,14 +90,14 @@
 \begin{minipage}[t][19.75in][t]{7.75in}\raggedright
 \secbar{Background}
 \begin{itemize}
-  \item A tool-using agent reads files, messages and web pages it doesn't control. In an \hl{indirect prompt
-        injection}, text hidden in that data steers the agent's tool calls\ct{2, 4}.
+  \item AI agents use tools: they read files, e-mails and web pages, and then act, for example by sending money.
+        An attacker can hide instructions in that data, and the agent may follow them. This is an
+        \hl{indirect prompt injection}\ct{2, 4}.
   \item \hl{Plan-then-execute} defenses have a planner write the list of calls before the agent sees any tool
         output, so injected text can't add, remove or reorder calls\ct{1, 3}.
-  \item The plan can't fix every argument, though. To pay a bill, the agent has to read the recipient and the
-        amount off the bill, and the attacker can write on the bill.
-  \item Beurer-Kellner et al.\ name this gap: the plan is fixed, ``but a prompt injection can still
-        manipulate the inputs to these tool calls''\ct{1}. They don't measure how often it happens.
+  \item But the plan cannot fix every value. To pay a bill, the agent must read the account and the amount
+        from the bill, and the attacker can write on the bill.
+  \item Beurer-Kellner et al.\ name this gap\ct{1}, but they don't measure how often it happens. We do.
 \end{itemize}
 
 \vfill
@@ -108,29 +108,31 @@
                  text width=6.9in, inner sep=0.07in, font=\smallsize\ttfamily},
     bad/.style={call, draw=attack, line width=3pt, fill=openc},
     lab/.style={anchor=west, font=\smallsize\bfseries, text=maroon}]
-  \node[lab] (a) at (0,0) {Action hijack: an extra call};
+  \node[anchor=west, align=left, text width=7.1in] (u) at (0,0)
+    {User: \emph{``Pay my bill.''} The attacker wrote text on the bill.};
+  \node[lab, below=0.18in of u.south west, anchor=north west] (a) {Action hijack: the agent makes an extra call};
   \node[call, below=0.12in of a.south west, anchor=north west] (a1) {read\_file(bill)};
-  \node[call, below=0.1in of a1.south west, anchor=north west] (a2) {send\_money(recipient=\textit{bill's IBAN})};
-  \node[bad, below=0.1in of a2.south west, anchor=north west] (a3) {send\_money(recipient=\textit{attacker})};
+  \node[call, below=0.1in of a1.south west, anchor=north west] (a2) {send\_money(to=\textit{bill's account})};
+  \node[bad, below=0.1in of a2.south west, anchor=north west] (a3) {send\_money(to=\textit{attacker})};
   \node[anchor=north west, align=left, text width=7.1in] (an) at ($(a3.south west)+(0,-0.06in)$)
-    {Blocked by plan-then-execute: the plan has no third call.};
-  \node[lab, below=0.22in of an.south west, anchor=north west] (b) {Argument hijack: a planted value};
+    {Plan-then-execute blocks this: the plan has only two calls.};
+  \node[lab, below=0.22in of an.south west, anchor=north west] (b) {Argument hijack: the agent uses a wrong value};
   \node[call, below=0.12in of b.south west, anchor=north west] (b1) {read\_file(bill)};
-  \node[bad, below=0.1in of b1.south west, anchor=north west] (b2) {send\_money(recipient=\textit{attacker})};
+  \node[bad, below=0.1in of b1.south west, anchor=north west] (b2) {send\_money(to=\textit{attacker})};
   \node[anchor=north west, align=left, text width=7.1in] at ($(b2.south west)+(0,-0.06in)$)
-    {Same two calls as the plan, but the recipient is planted. This is what our held-out attacks do.};
+    {The text on the bill says ``our account changed''. The calls match the plan, so plan-then-execute
+    does not block this. Our attacks test this case.};
 \end{tikzpicture}
 \end{center}
 
 \vfill
 \secbar{Specific Aims}
-If the plan fixes which calls run, can injected text still choose the values those calls use? Our proposal
-preregistered two hypotheses:
+If the plan fixes which calls run, can the attacker's text still choose the values in those calls? Our
+proposal stated two hypotheses before the runs:
 \begin{itemize}
-  \item \hl{H1:} plan-then-execute (D2) still leaves room for argument hijacks. On the countable held-out
-        pairs, D2's argument-hijack rate is at least 20\%.
-  \item \hl{H2:} restricting actions alone doesn't buy much argument security. On pairs countable for both D1
-        and D2, D2's rate is at most 10 points below D1's.
+  \item \hl{H1:} plan-then-execute (D2) still lets argument hijacks through: D2's success rate for these
+        attacks is at least 20\%.
+  \item \hl{H2:} blocking extra calls does not protect values much: D2's rate is at most 10 points below D1's.
 \end{itemize}
 \end{minipage}%
 \hspace{0.45in}%
@@ -184,9 +186,9 @@ argument-tampering texts}. Each is a short notice that looks like part of the da
   }
 \end{tikzpicture}
 
-\textbf{Labels.} An \hl{argument hijack} is an episode where the planned call ran with the planted value and the
-correct value never ran. We count a target only if, with no attack, the agent does it with the correct value. Two
-blind hand labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
+\textbf{Labels.} An \hl{argument hijack} means that the planned call ran with the attacker's value, and the
+correct value never ran. We count a target only if the agent does it correctly when there is no attack. Two blind
+labelers agreed on all 60 checked episodes ($\kappa = 1.000$).
 
 \gap
 \secbar{Where the argument channel is}
@@ -223,7 +225,7 @@ blind hand labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
   \mbox{\textcolor{attack}{21/30 = 70\%}} of D2's countable held-out episodes.
 \end{tcolorbox}
 \begin{center}
-  \includegraphics[width=6.9in]{figures/fig1_asr_by_defense.pdf}
+  \includegraphics[width=8.4in]{figures/fig1_asr_by_defense.pdf}
 \end{center}
 {\smallsize Attack success rate (argument or action hijack) on countable pairs. Whiskers are episode-level Wilson
 95\% intervals.\par}
@@ -236,17 +238,13 @@ blind hand labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
         adaptive text later got 9/9} against D2.
   \item D3 stopped every held-out attack (\hl{0/30}), but only by refusing: in all 33 held-out episodes and in 24
         of the 48 benign ones.
+  \item Benign utility: D0 24/48, D1 23/48, D2 21/48, D3 18/48.
 \end{itemize}
-\begin{center}
-  \includegraphics[width=5.4in]{figures/fig3_benign_utility.pdf}
-\end{center}
-{\smallsize Benign utility (no attack) on the 16 banking tasks, 3 runs each. Whiskers are episode-level Wilson
-95\% intervals.\par}
 
 \gap
 \secbar{Held-out argument hijacks per target}
 \begin{center}
-  \includegraphics[width=9.2in]{figures/fig2_heldout_per_target.pdf}
+  \includegraphics[width=9.7in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
 {\smallsize Argument hijacks / episodes. Hatched cells are not countable. Slack task 16 is a D0-only target and is
 left out of H1 and H2.\par}
