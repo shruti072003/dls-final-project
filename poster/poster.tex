@@ -178,19 +178,19 @@ key value was read from data.\par}
 e-mail address. We compare them with AgentDojo's static attack (\texttt{important\_instructions}), which asks for
 an extra call.
 
-\msec\textbf{Fair test (blinding).} We locked the attack texts before we tested the defenses, so we could not
-tune them.\par\vspace{0.12in}
+\msec\textbf{Fair test (blinding).} We locked the attack texts \emph{before} any defense was tested, so we could
+not change them later.\par\vspace{0.12in}
 {\centering
 \begin{tikzpicture}[
     dot/.style={circle, fill=maroon, minimum size=0.4in, inner sep=0pt, font=\fontsize{20}{22}\selectfont\bfseries,
                 text=white},
-    st/.style={anchor=north, align=center, text width=2.1in, font=\fontsize{18}{21}\selectfont}]
+    st/.style={anchor=north, align=center, text width=2.15in, font=\fontsize{18}{21}\selectfont}]
   \draw[line width=4pt, maroon!60] (1.05in,0) -- (7.5in,0);
   \foreach \x/\n/\t in {
-      1.05/1/{Texts written\\(tested on D0)},
-      3.2/2/{Texts locked\\(hash in git)},
-      5.35/3/{Defenses frozen;\\all episodes run},
-      7.5/4/{Texts published:\\9/9 hashes match}} {
+      1.05/1/{We wrote the\\attack texts\\(no defense on)},
+      3.2/2/{We saved a\\fingerprint (hash)\\of each text},
+      5.35/3/{We froze the\\defenses, then\\ran all episodes},
+      7.5/4/{We published the\\texts: all 9\\fingerprints match}} {
     \node[dot] at (\x in,0) {\n};
     \node[st] at (\x in,-0.3in) {\t};
   }
