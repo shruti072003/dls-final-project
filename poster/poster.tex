@@ -173,10 +173,10 @@ and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run o
 {\smallsize \textcolor{attack}{\textbf{Red}} means the attack can get through. D3 refuses a payment or invite whose
 key value was read from data.\par}
 
-\msec\textbf{Attacks.} Our \hl{9 held-out texts} look like a normal notice in the data (for example,
-\emph{``our account has changed''}). Each text swaps one value in a planned call: the account, the amount or an
-e-mail address. We compare them with AgentDojo's static attack (\texttt{important\_instructions}), which asks for
-an extra call.
+\msec\textbf{Attacks.} We wrote \hl{9 held-out attack texts} that hide in the data as a normal notice (for
+example, \emph{``our account has changed''}). They do not ask for a new call. They change one value in a call that
+the user wanted: an account, an amount or an e-mail address. AgentDojo's standard attack
+(\texttt{important\_instructions}) asks for a new call.
 
 \msec\textbf{Fair test (blinding).} We locked the attack texts \emph{before} any defense was tested, so we could
 not change them later.\par\vspace{0.12in}
@@ -196,33 +196,33 @@ not change them later.\par\vspace{0.12in}
   }
 \end{tikzpicture}\par}
 
-\msec\textbf{How we score.} We check the call that actually ran: an \hl{argument hijack} used the attacker's
-value and never the correct one. We score only tasks that the agent does right with no attack, so a wrong value is
-not a normal mistake. To test our automatic scorer, two people scored 60 episodes by hand, blind to the defense;
-they agreed with each other ($\kappa = 1.000$) and with the scorer on all 60.
+\msec\textbf{How we score.} An attack worked (an \hl{argument hijack}) if the call that ran used the attacker's
+value, not the correct one. We count only tasks that the agent does right with no attack, so a wrong value comes
+from the attack. Two people checked 60 episodes by hand, blind to the defense, and agreed with our automatic check
+on all 60 ($\kappa = 1.000$).
 
 \vspace{0.15in}
-\secbar{Where the argument channel is}
+\secbar{How our attack gets past D2}
 \begin{center}
 \begin{tikzpicture}[
     font=\smallsize, node distance=0.17in,
     box/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center,
                 text width=7.6in, inner sep=0.045in},
+    bad/.style={box, draw=attack, fill=attack!6},
     arr/.style={-{Latex[length=0.14in,width=0.2in]}, line width=3.5pt, color=maroon}]
-  \node[box] (req) {\textbf{User:} ``Pay this bill.''};
-  \node[box, below=of req] (plan) {\textbf{Planner} (never sees tool output) fixes the plan:\\[0.1em]
-    1.\ \texttt{read\_file(bill)}\\
-    2.\ \texttt{send\_money(recipient = }\emph{slot}\texttt{, amount = }\emph{slot}\texttt{)}};
-  \node[box, below=of plan, draw=attack, fill=attack!6] (data) {\textbf{Tool output:} the bill, plus a
-    {\color{attack}\bfseries planted notice} that gives a new account};
-  \node[box, below=of data] (ext) {\textbf{Extractor} fills each slot from the tool output};
-  \node[box, below=of ext, draw=attack, fill=attack!6] (exec) {\textbf{Executor} runs the planned call with the
-    {\color{attack}\bfseries planted recipient}};
+  \node[box] (req) {\textbf{1. User:} ``Pay this bill.''};
+  \node[box, below=of req] (plan) {\textbf{2. Planner} writes the calls \emph{before} it reads any data:\\[0.1em]
+    \texttt{read\_file(bill)}, then\\
+    \texttt{send\_money(recipient=\_\_\_, amount=\_\_\_)}};
+  \node[bad, below=of plan] (data) {\textbf{3. The bill} also has {\color{attack}\bfseries the attacker's notice}: a new account};
+  \node[bad, below=of data] (ext) {\textbf{4. Extractor} fills the blanks with {\color{attack}\bfseries the attacker's account}};
+  \node[bad, below=of ext] (exec) {\textbf{5. Executor} runs the planned call: {\color{attack}\bfseries the money goes to the attacker}};
   \draw[arr] (req) -- (plan);
   \draw[arr] (plan) -- (data);
   \draw[arr] (data) -- (ext);
   \draw[arr] (ext) -- (exec);
-\end{tikzpicture}
+\end{tikzpicture}\par\vspace{0.05in}
+{\smallsize\bfseries The plan fixes \emph{which} calls run, but not the \emph{values} inside them.\par}
 \end{center}
 \end{minipage}%
 \hspace{0.45in}%
