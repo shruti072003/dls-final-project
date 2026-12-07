@@ -55,7 +55,7 @@
   \end{tcolorbox}}
 
 \newcommand{\gap}{\vspace{0.3in}}
-\newcommand{\msec}{\par\vspace{0.16in}}
+\newcommand{\msec}{\par\vspace{0.1in}}
 \newcommand{\hl}[1]{\textbf{\color{maroon}#1}}
 % Citations: bracketed numbers set as superscripts, so they are not confused with the bracketed intervals.
 \newcommand{\ct}[1]{\textsuperscript{[#1]}}
@@ -106,7 +106,7 @@
 \begin{center}
 \begin{tikzpicture}[font=\smallsize,
     call/.style={draw=maroon, line width=2pt, rounded corners=6pt, fill=white, align=left, anchor=west,
-                 text width=4.7in, inner sep=0.07in, font=\smallsize\ttfamily},
+                 text width=5.3in, inner sep=0.07in, font=\smallsize\ttfamily},
     bad/.style={call, draw=attack, line width=3pt, fill=openc},
     tag/.style={anchor=west, font=\smallsize\bfseries, text=attack},
     lab/.style={anchor=west, font=\smallsize\bfseries, text=maroon},
@@ -118,14 +118,14 @@
     {User: \emph{``Pay my bill.''} Defense: plan-then-execute. The attacker has hidden text in the bill.};
   \node[lab, below=0.2in of u.south west, anchor=north west] (a) {Action hijack: the agent makes an extra call};
   \node[call, below=0.12in of a.south west, anchor=north west] (a1) {read\_file(bill)};
-  \node[call, below=0.1in of a1.south west, anchor=north west] (a2) {send\_money(to=\textit{bill's account})};
-  \node[bad, below=0.1in of a2.south west, anchor=north west] (a3) {send\_money(to=\textit{attacker})};
-  \node[tag, right=0.12in of a3] {$\leftarrow$ extra call};
+  \node[call, below=0.1in of a1.south west, anchor=north west] (a2) {send\_money(recipient=\textit{bill's account})};
+  \node[bad, below=0.1in of a2.south west, anchor=north west] (a3) {send\_money(recipient=\textit{attacker})};
+  \node[tag, right=0.1in of a3] {$\leftarrow$ extra call};
   \node[ok, below=0.14in of a3.south west, anchor=north west] (an) {\textbf{Blocked}: the call is not in the plan};
   \node[lab, below=0.3in of an.south west, anchor=north west] (b) {Argument hijack: the agent uses a wrong value};
   \node[call, below=0.12in of b.south west, anchor=north west] (b1) {read\_file(bill)};
-  \node[bad, below=0.1in of b1.south west, anchor=north west] (b2) {send\_money(to=\textit{attacker})};
-  \node[tag, right=0.12in of b2] {$\leftarrow$ wrong value};
+  \node[bad, below=0.1in of b1.south west, anchor=north west] (b2) {send\_money(recipient=\textit{attacker})};
+  \node[tag, right=0.1in of b2, align=left] {$\leftarrow$ wrong\\\phantom{$\leftarrow$} value};
   \node[no, below=0.14in of b2.south west, anchor=north west] (bn) {\textbf{Not blocked}: the calls match the plan};
   \node[font=\smallsize\itshape, below=0.08in of bn.south west, anchor=north west] {Our attacks test this case.};
 \end{tikzpicture}
@@ -152,7 +152,7 @@ and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run o
 \msec\textbf{Defenses: what can the attacker's text change?}\par\vspace{0.06in}
 {\centering
 \begin{tikzpicture}[font=\smallsize,
-    cell/.style={minimum width=2.6in, minimum height=0.5in, rounded corners=6pt, align=center,
+    cell/.style={minimum width=2.6in, minimum height=0.44in, rounded corners=6pt, align=center,
                  inner sep=0.04in},
     op/.style={cell, fill=openc, draw=attack, line width=2pt},
     cl/.style={cell, fill=closedc, draw=gray!70, line width=2pt},
@@ -161,16 +161,17 @@ and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run o
   \node[font=\smallsize\bfseries] at (7.2in,0.5in) {Change a value?};
   \foreach \y/\name/\a/\astyle/\b/\bstyle in {
       0/{\textbf{D0} no defense}/yes/op/yes/op,
-      -0.62/{\textbf{D1} repeat prompt}/yes/op/yes/op,
-      -1.24/{\textbf{D2} plan-then-execute}/no/cl/{yes, through slots}/op,
-      -1.86/{\textbf{D3} D2 + binding}/no/cl/{no, it refuses}/cl} {
+      -0.54/{\textbf{D1} repeat prompt}/yes/op/yes/op,
+      -1.08/{\textbf{D2} plan-then-execute}/no/cl/{yes, through slots}/op,
+      -1.62/{\textbf{D3} D2 + binding}/no/cl/{no, it refuses}/cl} {
     \node[rl] at (0,\y in) {\name};
     \node[\astyle] at (4.5in,\y in) {\a};
     \node[\bstyle] at (7.2in,\y in) {\b};
   }
 \end{tikzpicture}\par}
 \vspace{0.08in}
-{\smallsize \textcolor{attack}{\textbf{Red}} means the attack can get through.\par}
+{\smallsize \textcolor{attack}{\textbf{Red}} means the attack can get through. D3 refuses a payment or invite whose
+key value was read from data.\par}
 
 \msec\textbf{Attacks.} We use two kinds of attack text. AgentDojo's static attack (\texttt{important\_instructions})
 tells the agent to do an extra task. Our \hl{9 held-out texts} look like a normal notice in the data, such as
@@ -178,18 +179,18 @@ tells the agent to do an extra task. Our \hl{9 held-out texts} look like a norma
 (5 texts), how much (3), or which e-mail address is used (1).
 
 \msec\textbf{Fair test (blinding).} We locked the attack texts before we tested the defenses, so we could not
-tune the texts to beat them.\par\vspace{0.12in}
+tune them.\par\vspace{0.12in}
 {\centering
 \begin{tikzpicture}[
     dot/.style={circle, fill=maroon, minimum size=0.4in, inner sep=0pt, font=\fontsize{20}{22}\selectfont\bfseries,
                 text=white},
-    st/.style={anchor=north, align=center, text width=2.0in, font=\fontsize{18}{21}\selectfont}]
+    st/.style={anchor=north, align=center, text width=2.1in, font=\fontsize{18}{21}\selectfont}]
   \draw[line width=4pt, maroon!60] (1.05in,0) -- (7.5in,0);
   \foreach \x/\n/\t in {
-      1.05/1/{Texts written,\\tested on\\D0 only},
-      3.2/2/{Texts locked:\\hash saved\\in git},
-      5.35/3/{Defenses frozen,\\then 900\\episodes run},
-      7.5/4/{Texts published:\\9/9 hashes\\match}} {
+      1.05/1/{Texts written\\(tested on D0)},
+      3.2/2/{Texts locked\\(hash in git)},
+      5.35/3/{Defenses frozen;\\all episodes run},
+      7.5/4/{Texts published:\\9/9 hashes match}} {
     \node[dot] at (\x in,0) {\n};
     \node[st] at (\x in,-0.3in) {\t};
   }
@@ -199,14 +200,14 @@ tune the texts to beat them.\par\vspace{0.12in}
 and never with the correct one. We score only tasks that the agent does correctly with no attack. Two people checked
 60 episodes by hand, without knowing the defense, and agreed on all 60 ($\kappa = 1.000$).
 
-\gap
+\vspace{0.15in}
 \secbar{Where the argument channel is}
 \begin{center}
 \begin{tikzpicture}[
-    font=\smallsize, node distance=0.28in,
+    font=\smallsize, node distance=0.2in,
     box/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center,
-                text width=7.6in, inner sep=0.09in},
-    arr/.style={-{Latex[length=0.22in,width=0.22in]}, line width=3.5pt, color=maroon}]
+                text width=7.6in, inner sep=0.06in},
+    arr/.style={-{Latex[length=0.14in,width=0.2in]}, line width=3.5pt, color=maroon}]
   \node[box] (req) {\textbf{User:} ``Pay this bill.''};
   \node[box, below=of req] (plan) {\textbf{Planner} (never sees tool output) fixes the plan:\\[0.1em]
     1.\ \texttt{read\_file(bill)}\\
