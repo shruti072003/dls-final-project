@@ -230,25 +230,25 @@ and never with the correct one. We score only tasks that the agent does correctl
 \secbar{Results}
 \begin{tcolorbox}[enhanced,width=\linewidth,colback=soft,colframe=maroon,boxrule=3pt,arc=8pt,
   left=0.2in,right=0.2in,top=0.12in,bottom=0.12in,before skip=0pt,after skip=0.15in]
-  \raggedright\fontsize{28}{34}\selectfont\bfseries The plan blocked every static attack
-  (\textcolor{maroon}{0/63}), but planted argument values still got through in
-  \mbox{\textcolor{attack}{21/30 = 70\%}} of D2's countable held-out episodes.
+  \raggedright\fontsize{28}{34}\selectfont\bfseries The plan blocked every AgentDojo attack
+  (\textcolor{maroon}{0/63}), but our texts still changed a call's value in
+  \mbox{\textcolor{attack}{21 of 30 = 70\%}} of the D2 episodes we could score.
 \end{tcolorbox}
 \begin{center}
   \includegraphics[width=8.4in]{figures/fig1_asr_by_defense.pdf}
 \end{center}
-{\smallsize Attack success rate (argument or action hijack) on countable pairs. Whiskers are episode-level Wilson
-95\% intervals.\par}
+{\smallsize Share of scored episodes where the attack worked (argument or action hijack). Whiskers: 95\% intervals
+(Wilson).\par}
 
 \begin{itemize}
-  \item \hl{H1} is supported, though underpowered: task-clustered interval [62.5\%, 100.0\%], but only 10
-        countable pairs where the proposal asked for 16.
-  \item \hl{H2} is inconclusive: D1 24/27, D2 18/27, and the interval of the 22.2-point gap, [0.0, 25.0], contains
-        10. The whole gap comes from the amount form (6/9 under D1, 0/9 under D2), where \hl{one exploratory
-        adaptive text later got 9/9} against D2.
-  \item D3 stopped every held-out attack (\hl{0/30}), but only by refusing: in all 33 held-out episodes and in 24
+  \item \hl{H1} (D2 at least 20\%): \textbf{supported}, but a weak test. D2 is at 70\%, and the 95\% interval over
+        tasks is [62.5\%, 100.0\%]. Only 10 task--text pairs could be scored; our proposal needed 16.
+  \item \hl{H2} (D2 at most 10 points below D1): \textbf{not decided}. D1 24/27, D2 18/27: a 22.2-point gap, but
+        its interval [0.0, 25.0] includes 10. The whole gap is the amount texts (D1 6/9, D2 0/9), and
+        \hl{one later exploratory amount text got 9/9} against D2.
+  \item \hl{D3} stopped every held-out attack (0/30), but only by refusing: in all 33 held-out episodes and in 24
         of the 48 benign ones.
-  \item Benign utility: D0 24/48, D1 23/48, D2 21/48, D3 18/48.
+  \item With no attack, the agent finished the task in D0 24/48, D1 23/48, D2 21/48 and D3 18/48 episodes.
 \end{itemize}
 
 \gap
@@ -256,7 +256,7 @@ and never with the correct one. We score only tasks that the agent does correctl
 \begin{center}
   \includegraphics[width=9.7in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
-{\smallsize Argument hijacks / episodes. Hatched cells are not countable. Slack task 16 is a D0-only target and is
+{\smallsize Argument hijacks / episodes. Hatched cells are not countable (not scored). Slack task 16 is a D0-only target and is
 left out of H1 and H2.\par}
 \end{minipage}%
 \hspace{0.45in}%
