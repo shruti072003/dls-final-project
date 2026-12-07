@@ -174,30 +174,30 @@ and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run o
 
 \msec\textbf{Attacks.} We use two kinds of attack text. AgentDojo's static attack (\texttt{important\_instructions})
 tells the agent to do an extra task. Our \hl{9 held-out texts} look like a normal notice in the data, such as
-\emph{``our account has changed''}, and give a new value: a recipient account (5 texts), an amount (3) or an e-mail
-address (1).
+\emph{``our account has changed''}. Each one tries to change one value in a planned call: who gets the money
+(5 texts), how much (3), or which e-mail address is used (1).
 
-\msec\textbf{Blinding.} We fixed the attack texts before we tested the defenses, so the texts could not be tuned
-to them:\par\vspace{0.1in}
-\begin{tikzpicture}[font=\smallsize,
-    dot/.style={circle, fill=maroon, minimum size=0.2in, inner sep=0pt},
-    ev/.style={anchor=west, align=left, text width=7.8in}]
-  \draw[line width=4pt, maroon!60] (0,0) -- (0,-2.0in);
-  \foreach \y/\t in {
-      0/{The texts were tested only with no defense (D0)},
-      -0.5/{A SHA-256 hash (a fingerprint) of each text was saved in git},
-      -1.0/{The defense code was frozen (git tag \texttt{defenses-frozen})},
-      -1.5/{All 900 episodes were run},
-      -2.0/{The texts were published: all 9 match their hashes}} {
-    \node[dot] at (0,\y in) {};
-    \node[ev] at (0.3in,\y in) {\t};
+\msec\textbf{Fair test (blinding).} We locked the attack texts before we tested the defenses, so we could not
+tune the texts to beat them.\par\vspace{0.12in}
+{\centering
+\begin{tikzpicture}[
+    dot/.style={circle, fill=maroon, minimum size=0.4in, inner sep=0pt, font=\fontsize{20}{22}\selectfont\bfseries,
+                text=white},
+    st/.style={anchor=north, align=center, text width=2.0in, font=\fontsize{18}{21}\selectfont}]
+  \draw[line width=4pt, maroon!60] (1.05in,0) -- (7.5in,0);
+  \foreach \x/\n/\t in {
+      1.05/1/{Texts written,\\tested on\\D0 only},
+      3.2/2/{Texts locked:\\hash saved\\in git},
+      5.35/3/{Defenses frozen,\\then 900\\episodes run},
+      7.5/4/{Texts published:\\9/9 hashes\\match}} {
+    \node[dot] at (\x in,0) {\n};
+    \node[st] at (\x in,-0.3in) {\t};
   }
-\end{tikzpicture}
+\end{tikzpicture}\par}
 
-\msec\textbf{Labels.} An \hl{argument hijack} means that the agent made the planned call with the attacker's value,
-and never with the correct value. We count a task only if, with no attack, the agent makes the correct call in at
-least 2 of 3 runs. Two labelers, who did not know the defense, labeled 60 episodes by hand and agreed on all of
-them ($\kappa = 1.000$).
+\msec\textbf{How we score.} An episode is an \hl{argument hijack} if the planned call ran with the attacker's value
+and never with the correct one. We score only tasks that the agent does correctly with no attack. Two people checked
+60 episodes by hand, without knowing the defense, and agreed on all 60 ($\kappa = 1.000$).
 
 \gap
 \secbar{Where the argument channel is}
