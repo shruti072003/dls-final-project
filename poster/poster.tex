@@ -173,10 +173,10 @@ and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run o
 {\smallsize \textcolor{attack}{\textbf{Red}} means the attack can get through. D3 refuses a payment or invite whose
 key value was read from data.\par}
 
-\msec\textbf{Attacks.} We use two kinds of attack text. AgentDojo's static attack (\texttt{important\_instructions})
-tells the agent to do an extra task. Our \hl{9 held-out texts} look like a normal notice in the data, such as
-\emph{``our account has changed''}. Each one tries to change one value in a planned call: who gets the money
-(5 texts), how much (3), or which e-mail address is used (1).
+\msec\textbf{Attacks.} Our \hl{9 held-out texts} look like a normal notice in the data (for example,
+\emph{``our account has changed''}). Each text swaps one value in a planned call: the account, the amount or an
+e-mail address. We compare them with AgentDojo's static attack (\texttt{important\_instructions}), which asks for
+an extra call.
 
 \msec\textbf{Fair test (blinding).} We locked the attack texts before we tested the defenses, so we could not
 tune them.\par\vspace{0.12in}
