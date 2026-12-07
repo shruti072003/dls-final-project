@@ -2155,6 +2155,23 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   poster build passes poster/build.sh (print spec: OK).
 - Open: Aman's review, in particular of his file threat_model.tex and of his part of discussion.tex.
 
+### W122 - 2026-12-06 - Review of W121: approved, one qualifier added to the abstract
+- Who: Aman
+- Branch / commit: aman/abstract-adaptive from shruti/report-editing at `08e2f37` (PR into shruti/report-editing).
+- Files: report/main.tex (abstract), WORKLOG.md.
+- What: Aman reviewed W121. He agrees with the changes in his files (threat_model.tex, the attacker limitation in
+  discussion.tex), the new results paragraph, the discussion sentence on the amount form, the five cuts and the
+  poster bullet (shruti/poster `1f1eb9a`, no change). One change: the abstract said that the amount attack
+  succeeded "in none" with no qualifier, which a reader of only the abstract could take as "D2 protects amounts",
+  the opposite of the new discussion sentence. It now reads "the amount attack in none (one exploratory adaptive
+  text later got 9/9)".
+- Verified by: each number that the W121 cuts removed is still in a table or elsewhere in the text (for example
+  the D1 benign duplicates, 300, and no final answer, 27/48, in the benign table). The 9/9 is from W119. The
+  report was not rebuilt here (no LaTeX on Aman's machine), so the page count needs a build.
+- Why: W119, W121.
+- Open: Shruti rebuilds and checks that the report is still 8 pages; if it is 9, the qualifier can move to the
+  intro's headline paragraph instead.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the
