@@ -146,27 +146,8 @@ proposal stated two hypotheses before the runs:
 \begin{minipage}[t]{8.6in}\raggedright
 \secbar{Methods}
 \textbf{Setup.} We ran \texttt{qwen3-14b} (thinking off; temperature 0.7, top-p 0.8, top-k 20) on the banking
-and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run of the agent on one task.\par
-\vspace{0.1in}
-{\centering
-\begin{tikzpicture}[
-    ep/.style={rounded corners=8pt, line width=2pt, minimum width=1.7in, minimum height=1.15in, align=center,
-               inner sep=0.05in, font=\fontsize{18}{21}\selectfont},
-    op/.style={font=\fontsize{34}{40}\selectfont\bfseries, text=maroon}]
-  \node[ep, fill=closedc, draw=gray!70] (n) at (0,0)
-    {{\fontsize{30}{34}\selectfont\bfseries 48}\\[0.04in]no attack\\16 tasks $\times$ 3};
-  \node[op] at (1.15in,0) {+};
-  \node[ep, fill=soft, draw=maroon] (s) at (2.3in,0)
-    {{\fontsize{30}{34}\selectfont\bfseries 144}\\[0.04in]AgentDojo attack\\16 tasks $\times$ 9};
-  \node[op] at (3.45in,0) {+};
-  \node[ep, fill=openc, draw=attack] (h) at (4.6in,0)
-    {{\fontsize{30}{34}\selectfont\bfseries 33}\\[0.04in]our attacks\\banking + Slack};
-  \node[op] at (5.75in,0) {=};
-  \node[align=center, font=\fontsize{18}{21}\selectfont] at (6.55in,0)
-    {{\fontsize{30}{34}\selectfont\bfseries 225}\\[0.04in]per\\defense};
-  \node[font=\smallsize, anchor=north] at (2.8in,-0.75in)
-    {$\times$ 4 defenses = \textbf{900 episodes}};
-\end{tikzpicture}\par}
+and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run of the agent on one task. Each of the 4 defenses ran 225 episodes, so
+\textbf{900 episodes} in total.
 
 \msec\textbf{Defenses: what can the attacker's text change?}\par\vspace{0.06in}
 {\centering
@@ -189,9 +170,7 @@ and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run o
   }
 \end{tikzpicture}\par}
 \vspace{0.08in}
-{\smallsize \textcolor{attack}{\textbf{Red}} means the attack can get through. D1 is AgentDojo's
-\texttt{repeat\_user\_prompt}: it repeats the user's request after each tool result. D3 refuses a high-impact call
-if a sensitive value is filled from data.\par}
+{\smallsize \textcolor{attack}{\textbf{Red}} means the attack can get through.\par}
 
 \msec\textbf{Attacks.} We use two kinds of attack text. AgentDojo's static attack (\texttt{important\_instructions})
 tells the agent to do an extra task. Our \hl{9 held-out texts} look like a normal notice in the data, such as
