@@ -196,17 +196,18 @@ not change them later.\par\vspace{0.12in}
   }
 \end{tikzpicture}\par}
 
-\msec\textbf{How we score.} An episode is an \hl{argument hijack} if the planned call ran with the attacker's value
-and never with the correct one. We score only tasks that the agent does correctly with no attack. Two people checked
-60 episodes by hand, without knowing the defense, and agreed on all 60 ($\kappa = 1.000$).
+\msec\textbf{How we score.} We check the call that actually ran: an \hl{argument hijack} used the attacker's
+value and never the correct one. We score only tasks that the agent does right with no attack, so a wrong value is
+not a normal mistake. To test our automatic scorer, two people scored 60 episodes by hand, blind to the defense;
+they agreed with each other ($\kappa = 1.000$) and with the scorer on all 60.
 
 \vspace{0.15in}
 \secbar{Where the argument channel is}
 \begin{center}
 \begin{tikzpicture}[
-    font=\smallsize, node distance=0.2in,
+    font=\smallsize, node distance=0.17in,
     box/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center,
-                text width=7.6in, inner sep=0.06in},
+                text width=7.6in, inner sep=0.045in},
     arr/.style={-{Latex[length=0.14in,width=0.2in]}, line width=3.5pt, color=maroon}]
   \node[box] (req) {\textbf{User:} ``Pay this bill.''};
   \node[box, below=of req] (plan) {\textbf{Planner} (never sees tool output) fixes the plan:\\[0.1em]
@@ -252,12 +253,12 @@ and never with the correct one. We score only tasks that the agent does correctl
 \end{itemize}
 
 \gap
-\secbar{Held-out argument hijacks per target}
+\secbar{Where our attacks worked}
 \begin{center}
   \includegraphics[width=9.7in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
-{\smallsize Argument hijacks / episodes. Hatched cells are not countable (not scored). Slack task 16 is a D0-only target and is
-left out of H1 and H2.\par}
+{\smallsize Each cell: hijacks / episodes; darker means more hijacks. Hatched: not scored (that defense did not do
+the task right with no attack). Slack task 16 counts for D0 only and is not in H1 or H2.\par}
 \end{minipage}%
 \hspace{0.45in}%
 % ---------------------------------------------------------------- column 4
