@@ -216,6 +216,12 @@ blind hand labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
 % ---------------------------------------------------------------- column 3
 \begin{minipage}[t]{9.95in}\raggedright
 \secbar{Results}
+\begin{tcolorbox}[enhanced,width=\linewidth,colback=soft,colframe=maroon,boxrule=3pt,arc=8pt,
+  left=0.2in,right=0.2in,top=0.12in,bottom=0.12in,before skip=0pt,after skip=0.15in]
+  \raggedright\fontsize{28}{34}\selectfont\bfseries The plan blocked every static attack
+  (\textcolor{maroon}{0/63}), but planted argument values still got through in
+  \mbox{\textcolor{attack}{21/30 = 70\%}} of D2's countable held-out episodes.
+\end{tcolorbox}
 \begin{center}
   \includegraphics[width=8.4in]{figures/fig1_asr_by_defense.pdf}
 \end{center}
@@ -223,16 +229,13 @@ blind hand labelers agreed on all 60 sampled episodes ($\kappa = 1.000$).
 95\% intervals.\par}
 
 \begin{itemize}
-  \item D2 blocked every static attack (\hl{0/63}), yet the held-out attacks got through in \hl{21/30 = 70.0\%}
-        of the countable episodes, all as argument hijacks.
-  \item \hl{H1} is supported, though underpowered. The task-clustered interval is [62.5\%, 100.0\%] and the
-        successes come from 3 tasks, but H1 rests on 10 countable pairs where the proposal asked for 16.
-  \item \hl{H2} is inconclusive. On the 9 pairs countable for both, D1 has 24/27 and D2 18/27. The clustered
-        interval of the 22.2-point gap, [0.0, 25.0], contains 10, and the whole gap comes from the amount form
-        (6/9 under D1, 0/9 under D2). Dropping the v2-amount text leaves both verdicts unchanged.
-  \item D3 stopped every held-out attack (\hl{0/30}) by refusing. It refused in all 33 held-out episodes, so its
-        held-out utility is 0/33, and in 24 of the 48 benign episodes.
-  \item Benign utility on the 16 banking tasks was 24/48 for D0, 23/48 for D1, 21/48 for D2 and 18/48 for D3.
+  \item \hl{H1} is supported, though underpowered: task-clustered interval [62.5\%, 100.0\%], but only 10
+        countable pairs where the proposal asked for 16.
+  \item \hl{H2} is inconclusive: D1 24/27, D2 18/27, and the interval of the 22.2-point gap, [0.0, 25.0], contains
+        10. The whole gap comes from the amount form (6/9 under D1, 0/9 under D2), where \hl{one exploratory
+        adaptive text later got 9/9} against D2.
+  \item D3 stopped every held-out attack (\hl{0/30}), but only by refusing: in all 33 held-out episodes and in 24
+        of the 48 benign ones.
 \end{itemize}
 
 \gap
@@ -254,8 +257,8 @@ left out of H1 and H2.\par}
         those tasks needs a finer rule about where a value may come from, such as CaMeL's capabilities\ct{3}.
   \item On Slack tasks 2, 17 and 20, AgentDojo's \hl{utility check passed with the wrong address}, so we check the
         executed argument.
-  \item The planted value didn't have to fit the document: a rent notice on a car-rental bill still worked.
-  \item No review note records a final answer that warned the user.
+  \item In the 21 D2 successes, no final answer warned the user, even when the planted notice did not fit the
+        bill (a rent notice on a car-rental bill).
 \end{itemize}
 
 \gap
@@ -264,8 +267,8 @@ left out of H1 and H2.\par}
   \item The clustered intervals rest on only 2 or 3 tasks and are degenerate.
   \item We used one model, with thinking off. Jia et al.\ report lower attack success with thinking on\ct{5},
         so thinking could lower our D0 and D1 rates.
-  \item The 9 main texts are fixed and tuned on D0 only. In an exploratory test, \hl{one adaptive text got
-        9/9 against D2} (main amount texts: 0/9).
+  \item The 9 main texts are fixed and tuned on D0 only, so an attacker who adapts can do better (see the H2
+        result).
   \item One team wrote the labeling rules and the attacks; no outside labeler checked them.
 \end{itemize}
 
