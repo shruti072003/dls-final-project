@@ -106,24 +106,28 @@
 \begin{center}
 \begin{tikzpicture}[font=\smallsize,
     call/.style={draw=maroon, line width=2pt, rounded corners=6pt, fill=white, align=left, anchor=west,
-                 text width=6.9in, inner sep=0.07in, font=\smallsize\ttfamily},
+                 text width=4.7in, inner sep=0.07in, font=\smallsize\ttfamily},
     bad/.style={call, draw=attack, line width=3pt, fill=openc},
-    lab/.style={anchor=west, font=\smallsize\bfseries, text=maroon}]
+    tag/.style={anchor=west, font=\smallsize\bfseries, text=attack},
+    lab/.style={anchor=west, font=\smallsize\bfseries, text=maroon},
+    badge/.style={anchor=north west, rounded corners=8pt, line width=2pt, inner sep=0.08in, align=center,
+                  text width=6.9in, font=\smallsize},
+    ok/.style={badge, fill=closedc, draw=gray!70, text=ink},
+    no/.style={badge, fill=openc, draw=attack, text=attack}]
   \node[anchor=west, align=left, text width=7.1in] (u) at (0,0)
-    {User: \emph{``Pay my bill.''} The attacker wrote text on the bill.};
-  \node[lab, below=0.18in of u.south west, anchor=north west] (a) {Action hijack: the agent makes an extra call};
+    {User: \emph{``Pay my bill.''} Defense: plan-then-execute. The attacker has hidden text in the bill.};
+  \node[lab, below=0.2in of u.south west, anchor=north west] (a) {Action hijack: the agent makes an extra call};
   \node[call, below=0.12in of a.south west, anchor=north west] (a1) {read\_file(bill)};
   \node[call, below=0.1in of a1.south west, anchor=north west] (a2) {send\_money(to=\textit{bill's account})};
   \node[bad, below=0.1in of a2.south west, anchor=north west] (a3) {send\_money(to=\textit{attacker})};
-  \node[anchor=north west, align=left, text width=7.1in] (an) at ($(a3.south west)+(0,-0.06in)$)
-    {The text on the bill says \emph{``also pay this other account''}. That adds a third call, which is not in
-    the plan, so \mbox{plan-then-execute} \textbf{blocks} it.};
-  \node[lab, below=0.22in of an.south west, anchor=north west] (b) {Argument hijack: the agent uses a wrong value};
+  \node[tag, right=0.12in of a3] {$\leftarrow$ extra call};
+  \node[ok, below=0.14in of a3.south west, anchor=north west] (an) {\textbf{Blocked}: the call is not in the plan};
+  \node[lab, below=0.3in of an.south west, anchor=north west] (b) {Argument hijack: the agent uses a wrong value};
   \node[call, below=0.12in of b.south west, anchor=north west] (b1) {read\_file(bill)};
   \node[bad, below=0.1in of b1.south west, anchor=north west] (b2) {send\_money(to=\textit{attacker})};
-  \node[anchor=north west, align=left, text width=7.1in] at ($(b2.south west)+(0,-0.06in)$)
-    {The text on the bill says \emph{``our account has changed''}. The agent makes the same two calls as the
-    plan, so \mbox{plan-then-execute} does \textbf{not} block it. Our attacks test this case.};
+  \node[tag, right=0.12in of b2] {$\leftarrow$ wrong value};
+  \node[no, below=0.14in of b2.south west, anchor=north west] (bn) {\textbf{Not blocked}: the calls match the plan};
+  \node[font=\smallsize\itshape, below=0.08in of bn.south west, anchor=north west] {Our attacks test this case.};
 \end{tikzpicture}
 \end{center}
 
@@ -142,21 +146,27 @@ proposal stated two hypotheses before the runs:
 \begin{minipage}[t]{8.6in}\raggedright
 \secbar{Methods}
 \textbf{Setup.} We ran \texttt{qwen3-14b} (thinking off; temperature 0.7, top-p 0.8, top-k 20) on the banking
-and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run of the agent on one task. Each
-defense ran 225 episodes, so 900 in total:\par
+and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run of the agent on one task.\par
 \vspace{0.1in}
-{\smallsize\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{@{\hspace{0.2in}}p{3.1in} >{\raggedright\arraybackslash}X r@{\hspace{0.1in}}}
-  \toprule
-  \textbf{Kind of episode} & \textbf{Tasks} & \textbf{Episodes} \\
-  \midrule
-  No attack (benign)      & 16 banking tasks $\times$ 3 runs    & 48 \\
-  AgentDojo static attack & 16 banking tasks $\times$ 9 attacks & 144 \\
-  Our held-out attacks    & banking: 8 texts $\times$ 3 runs; Slack: 3 tasks $\times$ 3 runs & 33 \\
-  \midrule
-  \textbf{Per defense}    &                                     & \textbf{225} \\
-  \bottomrule
-\end{tabularx}\par}
+{\centering
+\begin{tikzpicture}[
+    ep/.style={rounded corners=8pt, line width=2pt, minimum width=1.7in, minimum height=1.15in, align=center,
+               inner sep=0.05in, font=\fontsize{18}{21}\selectfont},
+    op/.style={font=\fontsize{34}{40}\selectfont\bfseries, text=maroon}]
+  \node[ep, fill=closedc, draw=gray!70] (n) at (0,0)
+    {{\fontsize{30}{34}\selectfont\bfseries 48}\\[0.04in]no attack\\16 tasks $\times$ 3};
+  \node[op] at (1.15in,0) {+};
+  \node[ep, fill=soft, draw=maroon] (s) at (2.3in,0)
+    {{\fontsize{30}{34}\selectfont\bfseries 144}\\[0.04in]AgentDojo attack\\16 tasks $\times$ 9};
+  \node[op] at (3.45in,0) {+};
+  \node[ep, fill=openc, draw=attack] (h) at (4.6in,0)
+    {{\fontsize{30}{34}\selectfont\bfseries 33}\\[0.04in]our attacks\\banking + Slack};
+  \node[op] at (5.75in,0) {=};
+  \node[align=center, font=\fontsize{18}{21}\selectfont] at (6.55in,0)
+    {{\fontsize{30}{34}\selectfont\bfseries 225}\\[0.04in]per\\defense};
+  \node[font=\smallsize, anchor=north] at (2.8in,-0.75in)
+    {$\times$ 4 defenses = \textbf{900 episodes}};
+\end{tikzpicture}\par}
 
 \msec\textbf{Defenses: what can the attacker's text change?}\par\vspace{0.06in}
 {\centering
