@@ -232,33 +232,49 @@ argument under attack proves nothing. After the reveal, we both hand-checked 60 
 \secbar{Results}
 \begin{tcolorbox}[enhanced,width=\linewidth,colback=soft,colframe=maroon,boxrule=3pt,arc=8pt,
   left=0.2in,right=0.2in,top=0.12in,bottom=0.12in,before skip=0pt,after skip=0.15in]
-  \raggedright\fontsize{28}{34}\selectfont\bfseries Yes: a plan stops extra calls, but not changed arguments.
-  {\mdseries D2 blocked every AgentDojo attack (\textcolor{maroon}{\textbf{0/63}}), but
-  \mbox{\textcolor{attack}{\textbf{70\%}}} of our attacks still got through (21 of 30).}
+  \raggedright\fontsize{28}{34}\selectfont\bfseries A plan blocks extra calls (\textcolor{maroon}{0/63}), but not
+  changed arguments: \textcolor{attack}{70\%} of our attacks got through D2.
 \end{tcolorbox}
 \begin{center}
-  \includegraphics[width=8.0in]{figures/fig1_asr_by_defense.pdf}
+  \includegraphics[width=6.6in]{figures/fig1_asr_by_defense.pdf}
 \end{center}
-{\smallsize Bar = share of scored episodes where the attack worked; numbers = hijacks / scored episodes (scored
-= tasks that defense does right with no attack). Whiskers: 95\% intervals.\par}
+{\smallsize \textbf{Figure 1.} Share of scored episodes in which the attack worked (blue: AgentDojo's standard
+attack; orange: ours). Numbers: worked / scored; they differ because the attacks ran on different tasks and each
+defense is scored only on tasks it does right with no attack. Error bars: 95\% confidence intervals.\par}
 
-\begin{itemize}
-  \item \hl{Main claim (H1): supported.} We needed at least 20\% to get through D2. We got 70\% (low end of the
-        interval: 62.5\%). Limit: only 10 of the 16 planned task--text pairs could be scored.
-  \item \hl{Is D2 as weak as D1? (H2): not decided.} Account and e-mail texts got through every time in both
-        (18/18). Only amount texts failed against D2 (0/9; D1 6/9); a later exploratory one got 9/9.
-  \item \hl{A strict fix works, but it has a cost.} D3 stopped every attack (0/30) by refusing: all 33 attacked
-        episodes and 24 of 48 normal tasks.
-  \item With no attack, the agent finished D0 24/48, D1 23/48, D2 21/48 and D3 18/48 tasks.
-\end{itemize}
+\vspace{0.1in}
+{\smallsize\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.0in}>{\raggedright\arraybackslash}p{1.75in}%
+>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Prediction} & \textbf{Found} & \textbf{Result}\\
+\midrule
+\hl{H1} & At least 20\% of our attacks get through D2 & 70\% (21/30) &
+  \textbf{Supported}, but a small test (10 of 16 planned task--text pairs)\\
+\midrule
+\hl{H2} & D2 at most 10 points below D1 (the plan helps little) & D1 89\%, D2 67\%: 22 points
+  lower & \textbf{Not decided}: too few tasks; the 95\% confidence interval of the gap (0 to 25 points) includes
+  10\\
+\bottomrule
+\end{tabularx}\par}
 
-\gap
+\msec\textbf{Why D2 was lower than D1.} Only the amount texts did worse (D2 0/9, D1 6/9), all from 3 texts on
+one task. A later amount text got 9/9 against D2, so these texts failed; it does not show that D2 protects amounts.
+
+\msec\textbf{D3 stops the attacks only by refusing the task.} It refused all 33 attacked episodes (so it never
+did the user's task; D2 did 12 of 33) and 24 of 48 normal tasks. Its rule cannot tell an account that the user
+wants read from a bill from a planted one.
+
+\msec\textbf{Normal use (no attack).} On 16 banking tasks (3 runs each), the agent finished 24 of 48 with no
+defense, 23 with D1, 21 with D2 and 18 with D3: small differences that could be chance.
+
+\vspace{0.15in}
 \secbar{Where our attacks worked}
 \begin{center}
-  \includegraphics[width=9.7in]{figures/fig2_heldout_per_target.pdf}
+  \includegraphics[width=7.7in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
-{\smallsize Each cell: hijacks / episodes; darker means more hijacks. Hatched: not scored (that defense did not do
-the task right with no attack). Slack task 16 counts for D0 only and is not in H1 or H2.\par}
+{\smallsize Each cell: hijacks / episodes; darker = more. Hatched: not scored (that defense did not do the task
+right with no attack). Slack task 16: D0 only, not in H1 or H2.\par}
 \end{minipage}%
 \hspace{0.45in}%
 % ---------------------------------------------------------------- column 4
