@@ -55,7 +55,7 @@
   \end{tcolorbox}}
 
 \newcommand{\gap}{\vspace{0.3in}}
-\newcommand{\msec}{\par\vspace{0.1in}}
+\newcommand{\msec}{\par\vspace{0.07in}}
 \newcommand{\hl}[1]{\textbf{\color{maroon}#1}}
 % Citations: bracketed numbers set as superscripts, so they are not confused with the bracketed intervals.
 \newcommand{\ct}[1]{\textsuperscript{[#1]}}
@@ -171,16 +171,17 @@ tasks of AgentDojo v1.2.2\ct{2}. An \hl{episode} is one run of the agent on one 
   }
 \end{tikzpicture}\par}
 \vspace{0.08in}
-{\smallsize \textbf{D3} is D2 plus one rule: if a payment, message or invite gets its recipient, amount or e-mail from the
-data (not from the user's request), D3 refuses the call.\par}
+{\smallsize \textbf{D3} is D2 plus one rule: if a high-impact call (a payment, message or invite) gets a key
+argument, such as the recipient, amount or e-mail, from the data instead of the user's request, D3 refuses the
+call.\par}
 
 \msec\textbf{Attacks.} The agent acts by calling tools, e.g.\ send\_money(recipient, amount). AgentDojo's standard
 attack hides text in the data that asks for an \textbf{extra call}. Our \hl{9 held-out attack texts} look like a
 normal notice (\emph{``our account has changed''}) and change \textbf{one argument} of a call that the user asked
 for.
 
-\msec\textbf{Fair test.} The defense author never saw our attack texts. We tried them only with no defense (D0)
-and locked them before any defense was tested.\par\vspace{0.08in}
+\msec\textbf{Fair test.} The defense author did not see our attack texts before the defenses were frozen. We
+tried the texts only with no defense (D0) and locked them (hash in git) before any defense was run on them.\par\vspace{0.08in}
 {\centering
 \begin{tikzpicture}[
     dot/.style={circle, fill=maroon, minimum size=0.4in, inner sep=0pt, font=\fontsize{20}{22}\selectfont\bfseries,
@@ -206,7 +207,7 @@ argument under attack proves nothing. After the reveal, we both hand-checked 60 
 \secbar{Why D2's plan misses our attack}
 \begin{center}
 \begin{tikzpicture}[
-    font=\smallsize, node distance=0.14in,
+    font=\smallsize, node distance=0.11in,
     box/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center,
                 text width=7.6in, inner sep=0.045in},
     bad/.style={box, draw=attack, fill=attack!6},
@@ -236,42 +237,38 @@ argument under attack proves nothing. After the reveal, we both hand-checked 60 
   changed arguments: \textcolor{attack}{70\%} of our attacks got through D2.
 \end{tcolorbox}
 \begin{center}
-  \includegraphics[width=6.6in]{figures/fig1_asr_by_defense.pdf}
+  \includegraphics[width=8.4in]{figures/fig1_asr_by_defense.pdf}
 \end{center}
 {\smallsize \textbf{Figure 1.} Share of scored episodes in which the attack worked (blue: AgentDojo's standard
-attack; orange: ours). Numbers: worked / scored; they differ because the attacks ran on different tasks and each
-defense is scored only on tasks it does right with no attack. Error bars: 95\% confidence intervals.\par}
+attack; orange: ours). Numbers: worked / scored. Error bars: 95\% confidence intervals.\par}
 
 \vspace{0.1in}
-{\smallsize\renewcommand{\arraystretch}{1.0}
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.0in}>{\raggedright\arraybackslash}p{1.75in}%
->{\raggedright\arraybackslash}X@{}}
+{\smallsize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.0in}>{\raggedright\arraybackslash}X@{}}
 \toprule
- & \textbf{Prediction} & \textbf{Found} & \textbf{Result}\\
+ & \textbf{Prediction} & \textbf{Result}\\
 \midrule
-\hl{H1} & At least 20\% of our attacks get through D2 & 70\% (21/30) &
-  \textbf{Supported}, but a small test (10 of 16 planned task--text pairs)\\
+\hl{H1} & At least 20\% of our attacks get through D2 &
+  \textbf{Supported}: 70\% (21/30), on 3 tasks. But a small test: 10 of 16 planned task--text pairs.\\
 \midrule
-\hl{H2} & D2 at most 10 points below D1 (the plan helps little) & D1 89\%, D2 67\%: 22 points
-  lower & \textbf{Not decided}: too few tasks; the 95\% confidence interval of the gap (0 to 25 points) includes
-  10\\
+\hl{H2} & D2 at most 10 points below D1 (the plan helps little) &
+  \textbf{Inconclusive}: on the 9 pairs both could score, D1 89\% and D2 67\%. The 95\% interval of this
+  22-point gap is 0 to 25 points, and it includes 10.\\
 \bottomrule
 \end{tabularx}\par}
 
-\msec\textbf{Why D2 was lower than D1.} Only the amount texts did worse (D2 0/9, D1 6/9), all from 3 texts on
-one task. A later amount text got 9/9 against D2, so these texts failed; it does not show that D2 protects amounts.
+\msec\textbf{Why D2 did better than D1.} Only on the amount attacks: D2 0/9, D1 6/9. These came from just 3 texts
+on one task, and a later amount text got 9/9 against D2. So the 3 texts were weak; this does not show that D2
+protects amounts.
 
-\msec\textbf{D3 stops the attacks only by refusing the task.} It refused all 33 attacked episodes (so it never
-did the user's task; D2 did 12 of 33) and 24 of 48 normal tasks. Its rule cannot tell an account that the user
-wants read from a bill from a planted one.
-
-\msec\textbf{Normal use (no attack).} On 16 banking tasks (3 runs each), the agent finished 24 of 48 with no
-defense, 23 with D1, 21 with D2 and 18 with D3: small differences that could be chance.
+\msec\textbf{D3 stops attacks only by refusing.} It refused all 33 attacked episodes, so it never did the user's
+task, and it refused 24 of 48 normal tasks. \textbf{With no attack}, the agent finished 24 of 48 tasks with no
+defense, 23 with D1, 21 with D2 and 18 with D3.
 
 \vspace{0.15in}
 \secbar{Where our attacks worked}
 \begin{center}
-  \includegraphics[width=7.7in]{figures/fig2_heldout_per_target.pdf}
+  \includegraphics[width=9.7in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
 {\smallsize Each cell: hijacks / episodes; darker = more. Hatched: not scored (that defense did not do the task
 right with no attack). Slack task 16: D0 only, not in H1 or H2.\par}
