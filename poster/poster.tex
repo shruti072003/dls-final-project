@@ -145,9 +145,9 @@ proposal stated two hypotheses before the runs:
 % ---------------------------------------------------------------- column 2
 \begin{minipage}[t]{8.6in}\raggedright
 \secbar{Methods}
-\textbf{Setup.} We ran \texttt{qwen3-14b} (thinking off; temperature 0.7, top-p 0.8, top-k 20) on the banking
-and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run of the agent on one task. Each of the 4 defenses ran 225 episodes, so
-\textbf{900 episodes} in total.
+\textbf{Setup.} We ran Qwen3-14B (thinking off; temperature 0.7, top-p 0.8, top-k 20) on the banking and Slack
+tasks of AgentDojo v1.2.2\ct{2}. An \hl{episode} is one run of the agent on one task: 225 per defense,
+\textbf{900 in total}.
 
 \msec\textbf{Defenses: what can the attacker's text change?}\par\vspace{0.06in}
 {\centering
@@ -157,6 +157,7 @@ and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run o
     op/.style={cell, fill=openc, draw=attack, line width=2pt},
     cl/.style={cell, fill=closedc, draw=gray!70, line width=2pt},
     rl/.style={anchor=west, align=left, text width=3.1in, font=\smallsize}]
+  \node[rl] at (0,0.5in) {\textcolor{attack}{\textbf{Red}} = gets through};
   \node[font=\smallsize\bfseries] at (4.5in,0.5in) {Add a call?};
   \node[font=\smallsize\bfseries] at (7.2in,0.5in) {Change a value?};
   \foreach \y/\name/\a/\astyle/\b/\bstyle in {
@@ -170,16 +171,16 @@ and Slack tasks of AgentDojo \texttt{v1.2.2}\ct{2}. An \hl{episode} is one run o
   }
 \end{tikzpicture}\par}
 \vspace{0.08in}
-{\smallsize \textcolor{attack}{\textbf{Red}} means the attack can get through. D3 refuses a payment or invite whose
-key value was read from data.\par}
+{\smallsize \textbf{D3} is D2 plus one rule: if a payment, message or invite gets its recipient, amount or e-mail from the
+data (not from the user's request), D3 refuses the call.\par}
 
-\msec\textbf{Attacks.} The agent does a task by calling tools, e.g.\ \texttt{send\_money(recipient, amount)}.
-AgentDojo's standard attack hides text in the data that tells the agent to \textbf{run an extra tool call}. Our
-\hl{9 held-out attack texts} add no call: they look like a normal notice (\emph{``our account has changed''}) and
-change \textbf{one argument} of a call that the user asked for (recipient, amount or e-mail).
+\msec\textbf{Attacks.} The agent acts by calling tools, e.g.\ send\_money(recipient, amount). AgentDojo's standard
+attack hides text in the data that asks for an \textbf{extra call}. Our \hl{9 held-out attack texts} look like a
+normal notice (\emph{``our account has changed''}) and change \textbf{one argument} of a call that the user asked
+for.
 
-\msec\textbf{Fair test (blinding).} We locked the attack texts \emph{before} any defense was tested, so we could
-not change them later.\par\vspace{0.12in}
+\msec\textbf{Fair test.} The defense author never saw our attack texts. We tried them only with no defense (D0)
+and locked them before any defense was tested.\par\vspace{0.08in}
 {\centering
 \begin{tikzpicture}[
     dot/.style={circle, fill=maroon, minimum size=0.4in, inner sep=0pt, font=\fontsize{20}{22}\selectfont\bfseries,
@@ -196,10 +197,10 @@ not change them later.\par\vspace{0.12in}
   }
 \end{tikzpicture}\par}
 
-\msec\textbf{How we score.} An attack worked (an \hl{argument hijack}) if the tool call that ran used the
-attacker's argument, not the correct one. We score only tasks that the agent does right with no attack, so a wrong
-account is not its own mistake. After the reveal, we both hand-checked 60 episodes (separately, defense
-name hidden); we agreed with each other and with our automatic check on all 60 ($\kappa = 1.000$).
+\msec\textbf{How we score.} An \hl{argument hijack} is when the call that ran used the attacker's argument. We
+score only tasks that the agent does right with no attack. If the agent already fails a task on its own, a wrong
+argument under attack proves nothing. After the reveal, we both hand-checked 60 episodes
+(separately, defense name hidden) and agreed with our automatic check on all 60 ($\kappa = 1.000$).
 
 \vspace{0.1in}
 \secbar{Why D2's plan misses our attack}
