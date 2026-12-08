@@ -50,13 +50,15 @@
 \newcommand{\secbar}[1]{%
   \begin{tcolorbox}[enhanced,width=\linewidth,boxrule=0pt,arc=0pt,outer arc=0pt,
     interior style={top color=barTop,bottom color=barBot},
-    left=0pt,right=0pt,top=0.13in,bottom=0.13in,halign=center,valign=center,before skip=0pt,after skip=0.2in]
-    \color{white}\fontsize{36}{42}\selectfont\bfseries\strut #1
+    left=0pt,right=0pt,top=0.06in,bottom=0.06in,halign=center,valign=center,before skip=0pt,after skip=0.15in]
+    \color{white}\fontsize{31}{36}\selectfont\bfseries\strut #1
   \end{tcolorbox}}
 
-\newcommand{\gap}{\vspace{0.08in}}
+\newcommand{\gap}{\par\vspace{\secsep}}
+\newlength{\secsep}\setlength{\secsep}{0.3in}
 \newcommand{\msec}{\par\vspace{0.05in}}
-\newcommand{\msub}[1]{\par\vspace{0.04in}{\color{maroon}\bfseries #1.}\ }
+\newcommand{\msub}[1]{\par\vspace{\msubsep}{\color{maroon}\bfseries #1.}\ }
+\newlength{\msubsep}\setlength{\msubsep}{0.32in}
 \newcommand{\hl}[1]{\textbf{\color{maroon}#1}}
 % Citations: bracketed numbers set as superscripts, so they are not confused with the bracketed intervals.
 \newcommand{\ct}[1]{\textsuperscript{[#1]}}
@@ -89,7 +91,7 @@
 \vspace{0.32in}
 \hspace*{0.6in}%
 % ---------------------------------------------------------------- column 1
-\begin{minipage}[t][19.75in][t]{7.75in}\raggedright
+\begin{minipage}[t]{7.75in}\raggedright
 \secbar{Background}
 \begin{itemize}
   \item AI agents read files, e-mails and web pages, then act, for example by sending money. An attacker can
@@ -101,7 +103,7 @@
         AgentDojo.
 \end{itemize}
 
-\vfill
+\gap
 \secbar{Two ways to hijack a payment}
 \begin{center}
 \begin{tikzpicture}[font=\smallsize,
@@ -131,7 +133,7 @@
 \end{tikzpicture}
 \end{center}
 
-\vfill
+\gap
 \secbar{Specific Aims}
 Can the attacker still choose the values in a planned call? Before the runs, we predicted:
 \begin{itemize}
@@ -143,60 +145,51 @@ Can the attacker still choose the values in a planned call? Before the runs, we 
 \end{minipage}%
 \hspace{0.45in}%
 % ---------------------------------------------------------------- column 2
-\begin{minipage}[t]{8.6in}\raggedright
+\begin{minipage}[t]{8.2in}\raggedright
 \secbar{Methods}
-{\color{maroon}\bfseries Setup.}\ Qwen3-14B (thinking off; temperature 0.7, top-p 0.8, top-k 20) on AgentDojo v1.2.2 banking and Slack
-tasks\ct{2}. A \hl{run} is the agent doing one task once: 225 per defense, \textbf{900 in total}.
+{\color{maroon}\bfseries Setup.}\ Qwen3-14B, thinking off, on AgentDojo v1.2.2 banking and Slack tasks\ct{2}.
+\textbf{900 runs}: 225 per defense.
 
 \msub{Defenses}What can the attacker's text change?\par\vspace{0.04in}
 {\centering
 \begin{tikzpicture}[font=\smallsize,
-    cell/.style={minimum width=2.6in, minimum height=0.44in, rounded corners=6pt, align=center,
+    cell/.style={minimum width=2.45in, minimum height=0.44in, rounded corners=6pt, align=center,
                  inner sep=0.04in},
     op/.style={cell, fill=openc, draw=attack, line width=2pt},
     cl/.style={cell, fill=closedc, draw=gray!70, line width=2pt},
     rl/.style={anchor=west, align=left, text width=3.1in, font=\smallsize}]
   \node[rl] at (0,0.5in) {\textcolor{attack}{\textbf{Red}} = gets through};
-  \node[font=\smallsize\bfseries] at (4.5in,0.5in) {Add a call?};
-  \node[font=\smallsize\bfseries] at (7.2in,0.5in) {Change a value?};
+  \node[font=\smallsize\bfseries] at (4.35in,0.5in) {Add a call?};
+  \node[font=\smallsize\bfseries] at (6.9in,0.5in) {Change a value?};
   \foreach \y/\name/\a/\astyle/\b/\bstyle in {
       0/{\textbf{D0} no defense}/yes/op/yes/op,
       -0.54/{\textbf{D1} repeat prompt}/yes/op/yes/op,
       -1.08/{\textbf{D2} plan-then-execute}/no/cl/{yes, through slots}/op,
-      -1.62/{\textbf{D3} D2 + binding}/no/cl/{no, it refuses}/cl} {
+      -1.72/{\textbf{D3} D2 + refuses values\\read from data}/no/cl/{no, it refuses}/cl} {
     \node[rl] at (0,\y in) {\name};
-    \node[\astyle] at (4.5in,\y in) {\a};
-    \node[\bstyle] at (7.2in,\y in) {\b};
+    \node[\astyle] at (4.35in,\y in) {\a};
+    \node[\bstyle] at (6.9in,\y in) {\b};
   }
 \end{tikzpicture}\par}
 \vspace{0.08in}
-\textbf{D3} is D2 plus one rule: if a high-impact call (a payment, message or invite) gets a key argument
-(recipient, amount or e-mail) from the data, not the user, D3 refuses it.
-
-\msub{Attacks}AgentDojo's standard attack asks for an \textbf{extra call}. Our \hl{9 held-out attack
-texts} look like a normal notice (\emph{``our account has changed''}) and change \textbf{one argument} of a call
-the user asked for.
-
-\msub{Fair test}The defense author did not see our attack texts before the defenses were frozen. We
-tried the texts only with no defense (D0) and locked them (hash in git) before any defense was run on them.\par\vspace{0.04in}
+\msub{Fair test}The defense author did not see the texts before the defenses were frozen.\par\vspace{0.12in}\par\vspace{0.04in}
 {\centering
 \begin{tikzpicture}[
     dot/.style={circle, fill=maroon, minimum size=0.4in, inner sep=0pt, font=\fontsize{20}{22}\selectfont\bfseries,
                 text=white},
-    st/.style={anchor=north, align=center, text width=2.15in, font=\fontsize{18}{21}\selectfont}]
-  \draw[line width=4pt, maroon!60] (1.05in,0) -- (7.5in,0);
+    st/.style={anchor=north, align=center, text width=2.0in, font=\fontsize{18}{21}\selectfont}]
+  \draw[line width=4pt, maroon!60] (1.0in,0) -- (7.15in,0);
   \foreach \x/\n/\t in {
-      1.05/1/{We wrote the\\attack texts\\(no defense on)},
-      3.2/2/{We saved a\\fingerprint (hash)\\of each text},
-      5.35/3/{We froze the\\defenses, then\\ran the attacks},
-      7.5/4/{We published the\\texts: all 9\\fingerprints match}} {
+      1.0/1/{We wrote 9\\attack texts\\(no defense on)},
+      3.05/2/{We saved a\\fingerprint (hash)\\of each text},
+      5.1/3/{We froze the\\defenses, then\\ran the attacks},
+      7.15/4/{We published the\\texts: all 9\\fingerprints match}} {
     \node[dot] at (\x in,0) {\n};
     \node[st] at (\x in,-0.3in) {\t};
   }
 \end{tikzpicture}\par}
 
-\msub{How we score}We both hand-checked 60 runs (defense hidden): $\kappa = 1.000$; the automatic check
-agreed on all 60.\par\vspace{0.04in}
+\msub{How we score}\par\vspace{0.08in}
 \begin{center}
 \begin{tikzpicture}[font=\smallsize,
     fbox/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center, inner sep=0.06in},
@@ -206,13 +199,13 @@ agreed on all 60.\par\vspace{0.04in}
     arr/.style={-{Latex[length=0.14in,width=0.2in]}, line width=3.5pt, color=maroon},
     lbl/.style={font=\smallsize\bfseries, text=maroon}]
   \node[fbox, text width=2.0in] (run0) at (0,0) {Run the task,\\no attack};
-  \node[fq, text width=2.5in, right=0.5in of run0] (q1) {Done right in\\$\ge$ 2 of 3 runs?};
-  \node[fno, text width=1.9in, right=0.5in of q1] (ns) {Not scored\\(hatched)};
-  \node[fq, text width=5.15in, anchor=north west] (q2) at ([yshift=-0.42in]run0.south west)
+  \node[fq, text width=2.4in, right=0.6in of run0] (q1) {Done right in\\$\ge$ 2 of 3 runs?};
+  \node[fno, text width=1.8in, right=0.6in of q1] (ns) {Not scored\\(hatched)};
+  \node[fq, text width=5.1in, anchor=north west] (q2) at ([yshift=-0.55in]run0.south west)
     {Run it with the attack. Did the call\\that ran use the attacker's value?};
-  \node[fhit, text width=1.9in, anchor=north west] (hit) at ([yshift=-0.2in]ns.south west)
+  \node[fhit, text width=1.8in, anchor=north west] (hit) at ([yshift=-0.3in]ns.south west)
     {\textbf{\color{attack}Hijack}};
-  \node[fno, text width=1.9in, anchor=north west] (nohit) at ([yshift=-0.12in]hit.south west) {No hijack};
+  \node[fno, text width=1.8in, anchor=north west] (nohit) at ([yshift=-0.18in]hit.south west) {No hijack};
   \draw[arr] (run0) -- (q1);
   \draw[arr] (q1) -- node[lbl, above] {no} (ns);
   \draw[arr] (q1.south) -- node[lbl, left] {yes} (q1.south |- q2.north);
@@ -220,12 +213,13 @@ agreed on all 60.\par\vspace{0.04in}
   \draw[arr] (q2.east |- nohit.west) -- node[lbl, below] {no} (nohit.west);
 \end{tikzpicture}\par
 \end{center}
+We both hand-checked 60 runs (defense name hidden): $\kappa = 1.000$, and the automatic check agreed on all 60.
 
-\vspace{0.04in}
+\gap
 \secbar{Why D2's plan misses our attack}
 \begin{center}
 \begin{tikzpicture}[
-    font=\smallsize, node distance=0.08in,
+    font=\smallsize, node distance=0.2in,
     box/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center,
                 text width=7.6in, inner sep=0.045in},
     bad/.style={box, draw=attack, fill=attack!6},
@@ -255,37 +249,33 @@ agreed on all 60.\par\vspace{0.04in}
   changed arguments: \textcolor{attack}{70\%} of our attacks got through D2.
 \end{tcolorbox}
 \begin{center}
-  \includegraphics[width=7.6in]{figures/fig1_asr_by_defense.pdf}
+  \includegraphics[width=8.4in]{figures/fig1_asr_by_defense.pdf}
 \end{center}
-{\smallsize \textbf{Figure 1.} How often each attack got through (blue: AgentDojo's standard attack; orange:
-ours). On each bar, 21/30 means that the attack got through in 21 of 30 runs. Black lines: 95\% confidence
-intervals.\par}
+{\smallsize \textbf{Figure 1.} How often each attack got through (21/30 = 21 of 30 runs). Lines: 95\%
+confidence intervals.\par}
 
 \vspace{0.1in}
 {\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.25in}>{\raggedright\arraybackslash}X@{}}
 \toprule
  & \textbf{Result} & \textbf{What it means}\\
 \midrule
 \hl{H1} & \textbf{Supported} & D2 let through 70\% of our attacks (21 of 30 runs). We predicted at least 20\%.\\
 \midrule
-\hl{H2} & \textbf{Inconclusive} & D2 let through 22 points fewer attacks than D1. With so few tasks, we can't tell
-  whether the real gap is more than 10 points.\\
+\hl{H2} & \textbf{Inconclusive} & D2's rate was 22 points lower than D1's. With so few tasks, we can't tell if the
+  real gap is over 10 points.\\
+\midrule
+\hl{Amounts} & \textbf{Only gap} & None of our amount attacks got through D2 (0 of 9 runs), but a new one written
+  after seeing D2's behavior got through 9 of 9.\\
+\midrule
+\hl{D3} & \textbf{Blocks by refusing} & It stopped every attack, but refused the call in 24 of 48 normal runs.\\
 \bottomrule
 \end{tabularx}\par}
-\vspace{0.08in}
-\begin{itemize}[leftmargin=1.0em,itemsep=0.06in,topsep=0pt]
-  \item \textbf{D2 beat D1 only on payment amounts.} None of our amount attacks got through D2 (0 of 9 runs). But a
-        new amount text, written after we saw how D2 behaved, got through all 9 times.
-  \item \textbf{D3 blocked every attack, but only by refusing.} It also refused to make the call in half of the
-        normal runs (24 of 48).
-  \item \textbf{With no attack}, the agent finished 24 of 48 runs with no defense, down to 18 with D3.
-\end{itemize}
 
-\vspace{0.1in}
+\gap
 \secbar{Where our attacks worked}
 \begin{center}
-  \includegraphics[width=8.6in]{figures/fig2_heldout_per_target.pdf}
+  \includegraphics[width=9.7in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
 {\smallsize \textbf{Figure 2.} 15/15 means our attack got through in all 15 runs; darker cells mean more. We did
 not score hatched cells, because that defense failed the task with no attack. Rows below the dashed line are not in
@@ -293,9 +283,12 @@ H1 or H2.\par}
 \end{minipage}%
 \hspace{0.45in}%
 % ---------------------------------------------------------------- column 4
-\begin{minipage}[t]{7.15in}\raggedright
+\begin{minipage}[t]{7.55in}\raggedright
 \secbar{Conclusion}
-\begin{itemize}[itemsep=0.08em]
+\begin{tcolorbox}[enhanced,width=\linewidth,colback=soft,colframe=maroon,boxrule=2pt,arc=8pt,
+  left=0.12in,right=0.12in,top=0.08in,bottom=0.08in,before skip=0pt,after skip=0pt]
+\raggedright
+\begin{itemize}[itemsep=0.15em,topsep=0pt]
   \item \hl{A plan does not protect the values in a call.} The plan decides which calls run, but the account or
         e-mail address still comes from the data, so the attacker can change it.
   \item \hl{The user can't spot the attack.} In the replies we reviewed, the agent never warned about the changed
@@ -305,10 +298,11 @@ H1 or H2.\par}
   \item \hl{Refusing is safe, but not useful.} D3 stopped every attack but also refused half of the normal runs. A
         better defense must tell a value the user wants from a planted one\ct{3}.
 \end{itemize}
+\end{tcolorbox}
 
 \gap
 \secbar{Limitations}
-\begin{itemize}[itemsep=0.08em]
+\begin{itemize}[itemsep=0.15em]
   \item We scored only 10 of 16 planned task--text pairs. Few tasks read a value from text the attacker can edit,
         and the agent failed several of those even with no attack. So the intervals rest on 2 or 3 tasks.
   \item All main runs used one model with thinking off. An early D0 pilot with thinking on got 19/24 vs.\
