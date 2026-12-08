@@ -220,8 +220,8 @@ defenses were frozen.\par\vspace{0.06in}\par\vspace{0.04in}
   \draw[arr] (q2.east |- nohit.west) -- node[lbl, below] {no} (nohit.west);
 \end{tikzpicture}\par
 \end{center}
-We both hand-checked 60 runs without seeing the defense name. Our labels agreed fully ($\kappa$ = 1.000), and
-the automatic check also agreed on all 60.
+We both hand-checked 60 runs with the defense name hidden. We agreed on all 60 ($\kappa$ = 1.000), and so did
+the automatic check.
 
 \gap
 \secbar{Why D2's plan misses our attack}
@@ -276,8 +276,8 @@ lines show 95\% confidence intervals.\par}
 \hl{H2} & \textbf{Inconclusive} & D2's rate was 22 points lower than D1's. However, because we had so few tasks, we
   cannot tell whether the real gap is over 10 points.\\
 \midrule
-\hl{Amounts} & \textbf{Only gap} & None of our amount attacks got through D2 (0 of 9 runs). However, a new attack that
-  we wrote after seeing D2's behavior got through in all 9 runs.\\
+\hl{Amounts} & \textbf{Only gap} & None of our amount attacks got through D2 (0 of 9 runs). However, an adaptive
+  attack, written after we studied D2, got through in all 9 runs.\\
 \midrule
 \hl{D3} & \textbf{Blocks by refusing} & D3 stopped every attack, but it also refused the call in 24 of 48 normal runs.\\
 \bottomrule
@@ -286,11 +286,11 @@ lines show 95\% confidence intervals.\par}
 \gap
 \secbar{Where our attacks worked}
 \begin{center}
-  \includegraphics[width=8.8in]{figures/fig2_heldout_per_target.pdf}
+  \includegraphics[width=8.6in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
 {\capsize \textbf{Figure 2.} 15/15 means that our attack got through in all 15 runs, and darker cells mean that
 more attacks got through. We did not score the hatched cells, because that defense failed the task even with no
-attack. The rows below the dashed line are not part of H1 or H2.\par}
+attack. The rows in the shaded box are extra runs and are not part of H1 or H2.\par}
 \end{minipage}%
 \hspace{0.45in}%
 % ---------------------------------------------------------------- column 4
@@ -315,14 +315,14 @@ attack. The rows below the dashed line are not part of H1 or H2.\par}
 \par\vspace{0.1in}
 \secbar{Limitations}
 \begin{itemize}[itemsep=0.04em]
-  \item We scored only 10 of the 16 planned task--text pairs. This is because few tasks read a value from text
-        that the attacker can edit, and the agent failed several of those tasks even with no attack. As a
-        result, our intervals rest on only 2 or 3 tasks.
+  \item Few tasks read a value from text that the attacker can edit, and the agent failed several of those tasks
+        even with no attack. So we scored only 10 of the 16 planned task--text pairs, and our intervals rest on
+        2 or 3 tasks.
   \item All main runs used one model with thinking off. In an early D0 pilot on banking task 0, 19 of 24 attacks
-        got through with thinking on, compared with 23 of 24 with thinking off. This matches Jia et al.\ct{5}.
-  \item We tuned our 9 attack texts on D0 only. However, in our one test of an attacker who had studied D2, the
-        new text got through in 9 of 9 runs (Figure 2, last row). Therefore, our numbers may understate what an
-        adaptive attacker can do.
+        got through with thinking on and 23 of 24 with it off, which matches Jia et al.\ct{5}.
+  \item We tuned our 9 attack texts against D0 only. Our one adaptive attack, written after we studied D2, got
+        through in all 9 runs (Figure 2, last row). So our rates may underestimate what an adaptive attacker can
+        do.
 \end{itemize}
 
 \par\vspace{0.1in}

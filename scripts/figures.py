@@ -190,7 +190,18 @@ def fig2(res: dict, out: Path, adaptive: dict | None = None) -> str:
     ax.axhline(len(TARGETS) - 1, color=TEXT_2, linewidth=1.2, linestyle=(0, (4, 2)), zorder=4)
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
-    if poster:
+    if poster:  # shade the rows below the dashed line (extra runs, not in H1 or H2) and label them
+        from matplotlib.transforms import blended_transform_factory
+        ax.set_ylim(rows + 0.55, 0)
+        fig.canvas.draw()
+        inv = ax.transAxes.inverted()
+        x0 = min(inv.transform(lab.get_window_extent())[0][0] for lab in ax.get_yticklabels()) - 0.045
+        tr = blended_transform_factory(ax.transAxes, ax.transData)
+        y0 = len(TARGETS) - 1 - 0.08
+        ax.add_patch(plt.Rectangle((x0, y0), 1.01 - x0, rows + 0.52 - y0, transform=tr, facecolor="#f4ecec",
+                                   edgecolor="#800000", linewidth=1.5, zorder=0, clip_on=False))
+        ax.text(x0 + 0.02, rows + 0.28, "Extra runs (not in H1 or H2)", transform=tr, ha="left", va="center",
+                fontsize=14, color="#800000", fontweight="bold")
         save(fig, out, "fig2_heldout_per_target")
         return fig2_caption(adaptive)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(0, 1))
