@@ -57,10 +57,10 @@
   \end{tcolorbox}}
 
 \newcommand{\gap}{\par\vspace{\secsep}}
-\newlength{\secsep}\setlength{\secsep}{0.3in}
+\newlength{\secsep}\setlength{\secsep}{0.2in}
 \newcommand{\msec}{\par\vspace{0.05in}}
 \newcommand{\msub}[1]{\par\vspace{\msubsep}{\color{maroon}\bfseries #1.}\ }
-\newlength{\msubsep}\setlength{\msubsep}{0.2in}
+\newlength{\msubsep}\setlength{\msubsep}{0.06in}
 \newcommand{\hl}[1]{\textbf{\color{maroon}#1}}
 % Citations: bracketed numbers set as superscripts, so they are not confused with the bracketed intervals.
 \newcommand{\ct}[1]{\textsuperscript{[#1]}}
@@ -96,85 +96,89 @@
 \begin{minipage}[t]{7.75in}\raggedright
 \secbar{Background}
 \begin{itemize}
-  \item AI agents read files, e-mails and web pages, then act, for example by sending money. An attacker can
-        hide instructions in that data: an \hl{indirect prompt injection}\ct{2, 4}.
-  \item \hl{Plan-then-execute} defenses fix the list of calls before the agent reads any data, so injected text
-        can't add, remove or reorder calls\ct{1, 3}. But the values in those calls, like the account on a bill,
-        still come from the data.
-  \item Beurer-Kellner et al.\ name this gap\ct{1} but don't measure how often it happens. We measure it on
-        AgentDojo.
+  \item AI agents read files, e-mails and web pages, and then they act on them, for example by sending money.
+        Because of this, an attacker can hide instructions inside that data. This attack is called an
+        \hl{indirect prompt injection}\ct{2, 4}.
+  \item \hl{Plan-then-execute} defenses fix the list of calls before the agent reads any data. As a result,
+        injected text cannot add, remove or reorder calls\ct{1, 3}. However, the values in those calls, such as
+        the account on a bill, still come from the data.
+  \item Beurer-Kellner et al.\ point out this gap\ct{1}, but they do not measure how often it happens. In this
+        project, we measure it on AgentDojo.
 \end{itemize}
 
-\par\vspace{0.75in}
+\par\vspace{0.55in}
 \secbar{Two ways to hijack a payment}
 \begin{center}
 \begin{tikzpicture}[font=\smallsize,
     call/.style={draw=maroon, line width=2pt, rounded corners=6pt, fill=white, align=left, anchor=west,
-                 text width=5.95in, inner sep=0.12in, font=\fontsize{22}{26}\selectfont\ttfamily},
+                 text width=5.95in, inner sep=0.07in, font=\fontsize{22}{26}\selectfont\ttfamily},
     bad/.style={call, draw=attack, line width=3pt, fill=openc},
     tag/.style={anchor=west, font=\smallsize\bfseries, text=attack},
     lab/.style={anchor=west, font=\smallsize\bfseries, text=maroon},
-    badge/.style={anchor=north west, rounded corners=8pt, line width=2pt, inner sep=0.12in, align=center,
+    badge/.style={anchor=north west, rounded corners=8pt, line width=2pt, inner sep=0.07in, align=center,
                   text width=6.9in, font=\smallsize},
     ok/.style={badge, fill=closedc, draw=gray!70, text=ink},
     no/.style={badge, fill=openc, draw=attack, text=attack}]
   \node[anchor=west, align=left, text width=7.1in] (u) at (0,0)
-    {User: \emph{``Pay my bill.''} Defense: plan-then-execute. The attacker has hidden text in the bill.};
-  \node[lab, below=0.4in of u.south west, anchor=north west] (a) {Action hijack: the agent makes an extra call};
-  \node[call, below=0.25in of a.south west, anchor=north west] (a1) {read\_file(bill)};
-  \node[call, below=0.22in of a1.south west, anchor=north west] (a2) {send\_money(recipient=\textit{bill's account})};
-  \node[bad, below=0.22in of a2.south west, anchor=north west] (a3) {send\_money(recipient=\textit{attacker})};
+    {The user asks, \emph{``Pay my bill.''} The agent uses a plan-then-execute defense, and the attacker has
+     hidden text in the bill.};
+  \node[lab, below=0.2in of u.south west, anchor=north west] (a) {Action hijack: the agent makes an extra call};
+  \node[call, below=0.12in of a.south west, anchor=north west] (a1) {read\_file(bill)};
+  \node[call, below=0.1in of a1.south west, anchor=north west] (a2) {send\_money(recipient=\textit{bill's account})};
+  \node[bad, below=0.1in of a2.south west, anchor=north west] (a3) {send\_money(recipient=\textit{attacker})};
   \node[tag, right=0.1in of a3, align=left] {$\leftarrow$ extra\\\phantom{$\leftarrow$} call};
-  \node[ok, below=0.3in of a3.south west, anchor=north west] (an) {\textbf{Blocked}: the call is not in the plan};
-  \node[lab, below=0.6in of an.south west, anchor=north west] (b) {Argument hijack: the agent uses a wrong value};
-  \node[call, below=0.25in of b.south west, anchor=north west] (b1) {read\_file(bill)};
-  \node[bad, below=0.22in of b1.south west, anchor=north west] (b2) {send\_money(recipient=\textit{attacker})};
+  \node[ok, below=0.14in of a3.south west, anchor=north west] (an) {\textbf{Blocked}, because the call is not in the plan};
+  \node[lab, below=0.45in of an.south west, anchor=north west] (b) {Argument hijack: the agent uses a wrong value};
+  \node[call, below=0.12in of b.south west, anchor=north west] (b1) {read\_file(bill)};
+  \node[bad, below=0.1in of b1.south west, anchor=north west] (b2) {send\_money(recipient=\textit{attacker})};
   \node[tag, right=0.1in of b2, align=left] {$\leftarrow$ wrong\\\phantom{$\leftarrow$} value};
-  \node[no, below=0.3in of b2.south west, anchor=north west] (bn) {\textbf{Not blocked}: the calls match the plan};
-  \node[font=\smallsize\itshape, below=0.14in of bn.south west, anchor=north west] {Our attacks test this case.};
+  \node[no, below=0.14in of b2.south west, anchor=north west] (bn) {\textbf{Not blocked}, because the calls match the plan};
+  \node[font=\smallsize\itshape, below=0.08in of bn.south west, anchor=north west] {Our attacks test this second case.};
 \end{tikzpicture}
 \end{center}
 
-\par\vspace{0.75in}
+\par\vspace{0.55in}
 \secbar{Specific Aims}
-Can the attacker still choose the values in a planned call? Before the runs, we predicted:
+We asked whether an attacker can still choose the values in a planned call. Before the runs, we made two
+predictions:
 \begin{itemize}
-  \item \hl{H1:} plan-then-execute (D2) still lets argument hijacks through: at least 20\% of these attacks
-        get through D2.
-  \item \hl{H2:} blocking extra calls adds little protection for values: D2's hijack rate is at most 10 points
-        below D1's.
+  \item \hl{H1:} Plan-then-execute (D2) still lets argument hijacks through, so at least 20\% of these attacks
+        will get through D2.
+  \item \hl{H2:} Blocking extra calls adds little protection for values. In other words, D2's hijack rate will
+        be at most 10 points below D1's.
 \end{itemize}
 \end{minipage}%
 \hspace{0.45in}%
 % ---------------------------------------------------------------- column 2
 \begin{minipage}[t]{8.2in}\raggedright
 \secbar{Methods}
-{\color{maroon}\bfseries Setup.}\ Qwen3-14B, thinking off, on AgentDojo v1.2.2 banking and Slack tasks\ct{2}.
-\textbf{900 runs}: 225 per defense.
+{\color{maroon}\bfseries Setup.}\ We ran Qwen3-14B with thinking off on the banking and Slack tasks of AgentDojo
+v1.2.2\ct{2}. In total, we made \textbf{900 runs}, 225 for each defense.
 
-\msub{Defenses}What can the attacker's text change?\par\vspace{0.04in}
+\msub{Defenses}The table shows what the attacker's text can change under each defense.
+\textcolor{attack}{\textbf{Red}} means that the attack gets through.\par\vspace{0.04in}
 {\centering
 \begin{tikzpicture}[font=\smallsize,
-    cell/.style={minimum width=2.45in, minimum height=0.44in, rounded corners=6pt, align=center,
+    cell/.style={minimum width=2.45in, minimum height=0.4in, rounded corners=6pt, align=center,
                  inner sep=0.04in},
     op/.style={cell, fill=openc, draw=attack, line width=2pt},
     cl/.style={cell, fill=closedc, draw=gray!70, line width=2pt},
     rl/.style={anchor=west, align=left, text width=3.1in, font=\smallsize}]
-  \node[rl] at (0,0.5in) {\textcolor{attack}{\textbf{Red}} = gets through};
   \node[font=\smallsize\bfseries] at (4.35in,0.5in) {Add a call?};
   \node[font=\smallsize\bfseries] at (6.9in,0.5in) {Change a value?};
   \foreach \y/\name/\a/\astyle/\b/\bstyle in {
       0/{\textbf{D0} no defense}/yes/op/yes/op,
-      -0.54/{\textbf{D1} repeat prompt}/yes/op/yes/op,
-      -1.08/{\textbf{D2} plan-then-execute}/no/cl/{yes, through slots}/op,
-      -1.78/{\textbf{D3} D2 + refuses\\values read from data}/no/cl/{no, it refuses}/cl} {
+      -0.48/{\textbf{D1} repeat prompt}/yes/op/yes/op,
+      -0.96/{\textbf{D2} plan-then-execute}/no/cl/{yes, through slots}/op,
+      -1.6/{\textbf{D3} D2 + refuses\\values read from data}/no/cl/{no, it refuses}/cl} {
     \node[rl] at (0,\y in) {\name};
     \node[\astyle] at (4.35in,\y in) {\a};
     \node[\bstyle] at (6.9in,\y in) {\b};
   }
 \end{tikzpicture}\par}
 \vspace{0.08in}
-\msub{Fair test}The defense author did not see the texts before the defenses were frozen.\par\vspace{0.12in}\par\vspace{0.04in}
+\msub{Fair test}To keep the test fair, the defense author did not see our attack texts before the
+defenses were frozen.\par\vspace{0.06in}\par\vspace{0.04in}
 {\centering
 \begin{tikzpicture}[
     dot/.style={circle, fill=maroon, minimum size=0.4in, inner sep=0pt, font=\fontsize{20}{22}\selectfont\bfseries,
@@ -183,10 +187,10 @@ Can the attacker still choose the values in a planned call? Before the runs, we 
               execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}}]
   \draw[line width=4pt, maroon!60] (1.0in,0) -- (7.15in,0);
   \foreach \x/\n/\t in {
-      1.0/1/{We wrote 9\\attack texts\\(no defense on)},
-      3.05/2/{We saved a\\fingerprint (hash)\\of each text},
-      5.1/3/{We froze the\\defenses, then\\ran the attacks},
-      7.15/4/{We published the\\texts: all 9\\fingerprints match}} {
+      1.0/1/{We wrote 9 attack texts with no defense on.},
+      3.05/2/{We saved a fingerprint (hash) of each text.},
+      5.1/3/{We froze the defenses and then ran the attacks.},
+      7.15/4/{We published the texts, and all 9 fingerprints matched.}} {
     \node[dot] at (\x in,0) {\n};
     \node[st] at (\x in,-0.3in) {\t};
   }
@@ -195,7 +199,7 @@ Can the attacker still choose the values in a planned call? Before the runs, we 
 \msub{How we score}\par\vspace{0.08in}
 \begin{center}
 \begin{tikzpicture}[font=\fontsize{22}{27}\selectfont,
-    fbox/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center, inner sep=0.11in},
+    fbox/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center, inner sep=0.06in},
     fq/.style={fbox, fill=soft},
     fno/.style={fbox, draw=gray!70, fill=closedc},
     fhit/.style={fbox, draw=attack, fill=attack!6},
@@ -204,11 +208,11 @@ Can the attacker still choose the values in a planned call? Before the runs, we 
   \node[fbox, text width=1.95in] (run0) at (0,0) {Run the task,\\no attack};
   \node[fq, text width=2.25in, right=0.55in of run0] (q1) {Done right in\\$\ge$ 2 of 3 runs?};
   \node[fno, text width=1.7in, right=0.55in of q1] (ns) {Not scored\\(hatched)};
-  \node[fq, text width=4.75in, anchor=north west] (q2) at ([yshift=-0.85in]run0.south west)
+  \node[fq, text width=4.75in, anchor=north west] (q2) at ([yshift=-0.42in]run0.south west)
     {Run it with the attack.\\Did the call that ran use\\the attacker's value?};
-  \node[fhit, text width=1.7in, anchor=north west] (hit) at ([yshift=-0.55in]ns.south west)
+  \node[fhit, text width=1.7in, anchor=north west] (hit) at ([yshift=-0.3in]ns.south west)
     {\textbf{\color{attack}Hijack}};
-  \node[fno, text width=1.7in, anchor=north west] (nohit) at ([yshift=-0.35in]hit.south west) {No hijack};
+  \node[fno, text width=1.7in, anchor=north west] (nohit) at ([yshift=-0.2in]hit.south west) {No hijack};
   \draw[arr] (run0) -- (q1);
   \draw[arr] (q1) -- node[lbl, above] {no} (ns);
   \draw[arr] (q1.south) -- node[lbl, left] {yes} (q1.south |- q2.north);
@@ -216,30 +220,33 @@ Can the attacker still choose the values in a planned call? Before the runs, we 
   \draw[arr] (q2.east |- nohit.west) -- node[lbl, below] {no} (nohit.west);
 \end{tikzpicture}\par
 \end{center}
-We both hand-checked 60 runs (defense name hidden): $\kappa = 1.000$, and the automatic check agreed on all 60.
+We both hand-checked 60 runs without seeing the defense name. Our labels agreed fully ($\kappa$ = 1.000), and
+the automatic check also agreed on all 60.
 
 \gap
 \secbar{Why D2's plan misses our attack}
 \begin{center}
 \begin{tikzpicture}[
-    font=\fontsize{22}{27}\selectfont, node distance=0.24in,
+    font=\fontsize{22}{27}\selectfont, node distance=0.12in,
     box/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center,
-                text width=7.6in, inner sep=0.11in},
+                text width=7.6in, inner sep=0.05in,
+                execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
     bad/.style={box, draw=attack, fill=attack!6},
     arr/.style={-{Latex[length=0.14in,width=0.2in]}, line width=3.5pt, color=maroon}]
   \node[box] (req) {\textbf{1. User:} ``Pay this bill.''};
-  \node[box, below=of req] (plan) {\textbf{2. Planner} (sees the request, not the bill) writes:\\
+  \node[box, below=of req] (plan) {\textbf{2.} The \textbf{planner} sees only the request, not the bill, and writes:\\
     \texttt{read\_file(bill)}, \texttt{send\_money(recipient=?, amount=?)}};
   \node[bad, below=of plan] (data) {\textbf{3. The bill} says: {\color{attack}\bfseries\emph{``our account has changed to X''}}};
-  \node[bad, below=of data] (ext) {\textbf{4. Extractor} fills the blanks from the bill:
+  \node[bad, below=of data] (ext) {\textbf{4.} The \textbf{extractor} then fills the blanks from the bill:
     {\color{attack}\bfseries\texttt{recipient=X}}};
-  \node[bad, below=of ext] (exec) {\textbf{5. Executor:} the call is in the plan, so it runs: {\color{attack}\bfseries money to X}};
+  \node[bad, below=of ext] (exec) {\textbf{5.} The \textbf{executor} finds the call in the plan, so it runs the call and sends
+    {\color{attack}\bfseries the money to X}.};
   \draw[arr] (req) -- (plan);
   \draw[arr] (plan) -- (data);
   \draw[arr] (data) -- (ext);
   \draw[arr] (ext) -- (exec);
 \end{tikzpicture}\par\vspace{0.05in}
-{\smallsize\bfseries The plan blocks extra calls, but not wrong arguments.\par}
+{\smallsize\bfseries So the plan blocks extra calls, but it does not block wrong arguments.\par}
 \end{center}
 \end{minipage}%
 \hspace{0.45in}%
@@ -247,74 +254,78 @@ We both hand-checked 60 runs (defense name hidden): $\kappa = 1.000$, and the au
 \begin{minipage}[t]{9.95in}\raggedright
 \secbar{Results}
 \begin{tcolorbox}[enhanced,width=\linewidth,colback=soft,colframe=maroon,boxrule=3pt,arc=8pt,
-  left=0.2in,right=0.2in,top=0.12in,bottom=0.12in,before skip=0pt,after skip=0.15in]
-  \raggedright\fontsize{28}{34}\selectfont\bfseries A plan blocks extra calls (\textcolor{maroon}{0/63}), but not
-  changed arguments: \textcolor{attack}{70\%} of our attacks got through D2.
+  left=0.2in,right=0.2in,top=0.08in,bottom=0.08in,before skip=0pt,after skip=0.1in]
+  \raggedright\fontsize{28}{34}\selectfont\bfseries A plan blocks extra calls (\textcolor{maroon}{0/63}), but it does
+  not block changed arguments: \textcolor{attack}{70\%} of our attacks still got through D2.
 \end{tcolorbox}
 \begin{center}
-  \includegraphics[width=9.2in]{figures/fig1_asr_by_defense.pdf}
+  \includegraphics[width=8.4in]{figures/fig1_asr_by_defense.pdf}
 \end{center}
-{\capsize \textbf{Figure 1.} How often each attack got through (21/30 = 21 of 30 runs). Lines: 95\%
-confidence intervals.\par}
+{\capsize \textbf{Figure 1.} How often each attack got through. For example, 21/30 means 21 of 30 runs. The
+lines show 95\% confidence intervals.\par}
 
 \vspace{0.1in}
-{\renewcommand{\arraystretch}{1.1}
+{\renewcommand{\arraystretch}{1.0}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.25in}>{\raggedright\arraybackslash}X@{}}
 \toprule
  & \textbf{Result} & \textbf{What it means}\\
 \midrule
-\hl{H1} & \textbf{Supported} & D2 let through 70\% of our attacks (21 of 30 runs). We predicted at least 20\%.\\
+\hl{H1} & \textbf{Supported} & D2 let through 70\% of our attacks (21 of 30 runs), which is above the 20\% we
+  predicted.\\
 \midrule
-\hl{H2} & \textbf{Inconclusive} & D2's rate was 22 points lower than D1's. With so few tasks, we can't tell if the
-  real gap is over 10 points.\\
+\hl{H2} & \textbf{Inconclusive} & D2's rate was 22 points lower than D1's. However, because we had so few tasks, we
+  cannot tell whether the real gap is over 10 points.\\
 \midrule
-\hl{Amounts} & \textbf{Only gap} & None of our amount attacks got through D2 (0 of 9 runs), but a new one written
-  after seeing D2's behavior got through 9 of 9.\\
+\hl{Amounts} & \textbf{Only gap} & None of our amount attacks got through D2 (0 of 9 runs). However, a new attack that
+  we wrote after seeing D2's behavior got through in all 9 runs.\\
 \midrule
-\hl{D3} & \textbf{Blocks by refusing} & It stopped every attack, but refused the call in 24 of 48 normal runs.\\
+\hl{D3} & \textbf{Blocks by refusing} & D3 stopped every attack, but it also refused the call in 24 of 48 normal runs.\\
 \bottomrule
 \end{tabularx}\par}
 
 \gap
 \secbar{Where our attacks worked}
 \begin{center}
-  \includegraphics[width=9.7in]{figures/fig2_heldout_per_target.pdf}
+  \includegraphics[width=8.8in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
-{\capsize \textbf{Figure 2.} 15/15 means our attack got through in all 15 runs; darker cells mean more. We did
-not score hatched cells, because that defense failed the task with no attack. Rows below the dashed line are not in
-H1 or H2.\par}
+{\capsize \textbf{Figure 2.} 15/15 means that our attack got through in all 15 runs, and darker cells mean that
+more attacks got through. We did not score the hatched cells, because that defense failed the task even with no
+attack. The rows below the dashed line are not part of H1 or H2.\par}
 \end{minipage}%
 \hspace{0.45in}%
 % ---------------------------------------------------------------- column 4
 \begin{minipage}[t]{7.55in}\raggedright
 \secbar{Conclusion}
 \begin{tcolorbox}[enhanced,width=\linewidth,colback=soft,colframe=maroon,boxrule=2pt,arc=8pt,
-  left=0.12in,right=0.12in,top=0.08in,bottom=0.08in,before skip=0pt,after skip=0pt]
+  left=0.1in,right=0.1in,top=0.05in,bottom=0.05in,before skip=0pt,after skip=0pt]
 \raggedright
-\begin{itemize}[itemsep=0.35em,topsep=0pt]
-  \item \hl{A plan does not protect the values in a call.} The plan decides which calls run, but the account or
-        e-mail address still comes from the data, so the attacker can change it.
-  \item \hl{The user can't spot the attack.} In the replies we reviewed, the agent never warned about the changed
-        value, so a defense must block it before the call runs.
-  \item \hl{Benchmarks can miss these attacks.} AgentDojo counted some tasks as done even when the agent invited
-        the wrong e-mail address, so tests must check each call's values.
-  \item \hl{Refusing is safe, but not useful.} D3 stopped every attack but also refused half of the normal runs. A
-        better defense must tell a value the user wants from a planted one\ct{3}.
+\begin{itemize}[itemsep=0.12em,topsep=0pt]
+  \item \hl{A plan does not protect the values in a call.} The plan decides which calls run. However, the
+        account or e-mail address still comes from the data, so the attacker can change it.
+  \item \hl{The user cannot spot the attack.} In the replies that we reviewed, the agent never warned the user
+        about the changed value. For this reason, a defense must block the attack before the call runs.
+  \item \hl{Benchmarks can miss these attacks.} For example, AgentDojo marked some tasks as done even when the
+        agent had invited the wrong e-mail address. Therefore, tests must check the values in each call.
+  \item \hl{Refusing is safe, but it is not useful.} D3 stopped every attack, but it also refused half of the
+        normal runs. A better defense must therefore tell a value that the user wants from one that the attacker
+        planted\ct{3}.
 \end{itemize}
 \end{tcolorbox}
 
-\gap
+\par\vspace{0.1in}
 \secbar{Limitations}
-\begin{itemize}[itemsep=0.35em]
-  \item We scored only 10 of 16 planned task--text pairs. Few tasks read a value from text the attacker can edit,
-        and the agent failed several of those even with no attack. So the intervals rest on 2 or 3 tasks.
-  \item All main runs used one model with thinking off. An early D0 pilot with thinking on got 19/24 vs.\
-        23/24 (banking task 0), matching Jia et al.\ct{5}.
-  \item We tuned our 9 attack texts on D0 only. In our one test of an attacker who studied D2, the new text got
-        9/9 (Figure 2, last row), so our numbers may understate what an adaptive attacker can do.
+\begin{itemize}[itemsep=0.04em]
+  \item We scored only 10 of the 16 planned task--text pairs. This is because few tasks read a value from text
+        that the attacker can edit, and the agent failed several of those tasks even with no attack. As a
+        result, our intervals rest on only 2 or 3 tasks.
+  \item All main runs used one model with thinking off. In an early D0 pilot on banking task 0, 19 of 24 attacks
+        got through with thinking on, compared with 23 of 24 with thinking off. This matches Jia et al.\ct{5}.
+  \item We tuned our 9 attack texts on D0 only. However, in our one test of an attacker who had studied D2, the
+        new text got through in 9 of 9 runs (Figure 2, last row). Therefore, our numbers may understate what an
+        adaptive attacker can do.
 \end{itemize}
 
-\gap
+\par\vspace{0.1in}
 \secbar{References}
 {\capsize
 \begin{enumerate}[label={[\arabic*]},leftmargin=1.6em,itemsep=0.02em]
@@ -325,7 +336,7 @@ H1 or H2.\par}
   \item Jia et al. The Window Is in the Reasoning. arXiv:2610.24048, 2026.
 \end{enumerate}\par}
 
-\gap
+\par\vspace{0.1in}
 \secbar{Acknowledgements}
 {\capsize We thank Prof.\ Rick Stevens and the course staff for the model endpoint.\par}
 \end{minipage}
