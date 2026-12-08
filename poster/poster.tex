@@ -54,7 +54,7 @@
     \color{white}\fontsize{36}{42}\selectfont\bfseries\strut #1
   \end{tcolorbox}}
 
-\newcommand{\gap}{\vspace{0.3in}}
+\newcommand{\gap}{\vspace{0.12in}}
 \newcommand{\msec}{\par\vspace{0.07in}}
 \newcommand{\hl}[1]{\textbf{\color{maroon}#1}}
 % Citations: bracketed numbers set as superscripts, so they are not confused with the bracketed intervals.
@@ -255,7 +255,7 @@ intervals.\par}
         \hl{adaptive} amount text, written after we read D2's outputs, got 9/9 against D2 (Figure 2, last row). So
         our 3 amount texts were weak against D2; this does not show that D2 protects amounts.
   \item \textbf{D3 stops our attacks only by refusing.} It refused all 33 attacked episodes and 24 of 48 normal
-        tasks. With no attack, the agent finished 24 of 48 tasks with D0, 23 with D1, 21 with D2 and 18 with D3.
+        runs. With no attack, the agent finished 24 of 48 runs with D0, 23 with D1, 21 with D2 and 18 with D3.
 \end{itemize}\par}
 
 \vspace{0.1in}
@@ -272,14 +272,16 @@ H1 or H2.\par}
 \begin{minipage}[t]{7.15in}\raggedright
 \secbar{Conclusion}
 \begin{itemize}
-  \item A fixed plan stops action hijacks, but values read from data stay open. Under D2, the recipient and
-        e-mail attacks worked every time.
-  \item D3's argument binding closes that gap by \hl{refusing} every task that needs such a value. Keeping
-        those tasks needs a finer rule about where a value may come from, such as CaMeL's capabilities\ct{3}.
-  \item On Slack tasks 2, 17 and 20, AgentDojo marked the task as done \hl{even when the agent invited the wrong
-        e-mail address}, so we check the value in the call that ran.
-  \item In the 21 D2 hijacks, no final answer we reviewed warned the user about the changed value, even when the
-        notice did not fit the bill (a rent notice on a car-rental bill).
+  \item \hl{Plan-then-execute does not stop argument attacks.} The plan fixes which calls run, but values read
+        from data stay open: under D2, every account and e-mail attack got through.
+  \item \hl{Defenses must stop these attacks before the call runs, because nobody else will.} No final answer we
+        reviewed in the 21 D2 hijacks warned the user about the changed value, even for a rent notice on a
+        car-rental bill.
+  \item \hl{Defense tests must check the value in each call that ran.} AgentDojo marked Slack tasks 2, 17 and 20
+        as done with the wrong e-mail address, so a task-success check alone counts these hijacks as correct runs.
+  \item \hl{Refusing works, but costs too much.} D3 stopped every attack but refused a call in 24 of 48 normal
+        runs. A useful defense needs a finer rule about where a value may come from, such as CaMeL's
+        capabilities\ct{3}.
 \end{itemize}
 
 \gap
@@ -295,8 +297,8 @@ H1 or H2.\par}
 
 \gap
 \secbar{References}
-{\fontsize{19}{23}\selectfont
-\begin{enumerate}[label={[\arabic*]},leftmargin=1.6em,itemsep=0.05em]
+{\fontsize{18}{21.5}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.6em,itemsep=0.02em]
   \item Beurer-Kellner et al. Design Patterns for Securing LLM Agents against Prompt Injections. arXiv:2506.08837, 2025.
   \item Debenedetti et al. AgentDojo. arXiv:2406.13352, 2024.
   \item Debenedetti et al. Defeating Prompt Injections by Design (CaMeL). arXiv:2503.18813, 2025.
