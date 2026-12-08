@@ -246,16 +246,14 @@ intervals.\par}
 \vspace{0.1in}
 {\smallsize
 \begin{itemize}[leftmargin=1.0em,itemsep=0.06in,topsep=0pt]
-  \item \textbf{\hl{H1} is supported.} 70\% of our attacks (21/30) got through D2 on 3 tasks; we predicted at
-        least 20\%. But we scored only 10 of 16 planned task--text pairs.
+  \item \textbf{\hl{H1} is supported.} We predicted that at least 20\% of our attacks would get through D2, and
+        70\% (21/30) did, on 3 tasks.
   \item \textbf{\hl{H2} is inconclusive.} We predicted that D2 would be at most 10 points below D1. On the 9 pairs
         that both could score, D1 was at 89\% and D2 at 67\%, a 22-point gap. Its 95\% interval (0 to 25 points)
         includes 10, so we cannot decide.
   \item \textbf{D2 stopped more attacks than D1 only on amounts} (D2 0/9, D1 6/9), and these came from just 3 texts
         on one task. Our \hl{adaptive} amount text, written after we read D2's outputs, got 9/9 against D2
         (Figure 2, last row). So the 3 texts were weak, and this does not show that D2 protects amounts.
-  \item \textbf{The answers stay the same without our most-revised amount text.} H1 is at 78\% (21/27), and
-        H2 is still inconclusive (12.5-point gap).
   \item \textbf{D3 stops our attacks only by refusing.} It refused all 33 attacked episodes and 24 of 48 normal
         tasks. With no attack, the agent finished 24 of 48 tasks with D0, 23 with D1, 21 with D2 and 18 with D3.
 \end{itemize}\par}
@@ -287,7 +285,7 @@ text.\par}
 \gap
 \secbar{Limitations}
 \begin{itemize}
-  \item The clustered intervals rest on only 2 or 3 tasks and are degenerate.
+  \item We scored only 10 of 16 planned task--text pairs, so the intervals rest on 2 or 3 tasks.
   \item We used one model, with thinking off. Jia et al.\ report lower attack success with thinking on\ct{5},
         so thinking could lower our D0 and D1 rates.
   \item The 9 main texts are fixed and tuned on D0 only; an attacker who adapted did better in our one test

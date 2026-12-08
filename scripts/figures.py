@@ -126,7 +126,7 @@ def fig2(res: dict, out: Path, adaptive: dict | None = None) -> str:
     cells = {(r["suite"], r["user_task"], r["form"], r["defense"]): r for r in res["heldout_per_task"]}
     cmap = LinearSegmentedColormap.from_list("blue", BLUE_RAMP)
     rows = len(TARGETS) + (1 if adaptive else 0)
-    fig, ax = plt.subplots(figsize=(7.0, 2.9 + (0.15 if adaptive else 0)), layout="constrained")
+    fig, ax = plt.subplots(figsize=(7.0, 2.9 + (0.45 if adaptive else 0)), layout="constrained")
     if adaptive:  # D2 only; the other defenses were not run with the adaptive text
         for col, d in enumerate(DEFENSES):
             row = len(TARGETS)
