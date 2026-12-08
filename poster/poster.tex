@@ -244,33 +244,37 @@ attack; orange: ours). Numbers: worked / scored. Error bars: 95\% confidence int
 
 \vspace{0.1in}
 {\smallsize\renewcommand{\arraystretch}{1.05}
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.0in}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
- & \textbf{Prediction} & \textbf{Result}\\
+\hl{H1} & \emph{Prediction: at least 20\% of our attacks get through D2.} \textbf{Supported}: 70\% (21/30), on 3
+  tasks. A small test: 10 of 16 planned task--text pairs.\\
 \midrule
-\hl{H1} & At least 20\% of our attacks get through D2 &
-  \textbf{Supported}: 70\% (21/30), on 3 tasks. But a small test: 10 of 16 planned task--text pairs.\\
+\hl{H2} & \emph{Prediction: D2 at most 10 points below D1 (the plan helps little).} \textbf{Inconclusive}: on the
+  9 pairs both could score, D1 89\%, D2 67\%. The 95\% interval of the 22-point gap is 0 to 25 points, and it
+  includes 10.\\
 \midrule
-\hl{H2} & D2 at most 10 points below D1 (the plan helps little) &
-  \textbf{Inconclusive}: on the 9 pairs both could score, D1 89\% and D2 67\%. The 95\% interval of this
-  22-point gap is 0 to 25 points, and it includes 10.\\
+\hl{Gap} & \emph{Why did D2 do better than D1?} Only on the amount attacks: D2 0/9, D1 6/9 (3 texts, 1 task).
+  Our \hl{adaptive} amount text, written after we read D2's outputs, got 9/9 against D2 (Figure 2, last row).
+  So the 3 texts were weak; this does not show that D2 protects amounts.\\
+\midrule
+\hl{Check} & \emph{H1 and H2 without the most-revised amount text.} Same answers: H1 78\% (21/27), supported; H2
+  gap 12.5 points, still inconclusive.\\
+\midrule
+\hl{D3} & \emph{Does D3 stop our attacks?} Yes, but \textbf{only by refusing}: it refused all 33 attacked
+  episodes and 24 of 48 normal tasks.\\
+\midrule
+\hl{Normal} & \emph{Tasks done with no attack (of 48):} D0 24, D1 23, D2 21, D3 18.\\
 \bottomrule
 \end{tabularx}\par}
 
-\msec\textbf{Why D2 did better than D1.} Only on the amount attacks: D2 0/9, D1 6/9. These came from just 3 texts
-on one task. Our \hl{adaptive} amount text, written after we read D2's outputs, got 9/9 against D2 on the same
-task (Figure 2, last row). So the 3 texts were weak; this does not show that D2 protects amounts.
-
-\msec\textbf{D3 stops attacks only by refusing.} It refused all 33 attacked episodes, so it never did the user's
-task, and it refused 24 of 48 normal tasks. \textbf{With no attack}, the agent finished 24 of 48 tasks with no
-defense, 23 with D1, 21 with D2 and 18 with D3.
-
 \vspace{0.1in}
+\secbar{Where our attacks worked}
 \begin{center}
   \includegraphics[width=9.7in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
-{\smallsize \textbf{Figure 2. Where our attacks worked.} Each cell: hijacks / episodes; darker = more. Hatched: not scored (that defense did not do the task
-right with no attack). Below the dashed line, not in H1 or H2: Slack task 16 and our adaptive text.\par}
+{\smallsize \textbf{Figure 2.} Each cell: hijacks / episodes; darker = more. Hatched: not scored (that defense did
+not do the task right with no attack). Below the dashed line, not in H1 or H2: Slack task 16 and our adaptive
+text.\par}
 \end{minipage}%
 \hspace{0.45in}%
 % ---------------------------------------------------------------- column 4
