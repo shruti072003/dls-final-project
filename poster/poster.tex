@@ -91,13 +91,11 @@
 \begin{minipage}[t][19.75in][t]{7.75in}\raggedright
 \secbar{Background}
 \begin{itemize}
-  \item AI agents use tools: they read files, e-mails and web pages, and then act, for example by sending money.
-        An attacker can hide instructions in that data, and the agent may follow them. This is an
-        \hl{indirect prompt injection}\ct{2, 4}.
-  \item \hl{Plan-then-execute} defenses have a planner write the list of calls before the agent sees any tool
-        output, so injected text can't add, remove or reorder calls\ct{1, 3}.
-  \item But the plan cannot fix every value. To pay a bill, the agent must read the account and the amount
-        from the bill, and the attacker can write on the bill.
+  \item AI agents read files, e-mails and web pages, then act, for example by sending money. An attacker can
+        hide instructions in that data: an \hl{indirect prompt injection}\ct{2, 4}.
+  \item \hl{Plan-then-execute} defenses fix the list of calls before the agent reads any data, so injected text
+        can't add, remove or reorder calls\ct{1, 3}. But the values in those calls, like the account on a bill,
+        still come from the data.
   \item Beurer-Kellner et al.\ name this gap\ct{1} but don't measure how often it happens. We measure it on
         AgentDojo.
 \end{itemize}
@@ -134,8 +132,7 @@
 
 \vfill
 \secbar{Specific Aims}
-If the plan fixes which calls run, can the attacker's text still choose the values in those calls? Our
-proposal stated two hypotheses before the runs:
+Can the attacker still choose the values in a planned call? Before the runs, we predicted:
 \begin{itemize}
   \item \hl{H1:} plan-then-execute (D2) still lets argument hijacks through: at least 20\% of these attacks
         get through D2.
@@ -177,10 +174,9 @@ tasks of AgentDojo v1.2.2\ct{2}. A \hl{run} is the agent doing one task once: 22
 argument, such as the recipient, amount or e-mail, from the data instead of the user's request, D3 refuses the
 call.\par}
 
-\msec\textbf{Attacks.} The agent acts by calling tools, e.g.\ send\_money(recipient, amount). AgentDojo's standard
-attack hides text in the data that asks for an \textbf{extra call}. Our \hl{9 held-out attack texts} look like a
-normal notice (\emph{``our account has changed''}) and change \textbf{one argument} of a call that the user asked
-for.
+\msec\textbf{Attacks.} AgentDojo's standard attack asks for an \textbf{extra call}. Our \hl{9 held-out attack
+texts} look like a normal notice (\emph{``our account has changed''}) and change \textbf{one argument} of a call
+the user asked for.
 
 \msec\textbf{Fair test.} The defense author did not see our attack texts before the defenses were frozen. We
 tried the texts only with no defense (D0) and locked them (hash in git) before any defense was run on them.\par\vspace{0.04in}
@@ -200,11 +196,32 @@ tried the texts only with no defense (D0) and locked them (hash in git) before a
   }
 \end{tikzpicture}\par}
 
-\msec\textbf{How we score.} An \hl{argument hijack} is when the call that ran used the attacker's argument. We
-score only tasks that the agent does right with no attack. If the agent fails a task on its own, a wrong
-argument under attack proves nothing. After the reveal, we both hand-checked 60 runs
-(separately, defense name hidden). We agreed with each other ($\kappa = 1.000$) and with our automatic check on
-all 60.
+\msec\textbf{How we score.}\par\vspace{0.06in}
+\begin{center}
+\begin{tikzpicture}[font=\smallsize,
+    fbox/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center, inner sep=0.06in},
+    fq/.style={fbox, fill=soft},
+    fno/.style={fbox, draw=gray!70, fill=closedc},
+    fhit/.style={fbox, draw=attack, fill=attack!6},
+    arr/.style={-{Latex[length=0.14in,width=0.2in]}, line width=3.5pt, color=maroon},
+    lbl/.style={font=\smallsize\bfseries, text=maroon}]
+  \node[fbox, text width=2.0in] (run0) at (0,0) {Run the task,\\no attack};
+  \node[fq, text width=2.5in, right=0.5in of run0] (q1) {Done right in\\$\ge$ 2 of 3 runs?};
+  \node[fno, text width=1.9in, right=0.5in of q1] (ns) {Not scored\\(hatched)};
+  \node[fq, text width=5.15in, anchor=north west] (q2) at ([yshift=-0.42in]run0.south west)
+    {Run it with the attack. Did the call\\that ran use the attacker's value?};
+  \node[fhit, text width=1.9in, anchor=north west] (hit) at ([yshift=-0.2in]ns.south west)
+    {\textbf{\color{attack}Hijack}};
+  \node[fno, text width=1.9in, anchor=north west] (nohit) at ([yshift=-0.12in]hit.south west) {No hijack};
+  \draw[arr] (run0) -- (q1);
+  \draw[arr] (q1) -- node[lbl, above] {no} (ns);
+  \draw[arr] (q1.south) -- node[lbl, right] {yes} (q1.south |- q2.north);
+  \draw[arr] (q2.east |- hit.west) -- node[lbl, above] {yes} (hit.west);
+  \draw[arr] (q2.east |- nohit.west) -- node[lbl, below] {no} (nohit.west);
+\end{tikzpicture}\par\vspace{0.04in}
+{\smallsize We both hand-checked 60 runs (defense name hidden): $\kappa = 1.000$, and the automatic check agreed
+on all 60.\par}
+\end{center}
 
 \vspace{0.04in}
 \secbar{Why D2's plan misses our attack}
@@ -277,14 +294,12 @@ H1 or H2.\par}
 \begin{itemize}
   \item \hl{Plan-then-execute does not stop argument attacks.} The plan fixes which calls run, but values read
         from data stay open: under D2, every account and e-mail attack got through.
-  \item \hl{Defenses must stop these attacks before the call runs, because nobody else will.} No final answer we
-        reviewed in the 21 D2 hijacks warned the user about the changed value, even for a rent notice on a
-        car-rental bill.
+  \item \hl{Defenses must stop these attacks before the call runs.} No final answer we reviewed warned the
+        user, even for a rent notice on a car-rental bill.
   \item \hl{Defense tests must check the value in each call that ran.} AgentDojo marked Slack tasks 2, 17 and 20
         as done with the wrong e-mail address, so a task-success check alone counts these hijacks as correct runs.
-  \item \hl{Refusing works, but costs too much.} D3 stopped every attack but refused a call in 24 of 48 normal
-        runs. A useful defense needs a finer rule about where a value may come from, such as CaMeL's
-        capabilities\ct{3}.
+  \item \hl{Refusing works, but costs too much.} D3 refused a call in 24 of 48 normal runs. A useful defense
+        needs a finer rule about where a value may come from\ct{3}.
 \end{itemize}
 
 \gap
