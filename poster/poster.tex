@@ -244,29 +244,20 @@ ours). On each bar, 21/30 means that the attack got through in 21 of 30 runs. Bl
 intervals.\par}
 
 \vspace{0.1in}
-{\smallsize\renewcommand{\arraystretch}{1.05}
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
-\toprule
-\hl{H1} & \emph{Prediction: at least 20\% of our attacks get through D2.} \textbf{Supported}: 70\% (21/30), on 3
-  tasks. A small test: 10 of 16 planned task--text pairs.\\
-\midrule
-\hl{H2} & \emph{Prediction: D2 at most 10 points below D1 (the plan helps little).} \textbf{Inconclusive}: on the
-  9 pairs both could score, D1 89\%, D2 67\%. The 95\% interval of the 22-point gap is 0 to 25 points, and it
-  includes 10.\\
-\midrule
-\hl{Gap} & \emph{Why did D2 do better than D1?} Only on the amount attacks: D2 0/9, D1 6/9 (3 texts, 1 task).
-  Our \hl{adaptive} amount text, written after we read D2's outputs, got 9/9 against D2 (Figure 2, last row).
-  So the 3 texts were weak; this does not show that D2 protects amounts.\\
-\midrule
-\hl{Check} & \emph{H1 and H2 without the most-revised amount text.} Same answers: H1 78\% (21/27), supported; H2
-  gap 12.5 points, still inconclusive.\\
-\midrule
-\hl{D3} & \emph{Does D3 stop our attacks?} Yes, but \textbf{only by refusing}: it refused all 33 attacked
-  episodes and 24 of 48 normal tasks.\\
-\midrule
-\hl{Normal} & \emph{Tasks done with no attack (of 48):} D0 24, D1 23, D2 21, D3 18.\\
-\bottomrule
-\end{tabularx}\par}
+{\smallsize
+\begin{itemize}[leftmargin=1.0em,itemsep=0.06in,topsep=0pt]
+  \item \textbf{\hl{H1} supported: 70\% of our attacks got through D2} (21/30; we predicted at least 20\%), on 3
+        tasks. A small test: 10 of 16 planned task--text pairs.
+  \item \textbf{\hl{H2} inconclusive.} We predicted that D2 is at most 10 points below D1. On the 9 pairs both
+        could score, D1 89\% and D2 67\%: a 22-point gap, but its 95\% interval (0 to 25 points) includes 10.
+  \item \textbf{D2 stopped more attacks than D1 only on amounts} (D2 0/9, D1 6/9; 3 texts, 1 task). Our
+        \hl{adaptive} amount text, written after we read D2's outputs, got 9/9 against D2 (Figure 2, last row).
+        So the 3 texts were weak; this does not show that D2 protects amounts.
+  \item \textbf{Same answers without the most-revised amount text:} H1 78\% (21/27); H2 gap 12.5 points, still
+        inconclusive.
+  \item \textbf{D3 stops attacks only by refusing:} it refused all 33 attacked episodes and 24 of 48 normal
+        tasks. With no attack, tasks done (of 48): D0 24, D1 23, D2 21, D3 18.
+\end{itemize}\par}
 
 \vspace{0.1in}
 \secbar{Where our attacks worked}
