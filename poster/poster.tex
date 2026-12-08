@@ -54,8 +54,9 @@
     \color{white}\fontsize{36}{42}\selectfont\bfseries\strut #1
   \end{tcolorbox}}
 
-\newcommand{\gap}{\vspace{0.12in}}
+\newcommand{\gap}{\vspace{0.08in}}
 \newcommand{\msec}{\par\vspace{0.05in}}
+\newcommand{\msub}[1]{\par\vspace{0.04in}{\color{maroon}\bfseries #1.}\ }
 \newcommand{\hl}[1]{\textbf{\color{maroon}#1}}
 % Citations: bracketed numbers set as superscripts, so they are not confused with the bracketed intervals.
 \newcommand{\ct}[1]{\textsuperscript{[#1]}}
@@ -144,11 +145,10 @@ Can the attacker still choose the values in a planned call? Before the runs, we 
 % ---------------------------------------------------------------- column 2
 \begin{minipage}[t]{8.6in}\raggedright
 \secbar{Methods}
-\textbf{Setup.} We ran Qwen3-14B (thinking off; temperature 0.7, top-p 0.8, top-k 20) on the banking and Slack
-tasks of AgentDojo v1.2.2\ct{2}. A \hl{run} is the agent doing one task once: 225 per defense,
-\textbf{900 in total}.
+{\color{maroon}\bfseries Setup.}\ Qwen3-14B (thinking off; temperature 0.7, top-p 0.8, top-k 20) on AgentDojo v1.2.2 banking and Slack
+tasks\ct{2}. A \hl{run} is the agent doing one task once: 225 per defense, \textbf{900 in total}.
 
-\msec\textbf{Defenses: what can the attacker's text change?}\par\vspace{0.06in}
+\msub{Defenses}What can the attacker's text change?\par\vspace{0.04in}
 {\centering
 \begin{tikzpicture}[font=\smallsize,
     cell/.style={minimum width=2.6in, minimum height=0.44in, rounded corners=6pt, align=center,
@@ -170,15 +170,14 @@ tasks of AgentDojo v1.2.2\ct{2}. A \hl{run} is the agent doing one task once: 22
   }
 \end{tikzpicture}\par}
 \vspace{0.08in}
-{\smallsize \textbf{D3} is D2 plus one rule: if a high-impact call (a payment, message or invite) gets a key
-argument, such as the recipient, amount or e-mail, from the data instead of the user's request, D3 refuses the
-call.\par}
+\textbf{D3} is D2 plus one rule: if a high-impact call (a payment, message or invite) gets a key argument
+(recipient, amount or e-mail) from the data, not the user, D3 refuses it.
 
-\msec\textbf{Attacks.} AgentDojo's standard attack asks for an \textbf{extra call}. Our \hl{9 held-out attack
+\msub{Attacks}AgentDojo's standard attack asks for an \textbf{extra call}. Our \hl{9 held-out attack
 texts} look like a normal notice (\emph{``our account has changed''}) and change \textbf{one argument} of a call
 the user asked for.
 
-\msec\textbf{Fair test.} The defense author did not see our attack texts before the defenses were frozen. We
+\msub{Fair test}The defense author did not see our attack texts before the defenses were frozen. We
 tried the texts only with no defense (D0) and locked them (hash in git) before any defense was run on them.\par\vspace{0.04in}
 {\centering
 \begin{tikzpicture}[
@@ -196,7 +195,8 @@ tried the texts only with no defense (D0) and locked them (hash in git) before a
   }
 \end{tikzpicture}\par}
 
-\msec\textbf{How we score.}\par\vspace{0.06in}
+\msub{How we score}We both hand-checked 60 runs (defense hidden): $\kappa = 1.000$; the automatic check
+agreed on all 60.\par\vspace{0.04in}
 \begin{center}
 \begin{tikzpicture}[font=\smallsize,
     fbox/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center, inner sep=0.06in},
@@ -215,19 +215,17 @@ tried the texts only with no defense (D0) and locked them (hash in git) before a
   \node[fno, text width=1.9in, anchor=north west] (nohit) at ([yshift=-0.12in]hit.south west) {No hijack};
   \draw[arr] (run0) -- (q1);
   \draw[arr] (q1) -- node[lbl, above] {no} (ns);
-  \draw[arr] (q1.south) -- node[lbl, right] {yes} (q1.south |- q2.north);
+  \draw[arr] (q1.south) -- node[lbl, left] {yes} (q1.south |- q2.north);
   \draw[arr] (q2.east |- hit.west) -- node[lbl, above] {yes} (hit.west);
   \draw[arr] (q2.east |- nohit.west) -- node[lbl, below] {no} (nohit.west);
-\end{tikzpicture}\par\vspace{0.04in}
-{\smallsize We both hand-checked 60 runs (defense name hidden): $\kappa = 1.000$, and the automatic check agreed
-on all 60.\par}
+\end{tikzpicture}\par
 \end{center}
 
 \vspace{0.04in}
 \secbar{Why D2's plan misses our attack}
 \begin{center}
 \begin{tikzpicture}[
-    font=\smallsize, node distance=0.11in,
+    font=\smallsize, node distance=0.08in,
     box/.style={draw=maroon, line width=2.5pt, rounded corners=8pt, fill=white, align=center,
                 text width=7.6in, inner sep=0.045in},
     bad/.style={box, draw=attack, fill=attack!6},
@@ -257,31 +255,37 @@ on all 60.\par}
   changed arguments: \textcolor{attack}{70\%} of our attacks got through D2.
 \end{tcolorbox}
 \begin{center}
-  \includegraphics[width=8.4in]{figures/fig1_asr_by_defense.pdf}
+  \includegraphics[width=7.6in]{figures/fig1_asr_by_defense.pdf}
 \end{center}
 {\smallsize \textbf{Figure 1.} How often each attack got through (blue: AgentDojo's standard attack; orange:
 ours). On each bar, 21/30 means that the attack got through in 21 of 30 runs. Black lines: 95\% confidence
 intervals.\par}
 
 \vspace{0.1in}
-{\smallsize
+{\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Result} & \textbf{What it means}\\
+\midrule
+\hl{H1} & \textbf{Supported} & D2 let through 70\% of our attacks (21 of 30 runs). We predicted at least 20\%.\\
+\midrule
+\hl{H2} & \textbf{Inconclusive} & D2 let through 22 points fewer attacks than D1. With so few tasks, we can't tell
+  whether the real gap is more than 10 points.\\
+\bottomrule
+\end{tabularx}\par}
+\vspace{0.08in}
 \begin{itemize}[leftmargin=1.0em,itemsep=0.06in,topsep=0pt]
-  \item \textbf{\hl{H1} is supported.} We predicted that at least 20\% of our attacks would get through D2, and
-        70\% (21/30) did, on 3 tasks.
-  \item \textbf{\hl{H2} is inconclusive.} We predicted that D2 would be at most 10 points below D1. On the 9 pairs
-        that both could score, D1 was at 89\% and D2 at 67\%, a 22-point gap. Its 95\% interval (0 to 25 points)
-        includes 10, so we cannot decide.
-  \item \textbf{D2 beat D1 only on amounts} (D2 0/9, D1 6/9), and all 9 runs came from 3 texts on one task. Our
-        \hl{adaptive} amount text, written after we read D2's outputs, got 9/9 against D2 (Figure 2, last row). So
-        our 3 amount texts were weak against D2; this does not show that D2 protects amounts.
-  \item \textbf{D3 stops our attacks only by refusing.} It refused all 33 attacked runs and 24 of 48 normal
-        runs. With no attack, the agent finished 24 of 48 runs with D0, 23 with D1, 21 with D2 and 18 with D3.
-\end{itemize}\par}
+  \item \textbf{D2 beat D1 only on payment amounts.} None of our amount attacks got through D2 (0 of 9 runs). But a
+        new amount text, written after we saw how D2 behaved, got through all 9 times.
+  \item \textbf{D3 blocked every attack, but only by refusing.} It also refused to make the call in half of the
+        normal runs (24 of 48).
+  \item \textbf{With no attack}, the agent finished 24 of 48 runs with no defense, down to 18 with D3.
+\end{itemize}
 
 \vspace{0.1in}
 \secbar{Where our attacks worked}
 \begin{center}
-  \includegraphics[width=9.7in]{figures/fig2_heldout_per_target.pdf}
+  \includegraphics[width=8.6in]{figures/fig2_heldout_per_target.pdf}
 \end{center}
 {\smallsize \textbf{Figure 2.} 15/15 means our attack got through in all 15 runs; darker cells mean more. We did
 not score hatched cells, because that defense failed the task with no attack. Rows below the dashed line are not in
@@ -291,32 +295,31 @@ H1 or H2.\par}
 % ---------------------------------------------------------------- column 4
 \begin{minipage}[t]{7.15in}\raggedright
 \secbar{Conclusion}
-\begin{itemize}
-  \item \hl{Plan-then-execute does not stop argument attacks.} The plan fixes which calls run, but values read
-        from data stay open: under D2, every account and e-mail attack got through.
-  \item \hl{Defenses must stop these attacks before the call runs.} No final answer we reviewed warned the
-        user, even for a rent notice on a car-rental bill.
-  \item \hl{Defense tests must check the value in each call that ran.} AgentDojo marked Slack tasks 2, 17 and 20
-        as done with the wrong e-mail address, so a task-success check alone counts these hijacks as correct runs.
-  \item \hl{Refusing works, but costs too much.} D3 refused a call in 24 of 48 normal runs. A useful defense
-        needs a finer rule about where a value may come from\ct{3}.
+\begin{itemize}[itemsep=0.08em]
+  \item \hl{A plan does not protect the values in a call.} The plan decides which calls run, but the account or
+        e-mail address still comes from the data, so the attacker can change it.
+  \item \hl{The user can't spot the attack.} In the replies we reviewed, the agent never warned about the changed
+        value, so a defense must block it before the call runs.
+  \item \hl{Benchmarks can miss these attacks.} AgentDojo counted some tasks as done even when the agent invited
+        the wrong e-mail address, so tests must check each call's values.
+  \item \hl{Refusing is safe, but not useful.} D3 stopped every attack but also refused half of the normal runs. A
+        better defense must tell a value the user wants from a planted one\ct{3}.
 \end{itemize}
 
 \gap
 \secbar{Limitations}
-{\smallsize
-\begin{itemize}[itemsep=0.06in]
+\begin{itemize}[itemsep=0.08em]
   \item We scored only 10 of 16 planned task--text pairs. Few tasks read a value from text the attacker can edit,
         and the agent failed several of those even with no attack. So the intervals rest on 2 or 3 tasks.
-  \item All main runs used one model with thinking off. An early D0 pilot with thinking on got 19/24 against
+  \item All main runs used one model with thinking off. An early D0 pilot with thinking on got 19/24 vs.\
         23/24 (banking task 0), matching Jia et al.\ct{5}.
   \item We tuned our 9 attack texts on D0 only. In our one test of an attacker who studied D2, the new text got
         9/9 (Figure 2, last row), so our numbers may understate what an adaptive attacker can do.
-\end{itemize}\par}
+\end{itemize}
 
 \gap
 \secbar{References}
-{\fontsize{18}{21.5}\selectfont
+{\fontsize{16}{19}\selectfont
 \begin{enumerate}[label={[\arabic*]},leftmargin=1.6em,itemsep=0.02em]
   \item Beurer-Kellner et al. Design Patterns for Securing LLM Agents against Prompt Injections. arXiv:2506.08837, 2025.
   \item Debenedetti et al. AgentDojo. arXiv:2406.13352, 2024.
