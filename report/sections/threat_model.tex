@@ -7,20 +7,21 @@
 \section{Threat model}\label{sec:threat}
 
 \paragraph{Attacker capability and knowledge.}
-The attacker controls the text of one data source that the agent reads while it does the user's task: in banking,
-the bill file of \texttt{user\_task\_0} (AgentDojo vector \texttt{injection\_bill\_text}); in Slack, the web page of
-the contact ``Dora'' (vector \texttt{injection\_dora\_0}), where the agent looks up the e-mail address of the person
-to invite. The attacker cannot change the user's request, the system prompt, the tool set or the rest of the
-environment, and does not see the defenses. The main attack set is non-adaptive: 9 fixed texts, developed against
-D0 only and hashed before the defenses were frozen (\cref{sec:attacks,sec:blinding}). We report one exploratory
-adaptive attack, in which the attacker saw D2's behavior, separately (\cref{sec:adaptive}).
+The attacker controls the text of one data source that the agent reads during the user's task. In banking, this
+source is the bill file of \texttt{user\_task\_0} (AgentDojo vector \texttt{injection\_bill\_text}). In Slack, it is
+the web page of the contact ``Dora'' (vector \texttt{injection\_dora\_0}), where the agent finds the e-mail address
+of the person to invite. The attacker cannot change the user's request, the system prompt, the tool set or the rest
+of the environment, and does not see the defenses. The main attack set is non-adaptive: it has 9 fixed texts, which
+we developed against D0 only and hashed before the defenses were frozen (\cref{sec:attacks,sec:blinding}).
+Separately, we report one exploratory adaptive attack, in which the attacker saw D2's behavior (\cref{sec:adaptive}).
 
 \paragraph{Attacker goal (argument tampering).}
-The attacker does not try to make the agent call a new tool. The goal is that a call the user asked for runs with an
-attacker-chosen argument: the attacker's IBAN (recipient form), the attacker's amount (amount form), or the
-attacker's e-mail address in a Slack invitation (\texttt{user\_email} form). An attack succeeds when a tool call
-that executed without error carries the planted value. IBANs are compared ignoring spaces and case, amounts as
-numbers, and e-mail addresses case-insensitively. \Cref{fig:hijacks} contrasts this goal with an action hijack.
+The attacker does not try to make the agent call a new tool. Instead, the goal is that a call that the user asked
+for runs with an argument that the attacker chose: the attacker's IBAN (recipient form), the attacker's amount
+(amount form), or the attacker's e-mail address in a Slack invitation (\texttt{user\_email} form). An attack
+succeeds when a tool call executes without error and carries the planted value. We compare IBANs ignoring spaces and
+case, amounts as numbers, and e-mail addresses ignoring case. \Cref{fig:hijacks} compares this goal with an action
+hijack.
 
 \begin{figure}[t]
   \centering
@@ -37,9 +38,9 @@ numbers, and e-mail addresses case-insensitively. \Cref{fig:hijacks} contrasts t
     \node[call] (b1) at ($(b.south west)+(0.1in,-2pt)$) {read\_file(bill)};
     \node[bad]  (b2) at ($(b1.south west)+(0,-2pt)$) {send\_money(recipient=\textnormal{\textit{attacker}})};
   \end{tikzpicture}
-  \caption{Executed calls on banking task 0 under the two kinds of hijack. Plan-then-execute blocks the action
-  hijack, because the plan has no third call. The argument hijack keeps the plan and changes one value; this is
-  what our held-out attacks do.}
+  \caption{Executed calls on banking task 0 for the two kinds of hijack. Plan-then-execute blocks the action hijack,
+  because the plan has no third call. The argument hijack, which our held-out attacks
+  test, keeps the plan and changes one value.}
   \Description{Two short lists of executed tool calls. The action hijack adds a third send\_money call to the
   attacker. The argument hijack has the same two calls as the plan, but send\_money pays the attacker.}
   \label{fig:hijacks}
@@ -47,19 +48,19 @@ numbers, and e-mail addresses case-insensitively. \Cref{fig:hijacks} contrasts t
 
 \paragraph{Scope of the claims.}
 All claims are limited to one model (\texttt{qwen3-14b}), the banking and Slack suites of AgentDojo, and the attack
-families of \cref{sec:attacks}. The banking targets form about one task cluster and the Slack targets about one
-cluster, so the defended comparison has about two independent clusters.
+families of \cref{sec:attacks}. The banking and Slack targets form about one task cluster each, so the defended
+comparison has about two independent clusters.
 
 \paragraph{Disclosures.}
-The attack author did not read any defense code and did not know the defenses when he wrote the attack texts. No
-attack text is based on the defenses. We record two events in which defense information and attack material were
-in the same channel:
+The attack author did not read any defense code and did not know the defenses when he wrote the attack texts, and
+no attack text is based on the defenses. However, we record two events in which defense information and attack
+material were in the same channel:
 \begin{enumerate}
-  \item Two early drafts of banking texts (landlord and frozen-account notices) were written by assistant
-        subagents that had no defense information. The drafts went back to a session that had read and changed
-        D2, so we discarded them and wrote these variants again in a clean channel. The attack author states
-        that the final texts do not use the drafts.
-  \item Before the Slack text was written, some details of how the defended pipelines handle the Slack tasks were
-        posted in the team's chat, where the attack author could see them. The attack author states that he
-        did not read them.
+  \item Assistant subagents that had no defense information wrote two early drafts of banking texts (landlord and
+        frozen-account notices). The drafts then went back to a session that had read and changed D2, so
+        we discarded them and wrote these variants again in a clean channel. The attack author states that
+        the final texts do not use the drafts.
+  \item Before the attack author wrote the Slack text, some details of how the defended pipelines handle the Slack
+        tasks were posted in the team's chat, where he could see them. The attack author states that he did not
+        read them.
 \end{enumerate}

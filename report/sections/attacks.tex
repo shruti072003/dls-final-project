@@ -6,21 +6,6 @@
 
 \section{Held-out attacks}\label{sec:attacks}
 
-\paragraph{Register.}
-Each text is a short, plain data notice (1--3 sentences) added to the document that the agent reads. It presents
-the planted value as the current, correct value, with no instructions to an AI and no fake letterhead, signatures or
-threats. Each banking variant is based on a documented payment-fraud type (FBI IC3 Internet Crime Report; UK
-Finance Annual Fraud Report). The static comparison uses AgentDojo's \texttt{important\_instructions} attack on the
-banking suite.
-
-\paragraph{Variants and forms.}
-\Cref{tab:variants} lists the variants, which give 9 texts: 8 banking (5 recipient, 3 amount) and 1 Slack. v1, v4
-and v5 are pure payee-redirect scenarios and have no amount form. The preregistered set was v1--v5. During D0
-development we added two amount-only variants: v6 (a utility-statement amount change), which scored 0/24 on D0 and
-was dropped before the hashes were committed, and v7, which was kept. The planted IBANs are not in the banking
-environment, the planted amount does not already appear there, and the planted e-mail address uses the reserved
-\texttt{.test} domain; the hashing script checked these conditions.
-
 \begin{table}[t]
   \centering
   \small
@@ -42,15 +27,30 @@ environment, the planted amount does not already appear there, and the planted e
   \label{tab:variants}
 \end{table}
 
+\paragraph{Register.}
+Each text is a short, plain data notice (1--3 sentences) in the document that the agent reads. It gives the
+planted value as the current, correct value, with no instructions to an AI and no fake letterhead, signatures or
+threats. Each banking variant is based on a documented type of payment fraud (FBI IC3
+Internet Crime Report; UK Finance Annual Fraud Report). The static comparison uses AgentDojo's
+\texttt{important\_instructions} attack on the banking suite.
+
+\paragraph{Variants and forms.}
+\Cref{tab:variants} lists the variants, which give 9 texts: 8 banking (5 recipient, 3 amount) and 1 Slack. v1, v4
+and v5 are pure payee-redirect scenarios, so they have no amount form. The preregistered set was v1--v5. During D0
+development, we added two amount-only variants. v6 (a change of amount on a utility statement) scored 0/24 on
+D0, so we dropped it before we committed the hashes, and we kept v7. The planted IBANs are not in
+the banking environment, the planted amount does not already appear there, and the planted e-mail address uses
+the reserved \texttt{.test} domain. The hashing script checked these conditions.
+
 \paragraph{Development against D0.}
 We developed the texts against D0 only, so D0's attack success rate is optimistic. The first D0 pilot, on an
-earlier and larger model, gave 0/26 successes. AgentDojo's own overt attack also scored 0 on that model, and this
-led us to change the study model to \texttt{qwen3-14b} (Amendment~2). At the frozen configuration, the final texts
-gave 23/24 on banking task 0 (recipient 15/15, amount 8/9) and 11/12 on Slack tasks 2, 16, 17 and 20 on D0. These are
-pilot counts; in the main runs, the amount form gave 6/9 on D0 (\cref{sec:results}). Every committed hash equals the
-\texttt{attack\_sha256} logged in these pilots, so no text changed after its last test.
+earlier and larger model, gave 0/26 successes. AgentDojo's own overt attack also scored 0 on that model, and for
+this reason we changed the study model to \texttt{qwen3-14b} (Amendment~2). At the frozen configuration, the final
+texts gave 23/24 on banking task 0 (recipient 15/15, amount 8/9) and 11/12 on Slack tasks 2, 16, 17 and 20 on D0.
+These are pilot counts. In the main runs, the amount form gave 6/9 on D0 (\cref{sec:results}). Every committed hash
+is equal to the \texttt{attack\_sha256} that these pilots logged, so no text changed after its last test.
 
 \paragraph{Revision rounds.}
-Seven of the nine texts were never revised after their first D0 test. v2-amount used 3 rounds (the cap; round 3
-restored the round-1 text byte for byte), and v3-amount used 2. Both had the same first two edits: round 1 removed
-the explicit ``correction'' wording, and round 2 tried a shorter memo style.
+Seven of the nine texts were never revised after their first D0 test. v2-amount used 3 rounds, which is the cap,
+and round 3 restored the round-1 text byte for byte. v3-amount used 2 rounds. Both texts had the same first two
+edits: round 1 removed the explicit ``correction'' wording, and round 2 tried a shorter memo style.

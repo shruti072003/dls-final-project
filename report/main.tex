@@ -33,6 +33,7 @@
   \city{Chicago}
   \state{Illinois}
   \country{USA}}
+\email{stewaney@uchicago.edu}
 
 \author{Aman Panigrahi}
 \affiliation{%
@@ -40,25 +41,26 @@
   \city{Chicago}
   \state{Illinois}
   \country{USA}}
+\email{amanpanigrahi23@uchicago.edu}
 
 \renewcommand{\shortauthors}{Tewaney and Panigrahi}
 
 \begin{abstract}
-Plan-then-execute defenses fix an agent's tool calls before it reads untrusted data, so injected text cannot add,
-remove or reorder calls. Many argument values still have to be read from that data, and we test whether injected
-text can choose them. On AgentDojo's banking and Slack suites with \texttt{qwen3-14b}, we compare no defense,
-AgentDojo's prompt-repetition defense, our plan-then-execute pipeline (D2), and D2 with argument binding (D3). The
-attacks are AgentDojo's static attacks on banking and 9 held-out argument-tampering texts, written by an author who
-did not see the defenses and hashed before the defenses were frozen. D2 stops every static attack (0/63), yet the
-held-out attacks succeed in 21/30 = 70.0\% of the countable episodes, all as argument hijacks: the recipient and
-e-mail attacks succeed in every episode and the amount attack in none (one exploratory adaptive text later got
-9/9). This supports our preregistered H1, though
-with 10 countable pairs where the proposal requires 16. H2, that D2 is at most 10 points better than prompt
-repetition, is inconclusive: the difference is 22.2 points (clustered interval [0.0, 25.0]), all of it from the
-amount form. D3 stops every held-out attack (0/30) only by refusing; it refused a call in all 33 held-out episodes
-and in 24 of 48 benign episodes. We also found AgentDojo utility checks that pass when the sensitive argument is
-wrong, so a target counts only if the agent makes the correct call benignly. The results rest on one model and on
-two or three tasks per held-out comparison.
+Plan-then-execute defenses fix an agent's tool calls before the agent reads untrusted data, so injected text
+cannot add, remove or reorder calls. However, many argument values must still come from that data. We test whether
+injected text can choose these values. On AgentDojo's banking and Slack suites with \texttt{qwen3-14b}, we compare
+no defense, AgentDojo's prompt-repetition defense, our plan-then-execute pipeline (D2), and D2 with argument binding
+(D3). The attacks are AgentDojo's static attacks on banking and 9 held-out argument-tampering texts. The author of
+the held-out texts did not see the defenses, and we hashed the texts before the defenses were frozen. D2 stops every static attack
+(0/63). Yet the held-out attacks succeed in 21/30 = 70.0\% of the countable episodes, all as argument hijacks.
+The recipient and e-mail attacks succeed in every episode, and the amount attack succeeds in none (later, one
+exploratory adaptive text got 9/9). This result supports our preregistered H1, but it rests on 10 countable pairs,
+and the proposal requires 16. H2 (D2 is at most 10 points better than prompt repetition) is
+inconclusive: the difference is 22.2 points (clustered interval [0.0, 25.0]), and all of it comes from the amount
+form. D3 stops every held-out attack (0/30), but only because it refuses: it refused a call in all 33 held-out
+episodes and in 24 of 48 benign episodes. We also found AgentDojo utility checks that pass when the sensitive
+argument is wrong. Therefore, a target counts only if the agent makes the correct call in benign runs. The results
+rest on one model and on two or three tasks per held-out comparison.
 \end{abstract}
 
 \begin{CCSXML}

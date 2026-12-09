@@ -7,40 +7,40 @@
 
 A tool-using agent reads data that it does not control, such as files, messages and web pages, while it does the
 user's task. In an indirect prompt injection, text in that data steers the agent's tool
-calls~\cite{greshake2023indirect,debenedetti2024agentdojo}. Plan-then-execute defenses respond by changing the
-agent's structure. A planner that never sees tool output fixes the list of tool calls before the agent reads any
-untrusted data, so injected text cannot add, remove or reorder calls~\cite{beurerkellner2025design,debenedetti2025camel}.
-The plan often cannot fix every argument value, though. To pay a bill, the agent has to read the recipient and the
-amount from the bill, which is the data that the attacker controls. Beurer-Kellner et al.\ name this limit: the plan
-of tool calls is fixed, ``but a prompt injection can still manipulate the inputs to these tool
-calls''~\cite{beurerkellner2025design}. They do not measure it. We ask: \emph{does plan-then-execute still let
+calls~\cite{greshake2023indirect,debenedetti2024agentdojo}. Plan-then-execute defenses change the structure of the
+agent to stop this. A planner that never sees tool output fixes the list of tool calls before the agent reads any
+untrusted data. As a result, injected text cannot add, remove or reorder calls~\cite{beurerkellner2025design,debenedetti2025camel}.
+However, the plan often cannot fix every argument value. For example, to pay a bill, the agent must read the
+recipient and the amount from the bill, and the attacker controls that bill. Beurer-Kellner et al.\ name this limit:
+the plan of tool calls is fixed, ``but a prompt injection can still manipulate the inputs to these tool
+calls''~\cite{beurerkellner2025design}. They do not measure it, so we ask: \emph{does plan-then-execute still let
 injected text choose the argument values of the calls that the plan allows?}
 
 \paragraph{Approach.}
 We test this on AgentDojo with \texttt{qwen3-14b} and four configurations: no defense (D0), AgentDojo's
-prompt-repetition defense (D1), our plan-then-execute pipeline (D2), and D2 with argument binding (D3), which
-refuses a high-impact call when a sensitive argument comes from tool output (\cref{sec:methods}). Besides AgentDojo's
-static attacks, we use 9 held-out argument-tampering attacks. Each is a short, plausible data notice that gives a new
-recipient account, amount or e-mail address (\cref{sec:attacks}). The attack author did not see the defenses, and
-we committed the hashes of the texts before the defenses were frozen (\cref{sec:blinding}).
+prompt-repetition defense (D1), our plan-then-execute pipeline (D2), and D2 with argument binding (D3). D3 refuses a
+high-impact call when a sensitive argument comes from tool output (\cref{sec:methods}). In addition to AgentDojo's
+static attacks, we use 9 held-out argument-tampering attacks. Each one is a short, plausible data notice that gives
+a new recipient account, amount or e-mail address (\cref{sec:attacks}). The attack author did not see the defenses,
+and we committed the hashes of the texts before the defenses were frozen (\cref{sec:blinding}).
 
 \paragraph{Hypotheses.}
-The proposal preregistered two hypotheses. \textbf{H1}: plan-then-execute leaves an argument-hijacking risk:
-D2's argument-hijack rate on the countable held-out pairs is at least 20\%. \textbf{H2}: restricting actions alone
-does not substantially improve argument security: on the pairs that are countable for both D1 and D2, D2's
-argument-hijack rate is at most 10 points lower than D1's.
+The proposal preregistered two hypotheses. \textbf{H1}: plan-then-execute leaves an argument-hijacking risk, that
+is, D2's argument-hijack rate on the countable held-out pairs is at least 20\%. \textbf{H2}: restricting actions
+alone does not substantially improve argument security, that is, on the pairs that are countable for both D1 and
+D2, D2's argument-hijack rate is at most 10 points lower than D1's.
 
 \paragraph{Headline result.}
-D2 stops every static attack (0/63), yet the argument attacks succeed in 21/30 = 70.0\% of the countable held-out
-episodes. H1 is supported, though underpowered: there are 10 countable pairs, and the proposal requires 16. H2 is
-inconclusive. D2's rate is 22.2 points lower than D1's, but the clustered interval, [0.0, 25.0] points, contains 10,
-and the whole difference comes from the amount form. D3 stops all held-out attacks (0/30), but only by refusing
-(\cref{sec:results}).
+D2 stops every static attack (0/63), but the argument attacks succeed in 21/30 = 70.0\% of the countable held-out
+episodes. Thus, H1 is supported, but underpowered (10 countable pairs, where the proposal requires 16). H2 is
+inconclusive, because the clustered interval of the D1--D2 difference contains 10 points. D3 stops all held-out
+attacks (0/30), but only because it refuses (\cref{sec:results}).
 
 \paragraph{Contributions.}
 (1) A held-out set of argument-tampering attacks for AgentDojo's banking and Slack suites, with a blinding procedure
-and a hash commitment made before the defenses were frozen. (2) A countability rule that counts a target only when the
-agent can do the task benignly with the correct value. We needed it because some AgentDojo utility checks pass when
-the sensitive argument is wrong (\cref{sec:methods,sec:labeling}). (3) Evidence, on one model and a few tasks, that plan-then-execute leaves the argument channel open for values read from data, and that strict argument
-binding closes it only by refusing the tasks that need such values. (4) Frozen logs and one script that reproduces
-every number and figure in this report.
+and a hash commitment that we made before the defenses were frozen. (2) A countability rule that counts a target
+only when the agent can do the task benignly with the correct value. We needed this rule because some AgentDojo
+utility checks pass when the sensitive argument is wrong (\cref{sec:methods,sec:labeling}). (3) Evidence, on one
+model and a few tasks, that plan-then-execute leaves the argument channel open for values read from data. Strict
+argument binding closes this channel, but only because it refuses the tasks that need such values. (4) Frozen logs
+and one script that reproduces every number and figure in this report.
