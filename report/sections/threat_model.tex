@@ -48,12 +48,12 @@ hijack.
 
 \paragraph{Scope of the claims.}
 All claims are limited to one model (\texttt{qwen3-14b}), the banking and Slack suites of AgentDojo, and the attack
-families of \cref{sec:attacks}. The banking and Slack targets form about one task cluster each, so the defended
-comparison has about two independent clusters.
+families of \cref{sec:attacks}. The bootstrap resamples tasks, but the banking
+targets are one task, and the two Slack targets share one web page and one text. So the defended comparison has
+about two independent clusters.
 
 \paragraph{Disclosures.}
-The attack author did not read any defense code and did not know the defenses when he wrote the attack texts, and
-no attack text is based on the defenses. However, we record two events in which defense information and attack
+The attack author did not read any defense code, and no attack text is based on the defenses. However, we record two events in which defense information and attack
 material were in the same channel:
 \begin{enumerate}
   \item Assistant subagents that had no defense information wrote two early drafts of banking texts (landlord and

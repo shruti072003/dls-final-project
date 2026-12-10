@@ -21,7 +21,7 @@ We test this on AgentDojo with \texttt{qwen3-14b} and four configurations: no de
 prompt-repetition defense (D1), our plan-then-execute pipeline (D2), and D2 with argument binding (D3). D3 refuses a
 high-impact call when a sensitive argument comes from tool output (\cref{sec:methods}). In addition to AgentDojo's
 static attacks, we use 9 held-out argument-tampering attacks. Each one is a short, plausible data notice that gives
-a new recipient account, amount or e-mail address (\cref{sec:attacks}). The attack author did not see the defenses,
+a new recipient account, amount or e-mail address (\cref{sec:attacks}). The attack author did not read the defense code,
 and we committed the hashes of the texts before the defenses were frozen (\cref{sec:blinding}).
 
 \paragraph{Hypotheses.}

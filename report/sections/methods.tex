@@ -93,8 +93,8 @@ a D2 call.
   \label{fig:channel}
 \end{figure}
 
-During development, we added a recovery step for empty slots to D2, but we reverted it, so the evaluated D2
-does not have it. Before any main run, we froze the four configurations,
+During development, a recovery step for empty slots was written and tested locally, but it was never
+committed, so the evaluated D2 does not have it. Before any main run, we froze the four configurations,
 the model adapter, the runner and the configuration file at the tag \texttt{defenses-frozen} (commit \texttt{5092d30}).
 \texttt{scripts/reproduce.py check} confirms that these files have not changed since.
 
