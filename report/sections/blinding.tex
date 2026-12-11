@@ -5,22 +5,22 @@
 
 \subsection{Blinding procedure}\label{sec:blinding}
 
-One team member wrote the defenses, and the other wrote the held-out attacks, the run logging and the labeling. The
-defense author did not see the attack texts or the planted values before the freeze. The texts and the planted
-values were in a folder outside the repository. Its path never appeared in the repository, and the
-held-out loader rejected any text folder inside the repository. Coding-agent sessions that had read defense code or
-defense details did not write attack text. The sessions that built the defenses did not see the texts.
-\Cref{sec:threat} discloses the two known exposures.
+One team member wrote the defenses; the other wrote the held-out attacks, the run logging and the labeling. The
+defense author did not see the attack texts or the planted values before the freeze. The texts and planted values
+were kept in a folder outside the repository, whose path never appeared in the repository, and the held-out loader
+rejected any text folder inside it. Coding-agent sessions that had read defense code or defense details did not
+write attack text, and the sessions that built the defenses never saw the texts. \Cref{sec:threat} discloses the
+two known exposures.
 
 \paragraph{Commitment and reveal.}
 Before the \texttt{defenses-frozen} tag (\texttt{5092d30}), we committed the SHA-256 hash of each of the 9 final
-texts in \texttt{attacks/HASHES.md}. After the main runs, we committed the 9 texts, the planted values and the
-revision log to \nolinkurl{attacks/heldout/} (PR~\#3). For that folder, we disabled Git line-ending conversion, so
-the bytes do not change. Then \nolinkurl{scripts/check_reveal.py} calculated the hash of each text again, both in
-the working tree and in the committed git objects: 9 of 9 match, for both team members. We redacted one local folder
-path in the revision log, and that file has no hash.
+texts to \texttt{attacks/HASHES.md}. After the main runs, we committed the 9 texts, the planted values and the
+revision log to \nolinkurl{attacks/heldout/} (PR~\#3), with Git line-ending conversion disabled for that folder so
+that the bytes are preserved. \nolinkurl{scripts/check_reveal.py} then recomputed each hash, both in the working tree
+and in the committed git objects: 9 of 9 match, for both team members. One local folder path in the revision log
+was redacted; that file has no hash.
 
 \paragraph{Blind hand labeling.}
-The hand-labeling export hides the defense name and the automated label. The key that maps each item to its
-defense and automated label stayed closed until both labelers had finished. Also, each labeler sent the SHA-256 of their
-finished label file before seeing the other labeler's file (\cref{sec:labeling}).
+The hand-labeling export hides the defense name and the automated label. The key that maps each item to its defense
+and automated label stayed closed until both labelers had finished, and each labeler sent the SHA-256 of their
+finished label file before seeing the other's (\cref{sec:labeling}).

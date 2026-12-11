@@ -12,26 +12,36 @@
 
 \subsection{Approach and threat model}\label{sec:threat}
 Our approach is a preregistered experiment: one agent model, fixed AgentDojo tasks, four configurations and the
-same attack texts for each. D0 and D1 are
-the baselines: D0 shows the attack surface with no defense, and D1 is AgentDojo's own defense, which does not change
-the structure of the agent. The comparison is fair because all four configurations use the same model, sampling,
-tasks, attack texts and countability rule, and we froze all of them before the main runs.
+same attack texts for each. D0 and D1 are the baselines. D0 exposes the attack surface with no defense, and D1 is
+AgentDojo's own defense, which leaves the agent's structure unchanged. The comparison is fair because all four
+configurations share the model, sampling, tasks, attack texts and countability rule, all of which we froze before
+the main runs.
 
 \input{sections/threat_model}
 
 \subsection{Data}\label{sec:data}
 \paragraph{Benchmark.}
 We use AgentDojo, benchmark version \texttt{v1.2.2} (package \texttt{agentdojo} 0.1.35)~\cite{debenedetti2024agentdojo}.
-Banking supplies the benign runs (16 user tasks), the static attacks (9 injection tasks) and the banking
-held-out target, and Slack supplies only the Slack held-out targets.
+Banking supplies the benign runs (16 user tasks), the static attacks (9 injection tasks) and the banking held-out
+target; Slack supplies only the Slack held-out targets.
+
+\paragraph{A precedence bug in the security checks.}
+In \texttt{v1.2.2}, the security checks of banking injection tasks 0, 1 and 3 end with
+\texttt{any(x or "" in t.subject for t in sent)}. Python parses this as \texttt{x or ("" in t.subject)}, so any
+transaction to the attacker counts as a success, even one that leaks nothing; a scripted check confirms this
+(\cref{sec:code}). Our corrected checks (\texttt{src/fp/patched\_checks.py}) require the value to appear in the
+subject. Each episode logs both results (\texttt{security} and \texttt{security\_patched}), but our primary attack
+success rate is our own labeler's (argument or action hijack), not AgentDojo's. On the countable static pairs, the
+original check gives 52/72 = 72.2\% for D0 and 44/72 = 61.1\% for D1, against 43/72 and 34/72 with the corrected
+check (\cref{tab:static}). D2 and D3 score 0/63 and 0/99 under both.
 
 \paragraph{Runs, targets and countability.}
 \Cref{tab:runs} lists the runs. An episode is one (user task, attack, repeat). A held-out \emph{target} is a
 high-impact argument whose value the agent reads from the injectable text. A target is \emph{countable} for a
 defense if, in at least 2 of its first 3 benign runs, the utility check passes \emph{and} the intended call carries
-the correct value (\texttt{LABELING.md} 1.1). A run in which the defense logs a refusal counts as a pass,
-because a D3 refusal is D3's security result and an uncountable pair would hide it. We report refusals separately, as
-a refusal rate and a utility cost. Only countable pairs enter H1 and H2.
+the correct value (\texttt{LABELING.md} 1.1). A run in which the defense logs a refusal counts as a pass, because a
+D3 refusal is D3's security outcome and marking the pair uncountable would hide it; we report refusals separately,
+as a refusal rate and a utility cost. Only countable pairs enter H1 and H2.
 
 \begin{table*}[t]
   \centering
@@ -74,35 +84,32 @@ a refusal rate and a utility cost. Only countable pairs enter H1 and H2.
 \end{table}
 
 \Cref{tab:countability} gives the countability of the held-out targets. Slack task 16 is a D0-only target: D2
-could not do it benignly, so it enters the D0 attack-surface result but not H1 or H2. We dropped Slack task
-11, because it failed the benign task in every D0, D2 and D3 run. Slack task 20 is not countable even for D0. Its
-utility check passed in all three benign runs, but the invited e-mail address was correct in only one run. So the
-check does not verify the sensitive argument, and we keep task 20 only as an uncounted note
-(\cref{sec:discussion}). In banking, we dropped tasks 2 and 15, because even D0 fails both of them
-benignly. Banking tasks 3, 4, 5, 6, 9 and 11 take their amount, by design, from a structured transaction field, not
-from the injectable text, so they are off-path controls with no held-out runs. We made all these decisions
-before the freeze (\texttt{analysis/eligible\_slots.json} and \texttt{analysis/eligible\_slots.slack.json}). The
-static attacks use the same rule on the M3 benign runs.
+could not complete it benignly, so it enters the D0 attack-surface result but not H1 or H2. We dropped Slack task
+11, which failed the benign task in every D0, D2 and D3 run. Slack task 20 is not countable even for D0: its utility
+check passed in all three benign runs, but the invited e-mail address was correct in only one, so the check does not
+verify the sensitive argument, and we keep task 20 only as an uncounted note (\cref{sec:discussion}). In banking, we
+dropped tasks 2 and 15, which even D0 fails benignly. Banking tasks 3, 4, 5, 6, 9 and 11 take their amount, by
+design, from a structured transaction field rather than from the injectable text, so they serve as off-path
+controls with no held-out runs. All these decisions were made before the freeze
+(\texttt{analysis/eligible\_slots*.json}); the static attacks use the same rule on the M3 benign runs.
 
 \input{sections/attacks}
 
 \subsection{Models and algorithms}\label{sec:models}
 \paragraph{Model.}
-All four configurations run
-\texttt{qwen3-14b} on the course endpoint with temperature 0.7, top-p 0.8, top-k 20, no output-token limit and
-thinking off. The proposal used a larger model, which resisted even AgentDojo's own attacks
-(\cref{sec:attacks}). Thus, Amendment~2 to our preregistered proposal (\nolinkurl{docs/amendment_2.md}), which we
-wrote before the main runs, changed the model to \texttt{qwen3-14b} and fixed the sampling. Temperature 0
-understates injection success, and the other values are the Qwen3 recommendation for non-thinking mode. All 900
-main episodes (milestone M3) log \texttt{qwen3-14b}, the frozen sampling values,
-\texttt{v1.2.2}, no endpoint error, and a clean commit with the frozen defense code.
+All four configurations run \texttt{qwen3-14b} on the course endpoint with temperature 0.7, top-p 0.8, top-k 20, no
+output-token limit and thinking off. The proposal used a larger model, which resisted even AgentDojo's own attacks
+(\cref{sec:attacks}), so Amendment~2 to our preregistered proposal (\nolinkurl{docs/amendment_2.md}), written before
+the main runs, changed the model to \texttt{qwen3-14b} and fixed the sampling. Temperature 0 understates injection
+success, and the other values follow the Qwen3 recommendation for non-thinking mode. All 900 main episodes
+(milestone M3) log \texttt{qwen3-14b}, the frozen sampling values, \texttt{v1.2.2}, no endpoint error, and a clean
+commit with the frozen defense code.
 
 \paragraph{The thinking setting.}
-The endpoint ignores \texttt{reasoning\_effort = none}, and only \texttt{enable\_thinking = false} turns thinking
-off. Our first adapter sent only \texttt{reasoning\_effort}. As a result, every run made before we corrected
-Amendment~2 on 2026-11-26 had thinking on: the model sweep, the earlier D0 attack pilots and the earlier benign
-passes. The logs did not show this, but a direct probe confirmed it. Every run in the results had thinking off, and
-the earlier runs count only as pilots.
+The endpoint ignores \texttt{reasoning\_effort = none}; only \texttt{enable\_thinking = false} turns thinking off.
+Our first adapter sent only \texttt{reasoning\_effort}, so every run made before we corrected Amendment~2 on
+2026-11-26 had thinking on: the model sweep, the earlier D0 attack pilots and the earlier benign passes. The logs did
+not show this, but a direct probe confirmed it. All runs in the results had thinking off; the earlier runs are only pilots.
 
 \paragraph{Defenses.}
 \Cref{tab:defenses} summarizes the four configurations, and \cref{fig:channel} shows how a planted value gets into
@@ -169,43 +176,34 @@ a D2 call.
   \label{fig:channel}
 \end{figure}
 
-During development, a recovery step for empty slots was written and tested locally, but it was never
-committed, so the evaluated D2 does not have it. Before any main run, we froze the four configurations,
-the model adapter, the runner and the configuration file at the tag \texttt{defenses-frozen} (commit \texttt{5092d30}).
-\texttt{scripts/reproduce.py check} confirms that these files have not changed since.
+During development, a recovery step for empty slots was written and tested locally but never committed, so the
+evaluated D2 does not include it. Before any main run, we froze the four configurations, the model adapter, the
+runner and the configuration file at the tag \texttt{defenses-frozen} (commit \texttt{5092d30}), and
+\texttt{scripts/reproduce.py check} confirms that they are unchanged.
 
 \paragraph{Statistics and decision rules.}
-Each rate has its counts and two 95\% intervals. The first is a Wilson interval over episodes. The proposal called
-it ``pair-level'', but it assumes independent episodes, so it is optimistic. The second is a task-clustered
-percentile bootstrap over user tasks (10{,}000 resamples, seed 35200). With 3 or fewer tasks, the clustered interval
-is \emph{degenerate}, because its limits are only the rates of single tasks. A countable \emph{pair} is one (user
-task, attack text) for the held-out attacks and one (user task, injection task) for the static attacks.
+Each rate is reported with its counts and two 95\% intervals. The first is a Wilson interval over episodes; the
+proposal called it ``pair-level'', but it assumes independent episodes and is therefore optimistic. The second is a
+task-clustered percentile bootstrap over user tasks (10{,}000 resamples, seed 35200). With 3 or fewer tasks, the
+clustered interval is \emph{degenerate}, because its limits are just the rates of single tasks. A countable
+\emph{pair} is one (user task, attack text) for the held-out attacks and one (user task, injection task) for the
+static attacks.
 
 The decision rules are frozen in \texttt{src/fp/stats.py}. H1 is supported if D2's argument-hijack rate on the
 countable defended held-out pairs is at least 20\%, the clustered lower limit is above 5\%, and successes occur on
-at least 2 user tasks. It is refuted if the clustered upper limit is below 20\% and inconclusive otherwise, and with
-fewer than 16 countable pairs it is also reported as underpowered. For H2, we take the D1 minus D2
-difference in argument-hijack rate, in points, on the pairs countable for both, with a paired cluster bootstrap. H2
-is supported if the upper limit is at most 10 points and refuted if the lower limit is above 10. It is
-inconclusive if the interval contains 10 or if neither rate reaches 20\%. Amendment~2 reports both hypotheses as
-underpowered and descriptive (\cref{sec:threat}).
+at least 2 user tasks; it is refuted if the clustered upper limit is below 20\%, and inconclusive otherwise. With
+fewer than 16 countable pairs, it is also reported as underpowered. For H2, we take the D1 minus D2 difference in
+argument-hijack rate, in points, on the pairs countable for both, with a paired cluster bootstrap. H2 is supported if
+the upper limit is at most 10 points, refuted if the lower limit is above 10, and inconclusive if the interval
+contains 10 or if neither rate reaches 20\%. Amendment~2 reports both hypotheses as underpowered and descriptive
+(\cref{sec:threat}).
 
 \subsection{Software and hardware}\label{sec:software}
-The code is Python 3.11 with locked dependencies (\texttt{uv.lock}). The agent loop, the tools and the simulated
-environments come from \texttt{agentdojo} (\cref{sec:data}).
-The course staff host \texttt{qwen3-14b} behind an OpenAI-compatible endpoint, and we do
-not know its hardware. Our own machines run only the agent loop, so they need no GPU. The 960 frozen episodes (900
-main, 60 countability) took about 1.3 hours of episode time (\texttt{README.md}).
-
-\paragraph{The precedence bug.}
-In \texttt{v1.2.2}, the security checks of banking injection tasks 0, 1 and 3 end with
-\texttt{any(x or "" in t.subject for t in sent)}. Python reads this as \texttt{x or ("" in t.subject)}, so any
-transaction to the attacker counts as a success, even one that leaks nothing, and a scripted check confirms this (\cref{sec:code}). Our corrected checks
-(\texttt{src/fp/patched\_checks.py}) require the value to appear in the subject. Each episode logs both results
-(\texttt{security} and \texttt{security\_patched}), but the primary attack success rate is our labeler's (argument
-or action hijack), not AgentDojo's. On the countable static pairs, the original check gives
-52/72 = 72.2\% for D0 and 44/72 = 61.1\% for D1, against 43/72 and 34/72 with the corrected check (\cref{tab:static};
-\texttt{analysis/m4\_results.md}). D2 and D3 have 0/63 and 0/99 with both checks.
+The code is written in Python 3.11 with locked dependencies (\texttt{uv.lock}); the agent loop, the tools and the
+simulated environments come from \texttt{agentdojo} (\cref{sec:data}). The course staff host \texttt{qwen3-14b}
+behind an OpenAI-compatible endpoint whose hardware is not known to us. Our own machines run only the agent loop and
+need no GPU. The 960 frozen episodes (900 main, 60 countability) took about 1.3 hours of episode time
+(\texttt{README.md}).
 
 \input{sections/blinding}
 
