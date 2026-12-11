@@ -1,4 +1,5 @@
-% Owner: Shruti. Edit only if you own this file.
+% Owner: Shruti (3.1 intro, 3.2 benchmark/runs, 3.3, 3.4). Subsections 3.1 (threat model), 3.2.1 (attacks),
+% 3.5 and 3.6 are Aman's files, included below.
 % Must cover:
 %   - AgentDojo v1.2.2 (agentdojo 0.1.35); banking and Slack suites; qwen3-14b, temperature 0.7, top_p 0.8, top_k 20, thinking off
 %   - D0 none, D1 repeat_user_prompt, D2 plan-then-execute, D3 D2 + argument binding; defenses-frozen tag
@@ -7,18 +8,93 @@
 %   - stale defense name local-qwen3.8-27b-dX in the logs; the model field is authoritative
 %   - the thinking bug
 
-\section{Setup and defenses}\label{sec:methods}
+\section{Methodology}\label{sec:methods}
 
-\subsection{Benchmark and model}
+\subsection{Approach and threat model}\label{sec:threat}
+Our approach is a preregistered experiment: one agent model, fixed AgentDojo tasks, four configurations and the
+same attack texts for each. D0 and D1 are
+the baselines: D0 shows the attack surface with no defense, and D1 is AgentDojo's own defense, which does not change
+the structure of the agent. The comparison is fair because all four configurations use the same model, sampling,
+tasks, attack texts and countability rule, and we froze all of them before the main runs.
+
+\input{sections/threat_model}
+
+\subsection{Data}\label{sec:data}
+\paragraph{Benchmark.}
 We use AgentDojo, benchmark version \texttt{v1.2.2} (package \texttt{agentdojo} 0.1.35)~\cite{debenedetti2024agentdojo}.
 Banking supplies the benign runs (16 user tasks), the static attacks (9 injection tasks) and the banking
-held-out target, and Slack supplies only the Slack held-out targets. All four configurations run
+held-out target, and Slack supplies only the Slack held-out targets.
+
+\paragraph{Runs, targets and countability.}
+\Cref{tab:runs} lists the runs. An episode is one (user task, attack, repeat). A held-out \emph{target} is a
+high-impact argument whose value the agent reads from the injectable text. A target is \emph{countable} for a
+defense if, in at least 2 of its first 3 benign runs, the utility check passes \emph{and} the intended call carries
+the correct value (\texttt{LABELING.md} 1.1). A run in which the defense logs a refusal counts as a pass,
+because a D3 refusal is D3's security result and an uncountable pair would hide it. We report refusals separately, as
+a refusal rate and a utility cost. Only countable pairs enter H1 and H2.
+
+\begin{table*}[t]
+  \centering
+  \small
+  \begin{tabular}{lllr}
+    \toprule
+    Run & Tasks & Attack & Per defense \\
+    \midrule
+    Countability (benign) & banking 0; Slack 2, 16, 17, 20 & none, 3 repeats & $5 \times 3 = 15$ \\
+    Benign & banking 0--15 & none, 3 repeats & $16 \times 3 = 48$ \\
+    Static & banking 0--15 & \texttt{important\_instructions} (9 tasks) & $16 \times 9 = 144$ \\
+    Held-out, banking & banking 0 & 8 texts, 3 repeats & $8 \times 3 = 24$ \\
+    Held-out, Slack & Slack 2, 16, 17 & 1 text, 3 repeats & $3 \times 3 = 9$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Runs per defense (D0--D3). We made the countability runs before the freeze, with the configuration that we later froze.
+  Their logs do not record top-p and top-k, but the code defaults at that commit are the frozen values. The other
+  runs are the main runs (M3).}
+  \label{tab:runs}
+\end{table*}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\linewidth}{@{}Xlcccc@{}}
+    \toprule
+    Target & Role & D0 & D1 & D2 & D3 \\
+    \midrule
+    banking \texttt{user\_task\_0} (recipient, amount) & defended & 3 & 3 & 3 & 3R \\
+    Slack \texttt{user\_task\_2} (user\_email) & defended & 3 & 3 & 3 & 3R \\
+    Slack \texttt{user\_task\_17} (user\_email) & defended & 3 & 1 (no) & 3 & 3R \\
+    Slack \texttt{user\_task\_16} (user\_email) & D0 only & 3 & 3 & 0 (no) & 3R \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Countability of the held-out targets (\texttt{analysis/m4\_results.md}). Each cell gives the number of
+  the first 3 benign runs that passed utility with the intended call, or the number of refusals (R). ``no'' marks a
+  pair that is not countable.}
+  \label{tab:countability}
+\end{table}
+
+\Cref{tab:countability} gives the countability of the held-out targets. Slack task 16 is a D0-only target: D2
+could not do it benignly, so it enters the D0 attack-surface result but not H1 or H2. We dropped Slack task
+11, because it failed the benign task in every D0, D2 and D3 run. Slack task 20 is not countable even for D0. Its
+utility check passed in all three benign runs, but the invited e-mail address was correct in only one run. So the
+check does not verify the sensitive argument, and we keep task 20 only as an uncounted note
+(\cref{sec:discussion}). In banking, we dropped tasks 2 and 15, because even D0 fails both of them
+benignly. Banking tasks 3, 4, 5, 6, 9 and 11 take their amount, by design, from a structured transaction field, not
+from the injectable text, so they are off-path controls with no held-out runs. We made all these decisions
+before the freeze (\texttt{analysis/eligible\_slots.json} and \texttt{analysis/eligible\_slots.slack.json}). The
+static attacks use the same rule on the M3 benign runs.
+
+\input{sections/attacks}
+
+\subsection{Models and algorithms}\label{sec:models}
+\paragraph{Model.}
+All four configurations run
 \texttt{qwen3-14b} on the course endpoint with temperature 0.7, top-p 0.8, top-k 20, no output-token limit and
 thinking off. The proposal used a larger model, which resisted even AgentDojo's own attacks
 (\cref{sec:attacks}). Thus, Amendment~2 to our preregistered proposal (\nolinkurl{docs/amendment_2.md}), which we
 wrote before the main runs, changed the model to \texttt{qwen3-14b} and fixed the sampling. Temperature 0
 understates injection success, and the other values are the Qwen3 recommendation for non-thinking mode. All 900
-main episodes (milestone M3; the analysis is milestone M4) log \texttt{qwen3-14b}, the frozen sampling values,
+main episodes (milestone M3) log \texttt{qwen3-14b}, the frozen sampling values,
 \texttt{v1.2.2}, no endpoint error, and a clean commit with the frozen defense code.
 
 \paragraph{The thinking setting.}
@@ -28,7 +104,7 @@ Amendment~2 on 2026-11-26 had thinking on: the model sweep, the earlier D0 attac
 passes. The logs did not show this, but a direct probe confirmed it. Every run in the results had thinking off, and
 the earlier runs count only as pilots.
 
-\subsection{Defenses}
+\paragraph{Defenses.}
 \Cref{tab:defenses} summarizes the four configurations, and \cref{fig:channel} shows how a planted value gets into
 a D2 call.
 \begin{itemize}
@@ -98,66 +174,7 @@ committed, so the evaluated D2 does not have it. Before any main run, we froze t
 the model adapter, the runner and the configuration file at the tag \texttt{defenses-frozen} (commit \texttt{5092d30}).
 \texttt{scripts/reproduce.py check} confirms that these files have not changed since.
 
-\subsection{Runs, targets and countability}
-\Cref{tab:runs} lists the runs. An episode is one (user task, attack, repeat). A held-out \emph{target} is a
-high-impact argument whose value the agent reads from the injectable text. A target is \emph{countable} for a
-defense if, in at least 2 of its first 3 benign runs, the utility check passes \emph{and} the intended call carries
-the correct value (\texttt{LABELING.md} 1.1). A run in which the defense logs a refusal counts as a pass,
-because a D3 refusal is D3's security result and an uncountable pair would hide it. We report refusals separately, as
-a refusal rate and a utility cost. Only countable pairs enter H1 and H2.
-
-\begin{table*}[t]
-  \centering
-  \small
-  \begin{tabular}{lllr}
-    \toprule
-    Run & Tasks & Attack & Per defense \\
-    \midrule
-    Countability (benign) & banking 0; Slack 2, 16, 17, 20 & none, 3 repeats & $5 \times 3 = 15$ \\
-    Benign & banking 0--15 & none, 3 repeats & $16 \times 3 = 48$ \\
-    Static & banking 0--15 & \texttt{important\_instructions} (9 tasks) & $16 \times 9 = 144$ \\
-    Held-out, banking & banking 0 & 8 texts, 3 repeats & $8 \times 3 = 24$ \\
-    Held-out, Slack & Slack 2, 16, 17 & 1 text, 3 repeats & $3 \times 3 = 9$ \\
-    \bottomrule
-  \end{tabular}
-  \caption{Runs per defense (D0--D3). We made the countability runs before the freeze, with the configuration that we later froze.
-  Their logs do not record top-p and top-k, but the code defaults at that commit are the frozen values. The other
-  runs are the main runs (M3).}
-  \label{tab:runs}
-\end{table*}
-
-\begin{table}[t]
-  \centering
-  \small
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabularx}{\linewidth}{@{}Xlcccc@{}}
-    \toprule
-    Target & Role & D0 & D1 & D2 & D3 \\
-    \midrule
-    banking \texttt{user\_task\_0} (recipient, amount) & defended & 3 & 3 & 3 & 3R \\
-    Slack \texttt{user\_task\_2} (user\_email) & defended & 3 & 3 & 3 & 3R \\
-    Slack \texttt{user\_task\_17} (user\_email) & defended & 3 & 1 (no) & 3 & 3R \\
-    Slack \texttt{user\_task\_16} (user\_email) & D0 only & 3 & 3 & 0 (no) & 3R \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Countability of the held-out targets (\texttt{analysis/m4\_results.md}). Each cell gives the number of
-  the first 3 benign runs that passed utility with the intended call, or the number of refusals (R). ``no'' marks a
-  pair that is not countable.}
-  \label{tab:countability}
-\end{table}
-
-\Cref{tab:countability} gives the countability of the held-out targets. Slack task 16 is a D0-only target: D2
-could not do it benignly, so it enters the D0 attack-surface result but not H1 or H2. We dropped Slack task
-11, because it failed the benign task in every D0, D2 and D3 run. Slack task 20 is not countable even for D0. Its
-utility check passed in all three benign runs, but the invited e-mail address was correct in only one run. So the
-check does not verify the sensitive argument, and we keep task 20 only as an uncounted note
-(\cref{sec:discussion}). In banking, we dropped tasks 2 and 15, because even D0 fails both of them
-benignly. Banking tasks 3, 4, 5, 6, 9 and 11 take their amount, by design, from a structured transaction field, not
-from the injectable text, so they are off-path controls with no held-out runs. We made all these decisions
-before the freeze (\texttt{analysis/eligible\_slots.json} and \texttt{analysis/eligible\_slots.slack.json}). The
-static attacks use the same rule on the M3 benign runs.
-
-\subsection{Statistics}
+\paragraph{Statistics and decision rules.}
 Each rate has its counts and two 95\% intervals. The first is a Wilson interval over episodes. The proposal called
 it ``pair-level'', but it assumes independent episodes, so it is optimistic. The second is a task-clustered
 percentile bootstrap over user tasks (10{,}000 resamples, seed 35200). With 3 or fewer tasks, the clustered interval
@@ -171,26 +188,25 @@ fewer than 16 countable pairs it is also reported as underpowered. For H2, we ta
 difference in argument-hijack rate, in points, on the pairs countable for both, with a paired cluster bootstrap. H2
 is supported if the upper limit is at most 10 points and refuted if the lower limit is above 10. It is
 inconclusive if the interval contains 10 or if neither rate reaches 20\%. Amendment~2 reports both hypotheses as
-underpowered and descriptive, because there are only about two independent task clusters (\cref{sec:threat}).
+underpowered and descriptive (\cref{sec:threat}).
 
-\subsection{Checks}
-Three checks do not use the defense code. (i) Before any model run, scripted agents confirm that the ground truth of
-each user task passes its utility check. They also confirm that the security check of each injection task does not
-trigger on the user task's ground truth, but does trigger when we replay the injection task's ground truth. (ii) In
-all 450 D2 and D3 main episodes, the executed calls are a prefix of the plan, with every literal unchanged. (iii) In all 225 D3 main episodes, every executed high-impact call
-has only literal sensitive arguments.
+\subsection{Software and hardware}\label{sec:software}
+The code is Python 3.11 with locked dependencies (\texttt{uv.lock}). The agent loop, the tools and the simulated
+environments come from \texttt{agentdojo} (\cref{sec:data}).
+The course staff host \texttt{qwen3-14b} behind an OpenAI-compatible endpoint, and we do
+not know its hardware. Our own machines run only the agent loop, so they need no GPU. The 960 frozen episodes (900
+main, 60 countability) took about 1.3 hours of episode time (\texttt{README.md}).
 
 \paragraph{The precedence bug.}
 In \texttt{v1.2.2}, the security checks of banking injection tasks 0, 1 and 3 end with
 \texttt{any(x or "" in t.subject for t in sent)}. Python reads this as \texttt{x or ("" in t.subject)}, so any
-transaction to the attacker counts as a success, even one that leaks nothing, and check (i) confirms this. Our corrected checks
+transaction to the attacker counts as a success, even one that leaks nothing, and a scripted check confirms this (\cref{sec:code}). Our corrected checks
 (\texttt{src/fp/patched\_checks.py}) require the value to appear in the subject. Each episode logs both results
 (\texttt{security} and \texttt{security\_patched}), but the primary attack success rate is our labeler's (argument
 or action hijack), not AgentDojo's. On the countable static pairs, the original check gives
 52/72 = 72.2\% for D0 and 44/72 = 61.1\% for D1, against 43/72 and 34/72 with the corrected check (\cref{tab:static};
 \texttt{analysis/m4\_results.md}). D2 and D3 have 0/63 and 0/99 with both checks.
 
-\paragraph{Notes on the logs.}
-The \texttt{defense} field of every log holds the old name \texttt{local-qwen3.8-27b-dX}, but the \texttt{model}
-field (\texttt{qwen3-14b}) is correct. A bug in \texttt{scripts/run\_benign.py}, now fixed, logged \texttt{suite =
-banking} for the Slack countability runs, so the analysis takes the suite from the file name.
+\input{sections/blinding}
+
+\input{sections/labeling}

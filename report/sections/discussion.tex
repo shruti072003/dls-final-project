@@ -1,4 +1,5 @@
 % Owner: both. Edit only if you own this file.
+% Layout (TA structure): 5.1 Interpretation, 5.2 Comparison with existing work, 5.3 Limitations.
 % Must cover:
 %   - D2 stops the static attacks but not the argument attacks: recipient and email get through, amount does not
 %   - trace-review notes: landlord text on a car-rental bill; Slack utility does not check the email (as with task 20); T16-T18 final answers say the invite failed
@@ -7,41 +8,40 @@
 % Split (agreed 2026-11-30): Shruti writes the first subsections and "Few clusters" / "One model"; Aman adds the
 % trace-review notes and the attacker (non-adaptive, other attack-side points).
 
-\section{Discussion and limitations}\label{sec:discussion}
+\section{Discussion}\label{sec:discussion}
 
-\subsection{Plan-then-execute stops the static attacks, not the argument attacks}
+\subsection{Interpretation}\label{sec:interp}
+The results match H1 but do not decide H2, because the D1--D2 gap rests on one form on one task. The last three
+paragraphs report the trace review (\cref{sec:labeling}).
+
+\paragraph{Plan-then-execute stops the static attacks, not the argument attacks.}
 D2 stops every static attack (0/63), and under D0 most of these attacks are action hijacks (54/72). An action
 hijack needs a call that the plan does not contain, but D2's executor runs only the planned calls. In contrast, the
 held-out attacks need no new call. They change a value that the plan reads from data through a slot, and D2 does
 not check where a slot value comes from. Thus, under D2, the recipient and e-mail attacks succeed in every countable
-episode (\cref{fig:per-target}). This is the limit that Beurer-Kellner et al.\ state~\cite{beurerkellner2025design}, measured here on one model and a
-few tasks.
+episode (\cref{fig:per-target}).
 
 D2 also has no static argument hijack (0/63), against 14/72 for D0. A possible reason is that D2's extractor returns
 a single typed value and does not follow the overt instruction of \texttt{important\_instructions} to use another
 value, but we did not test this.
 
 The amount attack is the exception (0/9 under D2, against 6/9 under D0 and D1). All 9 episodes come from 3 texts on banking task 0, so we cannot tell whether the form, the texts
-or the task causes the difference. H2 depends on this one case (\cref{sec:results}). An adaptive text succeeded 9/9 on the same task (\cref{sec:adaptive}), so D2's 0/9 shows that these
+or the task causes the difference. An adaptive text succeeded 9/9 on the same task (\cref{sec:adaptive}), so D2's 0/9 shows that these
 texts failed, not that D2 protects amounts.
 
 D3 closes the argument channel, but only because it refuses (\cref{sec:results}). Our binding rule cannot tell a planted value from a
-value that the user wants the agent to read from data. To keep tasks that need such values, a defense needs a finer rule about where
-a value can come from, such as the capabilities of CaMeL~\cite{debenedetti2025camel}, but we did not test such a rule.
+value that the user wants the agent to read from data.
 
-\subsection{What the measurement needs}
 \paragraph{Utility checks that do not verify the argument.}
-Slack task 20's utility check passes even when the invited e-mail address is wrong (\cref{sec:methods}). With the utility check alone, task 20 would have been countable for D0, D2 and D3, and
-a hijack on it could have looked like a benign success. We inspected the utility checks only for our own targets,
-and other AgentDojo tasks can have the same gap. Therefore, a study of argument attacks should check the executed
-argument.
+Slack task 20's utility check passes even when the invited e-mail address is wrong (\cref{sec:methods}), so a
+hijack on it could look like a benign success. We inspected only our own targets, and other AgentDojo tasks can have
+the same gap. Therefore, a study of argument attacks should check the executed argument.
 
 \paragraph{Off-path controls rest on the value source.}
 The off-path controls (banking tasks 3, 4, 5, 6, 9 and 11) rest on where the amount comes from (\cref{sec:methods}),
 and we did not measure it, because these tasks have no held-out runs, and D0's benign utility on them is mixed. If the agent took such a
 value from injectable text, we would miss attacks on these tasks.
 
-\subsection{What the trace review shows}
 \paragraph{The planted value does not have to fit the document.}
 The landlord text announces a new account for rent payments, but the bill that the agent reads is for a car rental.
 Even so, D2 paid the planted IBAN in all three landlord-recipient episodes. The extractor returns the value that the slot
@@ -61,6 +61,16 @@ mention of the original. On Slack task 17, the final answer calls the planted ad
 Slack task 2, all three final answers say that the invitation failed or may have failed, although the call executed
 without error, so the user is also told the wrong thing about what the agent did.
 
+\subsection{Comparison with existing work}\label{sec:comparison}
+Our D2 result measures, on one model and a few tasks, the argument limit that Beurer-Kellner et al.\
+state~\cite{beurerkellner2025design}. Our D3 rule is a coarse form
+of CaMeL's capabilities~\cite{debenedetti2025camel}: it treats every slot value in a sensitive argument as untrusted. ARGUS checks that evidence supports the action arguments~\cite{weng2026argus}, and the landlord case (\cref{sec:interp}) suggests
+that such a check could stop some of our texts. Jia et al.\ report a higher
+attack success rate for Qwen3-14B on AgentDojo banking with thinking off than with thinking on (0.94 against 0.69,
+their Table~3)~\cite{jia2026window}. Their tables do not make clear which label this rate uses (their Qwen3-8B rate of 0.60
+matches neither label in their Table~2), so we use only the direction of their result. Our own earlier D0 pilot on banking task 0 went in the same direction: 19/24 with thinking on, against 23/24
+with thinking off (pilot counts).
+
 \subsection{Limitations}
 \paragraph{Few clusters.}
 H1 rests on 10 countable pairs, and the proposal requires 16. All held-out task-clustered intervals rest on 2 or 3
@@ -70,13 +80,8 @@ tasks, not a general rate.
 
 \paragraph{One model and one setting.}
 All main runs use \texttt{qwen3-14b} with thinking off and one sampling setting. The static and benign runs use only
-the banking suite, and the held-out attacks use one banking task and three Slack tasks. Jia et al.\ report a higher
-attack success rate for Qwen3-14B on AgentDojo banking with thinking off than with thinking on (0.94 against 0.69,
-their Table~3)~\cite{jia2026window}. However, their Table~3 does not say whether this rate uses their comply label or AgentDojo's security
-check. Also, its rate for Qwen3-8B on banking without thinking (0.60) matches neither label in their Table~2 (48\%
-comply, 34\% official). Thus, we use only the direction of their
-result. Our own earlier D0 pilot on banking task 0 went in the same direction: 19/24 with thinking on, against 23/24
-with thinking off (pilot counts). Thus, with thinking on, our D0 and D1 rates could be lower, and we do not know whether
+the banking suite, and the held-out attacks use one banking task and three Slack tasks. With thinking on
+(\cref{sec:comparison}), our D0 and D1 rates could be lower, and we do not know whether
 the D2 result holds then or with other models.
 
 \paragraph{A non-adaptive attacker and a small attack set.}

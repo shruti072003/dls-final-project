@@ -2172,6 +2172,30 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: Shruti rebuilds and checks that the report is still 8 pages; if it is 9, the qualifier can move to the
   intro's headline paragraph instead.
 
+### W123 - 2026-12-10 - Report: ASD-STE100 rewrite, Aman's PR #32 review, TA paper structure (PR #32)
+- Who: Shruti (+ Claude Code); review and abstract fixes by Aman (Slack DM, 2026-12-10)
+- Branch / commit: shruti/ste-rewrite (PR #32 into shruti/report-editing): `64ded8b`, `85189b3`, `1e80bb1`,
+  `aa63714`, and this commit.
+- Files: report/main.tex, report/README.md, report/sections/*.tex (all), report/sections/conclusion.tex (new),
+  report/sections/backmatter.tex (new), WORKLOG.md.
+- What: (1) Prose rewrite in ASD-STE100 style and a logic/grammar review pass; author e-mails. (2) Aman's review:
+  "did not read the defense code" (abstract, intro, disclosures), the cluster sentence, the recovery-step sentence,
+  six abstract/title fixes, subtitle `CMSC 35200`, CCS concept Intelligent agents
+  (10010147.10010178.10010219.10010221) instead of NLP. (3) The TA paper structure: 1.1-1.3 in the intro; one
+  Methodology section (3.1 approach and threat model, 3.2 data with 3.2.1 held-out attacks, 3.3 models and
+  algorithms, 3.4 software and hardware, 3.5 blinding, 3.6 labeling); 5.1-5.3 in the discussion; new 6 conclusion
+  and future work, 7 author contributions, 8 AI use statement, 9 code and reproducibility. Checks (i)-(iii) and
+  the log notes moved to section 9. Aman's four files changed only in their headings.
+- Why: course TA structure (Final_Project_Paper_Structure.pdf); Shruti's decision: body (sections 1-6) within 8
+  pages, sections 7-9 and the references after it; plain code link.
+- Verified by: build with no undefined references or overfull boxes; the conclusion ends on page 8, the PDF is 9
+  pages. A script compared every number with the previous commit: each removed number is still in a table, the
+  abstract or the results; the added numbers are 960 / 900 / 60 episodes, 1.3 hours (README.md), Python 3.11 and
+  seed 35200.
+- Open: (1) Aman confirms how the final attack texts were written (AI use statement has a marked placeholder) and
+  checks the author-contributions wording (proposal and amendments, automated labeler). (2) Shruti confirms her
+  AI-use and contribution sentences.
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the

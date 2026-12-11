@@ -10,9 +10,8 @@
 
 \section{Results}\label{sec:results}
 
-Every number here comes from \texttt{scripts/stats.py} (\nolinkurl{analysis/m4_results.md}), except the
-exploratory adaptive result (\cref{sec:adaptive}), and every figure comes from \texttt{scripts/figures.py}.
-\nolinkurl{scripts/reproduce.py} rebuilds both from the frozen logs.
+Every number here comes from \texttt{scripts/stats.py}, except the exploratory adaptive result
+(\cref{sec:adaptive}), and \cref{sec:code} explains how to rebuild them.
 
 \begin{table*}[t]
   \centering
@@ -72,8 +71,8 @@ Every held-out success is an argument hijack, and no defense had an action hijac
     D3 & 10 & 0/30 = 0.0\%   & [0.0\%, 11.4\%]  & [0.0\%, 0.0\%] (3 tasks, degenerate) \\
     \bottomrule
   \end{tabular}
-  \caption{Held-out argument attacks on the defended targets, countable pairs only. D1 has 9 pairs, because Slack
-  task 17 is not countable for D1.}
+  \caption{Held-out argument attacks on the defended targets, countable pairs only. D1 has 9 pairs (Slack task 17
+  is not countable).}
   \label{tab:heldout}
 \end{table*}
 
@@ -135,8 +134,8 @@ task-clustered intervals overlap.
     D3 & 18/48 = 37.5\% & [12.5\%, 62.5\%] & 24 (8 tasks) & 0/48  & 0 \\
     \bottomrule
   \end{tabular}
-  \caption{Benign runs on the 16 banking tasks, 3 runs each (16 task clusters). A duplicate is each repeat of an
-  identical high-impact call (same tool and same arguments) in one episode.}
+  \caption{Benign runs, 16 banking tasks with 3 runs each. A duplicate repeats an identical high-impact call in one
+  episode.}
   \label{tab:benign}
 \end{table*}
 
