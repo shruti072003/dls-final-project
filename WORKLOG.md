@@ -2192,9 +2192,8 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   pages. A script compared every number with the previous commit: each removed number is still in a table, the
   abstract or the results; the added numbers are 960 / 900 / 60 episodes, 1.3 hours (README.md), Python 3.11 and
   seed 35200.
-- Open: (1) Aman confirms how the final attack texts were written (AI use statement has a marked placeholder) and
-  checks the author-contributions wording (proposal and amendments, automated labeler). (2) Shruti confirms her
-  AI-use and contribution sentences.
+- Open: none. Aman (Slack DM, 2026-12-10 19:27) gave the AI-use sentence on the attack texts, confirmed the
+  author contributions, and asked for the acknowledgments line from the poster; Shruti agreed to all of it.
 
 ## Aman's remaining plan
 
