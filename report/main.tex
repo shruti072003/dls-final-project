@@ -25,7 +25,7 @@
 \begin{document}
 
 \title{Right Call, Wrong Argument: Do Plan-then-Execute Defenses Stop Argument-Tampering Prompt Injections?}
-\subtitle{CMSC 35200 Final Project}
+\subtitle{CMSC 35200}
 
 \author{Shruti Tewaney}
 \affiliation{%
@@ -33,6 +33,7 @@
   \city{Chicago}
   \state{Illinois}
   \country{USA}}
+\email{stewaney@uchicago.edu}
 
 \author{Aman Panigrahi}
 \affiliation{%
@@ -40,25 +41,29 @@
   \city{Chicago}
   \state{Illinois}
   \country{USA}}
+\email{amanpanigrahi23@uchicago.edu}
 
 \renewcommand{\shortauthors}{Tewaney and Panigrahi}
 
 \begin{abstract}
-Plan-then-execute defenses fix an agent's tool calls before it reads untrusted data, so injected text cannot add,
-remove or reorder calls. Many argument values still have to be read from that data, and we test whether injected
-text can choose them. On AgentDojo's banking and Slack suites with \texttt{qwen3-14b}, we compare no defense,
-AgentDojo's prompt-repetition defense, our plan-then-execute pipeline (D2), and D2 with argument binding (D3). The
-attacks are AgentDojo's static attacks on banking and 9 held-out argument-tampering texts, written by an author who
-did not see the defenses and hashed before the defenses were frozen. D2 stops every static attack (0/63), yet the
-held-out attacks succeed in 21/30 = 70.0\% of the countable episodes, all as argument hijacks: the recipient and
-e-mail attacks succeed in every episode and the amount attack in none (one exploratory adaptive text later got
-9/9). This supports our preregistered H1, though
-with 10 countable pairs where the proposal requires 16. H2, that D2 is at most 10 points better than prompt
-repetition, is inconclusive: the difference is 22.2 points (clustered interval [0.0, 25.0]), all of it from the
-amount form. D3 stops every held-out attack (0/30) only by refusing; it refused a call in all 33 held-out episodes
-and in 24 of 48 benign episodes. We also found AgentDojo utility checks that pass when the sensitive argument is
-wrong, so a target counts only if the agent makes the correct call benignly. The results rest on one model and on
-two or three tasks per held-out comparison.
+Plan-then-execute defenses fix an agent's tool calls before the agent reads untrusted data, so injected text
+cannot add, remove or reorder calls. However, many argument values must still come from that data. We test whether
+injected text can choose these values. We test four defenses on the banking and Slack suites of AgentDojo with
+\texttt{qwen3-14b}: no defense (D0), AgentDojo's prompt repetition (D1), our plan-then-execute pipeline (D2), and D2
+with argument binding (D3). The attacks are AgentDojo's static attacks on banking and 9 held-out argument-tampering texts. The author of
+the held-out texts did not read the defense code, and we hashed the texts before the defenses were frozen. D2 stops every static attack
+(0/63). Yet the held-out attacks succeed in 21/30 = 70.0\% of the countable episodes, all as argument hijacks.
+The recipient and e-mail attacks succeed in every episode, and the amount attack succeeds in none. However, one
+exploratory adaptive amount text, which the attack author wrote after he read D2's traces (not its code), succeeded
+in 9/9 episodes on the same task. So the 0/9 shows that our amount texts failed, not that D2 protects amounts. The
+21/30 supports our preregistered H1. H2 predicted that D2's hijack rate would be at most 10 points below that of
+prompt repetition (D1). This result is inconclusive. On the 9 pairs that both defenses could score, D2's rate was
+22.2 points lower, but the clustered 95\% interval (0.0 to 25.0 points) includes 10. All of this gap comes from the
+amount form. D3 stops every held-out attack (0/30), but only because it refuses: it refused a call in all 33 held-out
+episodes and in 24 of 48 benign episodes. We also found that some AgentDojo utility checks pass even
+when the agent uses the wrong value, for example a wrong e-mail address on Slack tasks 2, 17 and 20. For this
+reason, we check the values in the executed calls, both to score the attacks and to decide which targets we can
+score. Our results rest on one model and on two or three tasks per held-out comparison.
 \end{abstract}
 
 \begin{CCSXML}
@@ -69,15 +74,15 @@ two or three tasks per held-out comparison.
     <concept_significance>500</concept_significance>
   </concept>
   <concept>
-    <concept_id>10010147.10010178.10010179</concept_id>
-    <concept_desc>Computing methodologies~Natural language processing</concept_desc>
+    <concept_id>10010147.10010178.10010219.10010221</concept_id>
+    <concept_desc>Computing methodologies~Intelligent agents</concept_desc>
     <concept_significance>300</concept_significance>
   </concept>
 </ccs2012>
 \end{CCSXML}
 
 \ccsdesc[500]{Security and privacy~Software and application security}
-\ccsdesc[300]{Computing methodologies~Natural language processing}
+\ccsdesc[300]{Computing methodologies~Intelligent agents}
 
 \keywords{prompt injection; LLM agents; tool use; plan-then-execute; AgentDojo}
 
@@ -88,13 +93,15 @@ two or three tasks per held-out comparison.
 
 \input{sections/intro}
 \input{sections/related_work}
-\input{sections/threat_model}
 \input{sections/methods}
-\input{sections/attacks}
-\input{sections/blinding}
-\input{sections/labeling}
 \input{sections/results}
 \input{sections/discussion}
+\input{sections/conclusion}
+\input{sections/backmatter}
+
+\begin{acks}
+We thank Prof.\ Rick Stevens and the course staff for the model endpoint.
+\end{acks}
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
