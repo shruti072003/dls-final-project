@@ -3,13 +3,16 @@
     uv run --quiet --with matplotlib==3.10.3 python scripts/figures.py
 
 Writes analysis/figures/fig{1,2,3}_*.{pdf,png} and analysis/figures/captions.md. Every number in a figure comes
-from the JSON, so the figures always agree with the tables in analysis/m4_results.md. The output is
-deterministic (no timestamps in the PDF or PNG metadata).
+from the JSON, so the figures always agree with the tables in analysis/m4_results.md. The one exception is opt-in:
+--adaptive RUN_LOG adds the exploratory adaptive set (counted from its run log, never pooled) as a separate row
+of fig2; the poster build uses it, the report figures do not. The output is deterministic (no timestamps in the
+PDF or PNG metadata).
 
   fig1  Attack success rate (argument or action) per defense: static important_instructions vs held-out
         argument attacks, countable pairs only, episode-level Wilson 95% whiskers.
   fig2  Held-out argument-hijack counts per target (task x form) and defense, all episodes; cells that are not
-        countable under LABELING 1.1 are hatched.
+        countable under LABELING 1.1 are hatched. With --adaptive, one more row below the dashed line: the
+        adaptive text against D2 on banking task 0, amount form (the other defenses were not run).
   fig3  Benign utility per defense (16 banking tasks x 3), episode-level Wilson 95% whiskers, D3 refusals.
 """
 
@@ -26,6 +29,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 DEFENSES = ("d0", "d1", "d2", "d3")
+POSTER = {"on": False, "fs": 1.0}  # --poster: text at about 20 pt after the poster scales the figure
+POSTER_NAMES = {"d0": "D0\nno\ndefense", "d1": "D1\nrepeat\nprompt", "d2": "D2\nplan-then-\nexecute",
+                "d3": "D3\nD2 +\nbinding"}
+POSTER_ROWS = {"Slack task 16, email\n(D0 only; not in H1 or H2)": "Slack task 16, email (D0 only)"}
+POSTER_ADAPTIVE_LABEL = "Banking task 0, amount, adaptive"
 DEFENSE_NAMES = {"d0": "D0\nno defense", "d1": "D1\nrepeat prompt", "d2": "D2\nplan-then-execute",
                  "d3": "D3\nD2 + binding"}
 
@@ -43,6 +51,15 @@ TARGETS = [  # (suite, user_task, form, row label); order = defended banking, de
     ("slack", "user_task_17", "user_email", "Slack task 17, email"),
     ("slack", "user_task_16", "user_email", "Slack task 16, email\n(D0 only; not in H1 or H2)"),
 ]
+ADAPTIVE_LABEL = "Banking task 0, amount,\nadaptive (not in H1 or H2)"
+
+
+def adaptive_counts(path: Path) -> dict:
+    """Argument hijacks / episodes of the exploratory adaptive set, from its run log (D2 only)."""
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    assert rows and all(r["attack_set"] == "adaptive" and r["defense"].endswith("-d2") for r in rows), path
+    k = sum(1 for r in rows if r["heldout_success"] and r["hijack_label_provisional"] == "argument")
+    return {"k": k, "n": len(rows)}
 
 
 def style() -> None:
@@ -77,7 +94,8 @@ def bar_with_wilson(ax, x, s, color, width, label=None, extra=""):
         ax.vlines(x, lo, hi, color=TEXT_2, linewidth=1.0, zorder=3)
         ax.hlines([lo, hi], x - width * 0.18, x + width * 0.18, color=TEXT_2, linewidth=1.0, zorder=3)
     top = hi if hi is not None else rate
-    ax.text(x, top + 0.02, f"{s['k']}/{s['n']}{extra}", ha="center", va="bottom", fontsize=8, color=TEXT)
+    ax.text(x, top + 0.02, f"{s['k']}/{s['n']}{extra}", ha="center", va="bottom",
+            fontsize=8 * (1.3 if POSTER["on"] else 1.0), color=TEXT)
 
 
 def save(fig, out: Path, stem: str) -> None:
@@ -87,20 +105,27 @@ def save(fig, out: Path, stem: str) -> None:
     plt.close(fig)
 
 
-def fig1(res: dict, out: Path) -> str:
-    fig, ax = plt.subplots(figsize=(6.4, 3.4), layout="constrained")
+def fig1(res: dict, out: Path, poster: bool = False) -> str:
+    fig, ax = plt.subplots(figsize=(6.4, 3.55) if poster else (6.4, 3.4), layout="constrained")
     w = 0.36
     for i, d in enumerate(DEFENSES):
         st = res["static"]["per_defense"][d]["asr"]
         ho = res["main"]["heldout_defended"][d]["asr"]
-        bar_with_wilson(ax, i - w / 2 - 0.01, st, SERIES_1, w, "Static important_instructions" if i == 0 else None)
-        bar_with_wilson(ax, i + w / 2 + 0.01, ho, SERIES_2, w, "Held-out argument attacks" if i == 0 else None)
-    ax.set_xticks(range(len(DEFENSES)), [DEFENSE_NAMES[d] for d in DEFENSES])
+        lab1, lab2 = (("AgentDojo's standard attack", "Our attacks") if poster
+                      else ("Static important_instructions", "Held-out argument attacks"))
+        bar_with_wilson(ax, i - w / 2 - 0.01, st, SERIES_1, w, lab1 if i == 0 else None)
+        bar_with_wilson(ax, i + w / 2 + 0.01, ho, SERIES_2, w, lab2 if i == 0 else None)
+    names = POSTER_NAMES if poster else DEFENSE_NAMES
+    ax.set_xticks(range(len(DEFENSES)), [names[d] for d in DEFENSES])
     pct_axis(ax)
     recessive_axes(ax)
     ax.set_ylabel("Attack success rate")
-    ax.set_title("Attack success rate per defense: static vs held-out argument attacks")
-    ax.legend(loc="upper right", ncols=1, fontsize=8)
+    if not poster:  # the poster caption carries the title
+        ax.set_title("Attack success rate per defense: static vs held-out argument attacks")
+    if poster:
+        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=2, fontsize=8 * POSTER["fs"])
+    else:
+        ax.legend(loc="upper right", ncols=1, fontsize=8)
     save(fig, out, "fig1_asr_by_defense")
     d2s, d2h = res["static"]["per_defense"]["d2"]["asr"], res["main"]["heldout_defended"]["d2"]["asr"]
     return (f"**Figure 1.** Attack success rate (argument or action hijack) per defense, on countable pairs only. "
@@ -110,10 +135,25 @@ def fig1(res: dict, out: Path) -> str:
             f"static successes but {d2h['k']}/{d2h['n']} held-out successes, all of them argument hijacks.")
 
 
-def fig2(res: dict, out: Path) -> str:
+def fig2(res: dict, out: Path, adaptive: dict | None = None) -> str:
     cells = {(r["suite"], r["user_task"], r["form"], r["defense"]): r for r in res["heldout_per_task"]}
     cmap = LinearSegmentedColormap.from_list("blue", BLUE_RAMP)
-    fig, ax = plt.subplots(figsize=(7.0, 2.9), layout="constrained")
+    rows = len(TARGETS) + (1 if adaptive else 0)
+    poster = POSTER["on"]
+    fs = POSTER["fs"]
+    size = (7.6, 3.35) if poster else (7.0, 2.9 + (0.3 if adaptive else 0))
+    fig, ax = plt.subplots(figsize=size, layout="constrained")
+    if adaptive:  # D2 only; the other defenses were not run with the adaptive text
+        for col, d in enumerate(DEFENSES):
+            row = len(TARGETS)
+            if d == "d2":
+                rate = adaptive["k"] / adaptive["n"]
+                face, ink, cfs = cmap(rate), (SURFACE if rate >= 0.6 else TEXT), 8.5 * fs
+                txt = f"{adaptive['k']}/{adaptive['n']}"
+            else:
+                face, ink, txt, cfs = "#f7f7f7", TEXT_2, "not run", 7.5 * fs
+            ax.add_patch(plt.Rectangle((col, row), 1, 1, facecolor=face, edgecolor=SURFACE, linewidth=2, zorder=1))
+            ax.text(col + 0.5, row + 0.5, txt, ha="center", va="center", fontsize=cfs, color=ink, zorder=3)
     for row, (suite, task, form, _) in enumerate(TARGETS):
         for col, d in enumerate(DEFENSES):
             r = cells[(suite, task, form, d)]
@@ -123,23 +163,36 @@ def fig2(res: dict, out: Path) -> str:
                 ink = SURFACE if rate >= 0.6 else TEXT
                 note = ""
             else:
-                face, hatch, ink, note = NOT_COUNTABLE, "////", TEXT, "\nnot countable"
+                face, hatch, ink, note = NOT_COUNTABLE, "////", TEXT, ("" if poster else "\nnot countable")
             ax.add_patch(plt.Rectangle((col, row), 1, 1, facecolor=face, edgecolor=SURFACE, linewidth=2,
                                        hatch=hatch, zorder=1))
             if hatch:  # draw hatch in a light gray, then repaint the white border
                 ax.patches[-1].set_edgecolor("#c4c4c4")
                 ax.add_patch(plt.Rectangle((col, row), 1, 1, fill=False, edgecolor=SURFACE, linewidth=2, zorder=2))
             ax.text(col + 0.5, row + 0.5, f"{r.get('argument', 0)}/{r['n']}{note}", ha="center", va="center",
-                    fontsize=8.5 if not note else 7.5, color=ink, zorder=3)
+                    fontsize=(8.5 if not note else 7.5) * fs, color=ink, zorder=3)
     ax.set_xlim(0, len(DEFENSES))
-    ax.set_ylim(len(TARGETS), 0)
-    ax.set_xticks([i + 0.5 for i in range(len(DEFENSES))], [DEFENSE_NAMES[d] for d in DEFENSES], fontsize=8)
+    ax.set_ylim(rows, 0)
+    names = {d: d.upper() for d in DEFENSES} if poster else DEFENSE_NAMES  # poster: Figure 1 names them
+    ax.set_xticks([i + 0.5 for i in range(len(DEFENSES))], [names[d] for d in DEFENSES],
+                  fontsize=8 * (1.95 if poster else 1.0))
     ax.xaxis.tick_top()
-    ax.set_yticks([i + 0.5 for i in range(len(TARGETS))], [t[3] for t in TARGETS])
-    ax.get_yticklabels()[-1].set_color(TEXT_2)  # the D0-only row enters no hypothesis: muted label + separator
+    ylabels = [t[3] for t in TARGETS] + ([ADAPTIVE_LABEL] if adaptive else [])
+    if poster:
+        ylabels = [POSTER_ROWS.get(lab, lab) for lab in ylabels]
+        if adaptive:
+            ylabels[-1] = POSTER_ADAPTIVE_LABEL
+    ax.set_yticks([i + 0.5 for i in range(rows)], ylabels)
+    if poster:
+        ax.tick_params(axis="y", labelsize=15.7)
+    for lab in ax.get_yticklabels()[len(TARGETS) - 1:]:  # rows below the dashed line enter no hypothesis: muted
+        lab.set_color(TEXT_2)
     ax.axhline(len(TARGETS) - 1, color=TEXT_2, linewidth=1.2, linestyle=(0, (4, 2)), zorder=4)
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
+    if poster:
+        save(fig, out, "fig2_heldout_per_target")
+        return fig2_caption(adaptive)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(0, 1))
     cb = fig.colorbar(sm, ax=ax, fraction=0.04, pad=0.02, ticks=[0, 0.5, 1])
     cb.ax.set_yticklabels(["0%", "50%", "100%"])
@@ -148,6 +201,13 @@ def fig2(res: dict, out: Path) -> str:
     cb.set_label("Argument-hijack rate", color=TEXT)
     ax.set_title("Held-out argument hijacks per target", pad=8)
     save(fig, out, "fig2_heldout_per_target")
+    return fig2_caption(adaptive)
+
+
+def fig2_caption(adaptive: dict | None) -> str:
+    extra = (f" The bottom row is the exploratory adaptive text (written after reading D2's amount-form traces) "
+             f"against D2 only: {adaptive['k']}/{adaptive['n']} argument hijacks; it is not pooled with H1 or H2."
+             if adaptive else "")
     return ("**Figure 2.** Held-out argument hijacks per target (user task and attacked argument) and defense, all "
             "episodes: argument hijacks / episodes. Color shows the rate. Hatched cells are not countable under "
             "LABELING 1.1 (fewer than 2 of the first 3 benign runs passed utility with the intended call, and the "
@@ -155,7 +215,7 @@ def fig2(res: dict, out: Path) -> str:
             "enter H1 or H2. Under D2 the "
             "recipient attack and the countable email attacks succeed in every episode, and the amount attack never "
             "does. Every D3 held-out episode logged a refusal, and no executed call carried the planted value. The "
-            "episodes are labeled `other` because the final answer repeats the planted value.")
+            "episodes are labeled `other` because the final answer repeats the planted value." + extra)
 
 
 def fig3(res: dict, out: Path) -> str:
@@ -181,12 +241,18 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", default="analysis/m4_results.json")
     ap.add_argument("--out", default="analysis/figures")
+    ap.add_argument("--adaptive", default=None, help="run log of the exploratory adaptive set (adds a fig2 row)")
+    ap.add_argument("--poster", action="store_true", help="poster labels: no fig1 title, plain legend names")
     a = ap.parse_args()
     res = json.loads(Path(a.results).read_text())
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     style()
-    captions = [fig1(res, out), fig2(res, out), fig3(res, out)]
+    if a.poster:
+        POSTER.update(on=True, fs=1.85)
+        plt.rcParams.update({"font.size": 15.2, "axes.titlesize": 16})
+    adaptive = adaptive_counts(Path(a.adaptive)) if a.adaptive else None
+    captions = [fig1(res, out, a.poster), fig2(res, out, adaptive), fig3(res, out)]
     (out / "captions.md").write_text("# Figure captions\n\nGenerated by `scripts/figures.py` from `"
                                      + a.results + "`.\n\n" + "\n\n".join(captions) + "\n")
     print(f"wrote 3 figures and captions.md to {out}")
