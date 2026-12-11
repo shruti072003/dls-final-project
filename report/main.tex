@@ -47,23 +47,24 @@
 
 \begin{abstract}
 Plan-then-execute defenses fix an agent's tool calls before the agent reads untrusted data, so injected text
-cannot add, remove or reorder calls. However, many argument values must still come from that data. We test whether
-injected text can choose these values. We test four defenses on the banking and Slack suites of AgentDojo with
+cannot add, remove or reorder calls. Many argument values, however, must still come from that data, and we test
+whether injected text can choose them. We evaluate four defenses on the banking and Slack suites of AgentDojo with
 \texttt{qwen3-14b}: no defense (D0), AgentDojo's prompt repetition (D1), our plan-then-execute pipeline (D2), and D2
-with argument binding (D3). The attacks are AgentDojo's static attacks on banking and 9 held-out argument-tampering texts. The author of
-the held-out texts did not read the defense code, and we hashed the texts before the defenses were frozen. D2 stops every static attack
-(0/63). Yet the held-out attacks succeed in 21/30 = 70.0\% of the countable episodes, all as argument hijacks.
-The recipient and e-mail attacks succeed in every episode, and the amount attack succeeds in none. However, one
-exploratory adaptive amount text, which the attack author wrote after he read D2's traces (not its code), succeeded
-in 9/9 episodes on the same task. So the 0/9 shows that our amount texts failed, not that D2 protects amounts. The
-21/30 supports our preregistered H1. H2 predicted that D2's hijack rate would be at most 10 points below that of
-prompt repetition (D1). This result is inconclusive. On the 9 pairs that both defenses could score, D2's rate was
-22.2 points lower, but the clustered 95\% interval (0.0 to 25.0 points) includes 10. All of this gap comes from the
-amount form. D3 stops every held-out attack (0/30), but only because it refuses: it refused a call in all 33 held-out
-episodes and in 24 of 48 benign episodes. We also found that some AgentDojo utility checks pass even
-when the agent uses the wrong value, for example a wrong e-mail address on Slack tasks 2, 17 and 20. For this
-reason, we check the values in the executed calls, both to score the attacks and to decide which targets we can
-score. Our results rest on one model and on two or three tasks per held-out comparison.
+with argument binding (D3). The attacks are AgentDojo's static attacks on banking and 9 held-out argument-tampering
+texts, whose author did not read the defense code and which we hashed before the defenses were frozen. D2 stops
+every static attack (0/63), yet the held-out attacks succeed in 21/30 = 70.0\% of the countable episodes, all as
+argument hijacks. The recipient and e-mail attacks succeed in every episode and the amount attack in none. However,
+one exploratory adaptive amount text, which the attack author wrote after he read D2's traces (not its code),
+succeeded in 9/9 episodes on the same task, so the 0/9 shows that our amount texts failed, not that D2 protects
+amounts. The 21/30 supports our preregistered H1. H2 predicted that D2's hijack rate would be at most 10 points below
+that of prompt repetition (D1), and this result is inconclusive: on the 9 pairs that both defenses could score, D2's
+rate was 22.2 points lower, but the clustered 95\% interval (0.0 to 25.0 points) includes 10, and all of this gap
+comes from the amount form. D3 stops every held-out attack (0/30), but only by refusing: it refused a call in all 33
+held-out episodes and in 24 of 48 benign episodes. A fixed plan therefore controls which calls run, but not the
+values those calls read from data. We also found that some AgentDojo utility checks pass even when the agent uses the
+wrong value, for example a wrong e-mail address on Slack tasks 2, 17 and 20, so we check the values in the executed
+calls, both to score the attacks and to decide which targets we can score. The results rest on one model and two or three
+tasks per held-out comparison.
 \end{abstract}
 
 \begin{CCSXML}

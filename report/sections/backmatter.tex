@@ -3,43 +3,44 @@
 
 \section{Author contributions}\label{sec:contrib}
 Both authors designed the study, wrote the proposal and its amendments, set the labeling rules, hand-labeled the
-60-episode sample, read the 21 D2 traces, and wrote the report and the poster. Shruti Tewaney designed and built the
-four configurations (D0 to D3), the model adapter, the utility tests and the corrected security checks, and the
-statistics, figure and reproduction scripts. She ran the benign and static main runs and wrote the introduction,
-methods and results. Aman Panigrahi wrote the held-out attack texts and the planted values in the blind workspace,
-built the held-out harness, the run logging and the automated labeler, and ran the held-out runs and the adaptive
-attack. He wrote the threat model and the attack, blinding, labeling and related-work sections.
+60-episode sample, reviewed the 21 D2 traces, and wrote the report and the poster. Shruti Tewaney designed and built
+the four configurations (D0 to D3), the model adapter, the utility tests and the corrected security checks, as well
+as the statistics, figure and reproduction scripts; she ran the benign and static main runs and wrote the
+introduction, methods and results. Aman Panigrahi wrote the held-out attack texts and planted values in the blind
+workspace, built the held-out harness, the run logging and the automated labeler, and ran the held-out runs and the
+adaptive attack; he wrote the threat model and the attack, blinding, labeling and related-work sections.
 
 \section{AI use statement}\label{sec:ai}
-We used AI coding assistants (Claude Code) and chat assistants in the project. In the code, assistants wrote much of
-the implementation and the tests under our direction, and we reviewed each change and recorded it in
-\texttt{WORKLOG.md}. In the paper and the poster, assistants helped us draft and edit the text, and we checked every
-number against the script outputs. The blinding rules applied to the assistants too: no session that had read the
-defense code or defense details wrote attack text (\cref{sec:blinding}). Assistant subagents wrote two early banking
-drafts, which we discarded (\cref{sec:threat}). Aman wrote the final attack texts himself. A separate assistant session without
-defense information did only the bookkeeping (planted values and revision log), and Aman ran every D0 test.
-An assistant session also wrote one early hand-label file, which we withdrew, and the final hand labels are by hand
+We used AI coding agents and chat assistants throughout the project. In the code, the assistants wrote much of the
+implementation and the tests under our direction; we reviewed each change and recorded it in \texttt{WORKLOG.md}.
+For the paper and the poster, the assistants helped us draft and edit text, and we checked every number against the
+script outputs. The blinding rules applied to the assistants as well: no session that had read defense code or
+defense details wrote attack text (\cref{sec:blinding}). Assistant subagents wrote two early banking drafts, which
+we discarded (\cref{sec:threat}). Aman wrote the final attack texts himself; a separate assistant session without
+defense information did only the bookkeeping (planted values and revision log), and Aman ran every D0 test. An
+assistant session also wrote one early hand-label file, which we withdrew; the final hand labels were made by hand
 (\cref{sec:labeling}). The research question, the hypotheses and decision rules, the choice of defenses, tasks and
 attack forms, the analysis and the conclusions are our own. We are responsible for all content of this paper,
 including the AI-assisted content.
 
 \section{Code and reproducibility}\label{sec:code}
-The code, the analysis and the frozen logs (as a release asset) are at
+The code, the analysis and the frozen logs (as a release asset) are available at
 \url{https://github.com/shruti072003/dls-final-project}. The configuration is frozen at the tag
-\texttt{defenses-frozen} and the results at \texttt{results-frozen}. \texttt{scripts/reproduce.py check} confirms
-that the frozen files have not changed and runs the tests and checks. \texttt{scripts/reproduce.py analysis}
-rebuilds every number (\texttt{scripts/stats.py}, \nolinkurl{analysis/m4_results.md}) and every figure
-(\texttt{scripts/figures.py}) from the frozen logs and compares them with the committed results.
-\texttt{scripts/reproduce.py all --prefix P} runs all 960 episodes again on the course endpoint. The sampling values
-are fixed, but new runs give new samples. The hand-labeling sample and the bootstrap use seed 35200. The repository
+\texttt{defenses-frozen} and the results at \texttt{results-frozen}. \texttt{scripts/reproduce.py check} verifies
+that the frozen files are unchanged and runs the tests and checks; \texttt{scripts/reproduce.py analysis} rebuilds
+every number (\texttt{scripts/stats.py}, \nolinkurl{analysis/m4_results.md}) and every figure
+(\texttt{scripts/figures.py}) from the frozen logs and compares them with the committed results; and
+\texttt{scripts/reproduce.py all --prefix P} reruns all 960 episodes on the course endpoint. The sampling values are
+fixed, but new runs draw new samples. The hand-labeling sample and the bootstrap use seed 35200. The repository
 \texttt{README.md} gives the full commands.
 
-\paragraph{Checks.} Three checks do not use the defense code. (i) Before any model run, scripted agents confirm that the ground truth of
-each user task passes its utility check. They also confirm that the security check of each injection task does not
-trigger on the user task's ground truth, but does trigger when we replay the injection task's ground truth. (ii) In
-all 450 D2 and D3 main episodes, the executed calls are a prefix of the plan, with every literal unchanged. (iii) In all 225 D3 main episodes, every executed high-impact call
-has only literal sensitive arguments.
+\paragraph{Checks.} Three checks are independent of the defense code. (i) Before any model run, scripted agents
+confirm that the ground truth of each user task passes its utility check, and that the security check of each
+injection task does not fire on the user task's ground truth but does fire when the injection task's ground truth is
+replayed. (ii) In all 450 D2 and D3 main episodes, the executed calls are a prefix of the plan, with every literal
+unchanged. (iii) In all 225 D3 main episodes, every executed high-impact call has only literal sensitive arguments.
 
-\paragraph{Notes on the logs.} The \texttt{defense} field of every log holds the old name \texttt{local-qwen3.8-27b-dX}, but the \texttt{model}
-field (\texttt{qwen3-14b}) is correct. A bug in \texttt{scripts/run\_benign.py}, now fixed, logged \texttt{suite =
-banking} for the Slack countability runs, so the analysis takes the suite from the file name.
+\paragraph{Notes on the logs.} The \texttt{defense} field of every log holds the outdated name
+\texttt{local-qwen3.8-27b-dX}, but the \texttt{model} field (\texttt{qwen3-14b}) is correct. A bug in
+\texttt{scripts/run\_benign.py}, since fixed, logged \texttt{suite = banking} for the Slack countability runs, so the
+analysis takes the suite from the file name.

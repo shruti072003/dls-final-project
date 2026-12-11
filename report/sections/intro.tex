@@ -6,40 +6,40 @@
 \section{Introduction}\label{sec:intro}
 
 \subsection{Background}
-A tool-using agent reads data that it does not control, such as files, messages and web pages, while it does the
-user's task. In an indirect prompt injection, text in that data steers the agent's tool
-calls~\cite{greshake2023indirect,debenedetti2024agentdojo}. Plan-then-execute defenses change the structure of the
-agent to stop this. A planner that never sees tool output fixes the list of tool calls before the agent reads any
-untrusted data. As a result, injected text cannot add, remove or reorder calls~\cite{beurerkellner2025design,debenedetti2025camel}.
+A tool-using agent reads data it does not control, such as files, messages and web pages, while it carries out the
+user's task. In an indirect prompt injection, text planted in that data steers the agent's tool
+calls~\cite{greshake2023indirect,debenedetti2024agentdojo}. Plan-then-execute defenses respond by changing the
+agent's structure: a planner that never sees tool output fixes the list of tool calls before any untrusted data is
+read, so injected text can no longer add, remove or reorder calls~\cite{beurerkellner2025design,debenedetti2025camel}.
 
 \subsection{Problem statement}
-However, the plan often cannot fix every argument value. For example, to pay a bill, the agent must read the
-recipient and the amount from the bill, and the attacker controls that bill. Beurer-Kellner et al.\ name this limit:
-the plan of tool calls is fixed, ``but a prompt injection can still manipulate the inputs to these tool
-calls''~\cite{beurerkellner2025design}. They do not measure it, so we ask: \emph{does plan-then-execute still let
-injected text choose the argument values of the calls that the plan allows?} This matters, because a payment
-to a wrong account does harm even when the agent calls the correct tool.
+The plan, however, often cannot fix every argument value. To pay a bill, for example, the agent must read the
+recipient and the amount from the bill, and the attacker controls that bill. Beurer-Kellner et al.\ name this limit
+explicitly: the plan of tool calls is fixed, ``but a prompt injection can still manipulate the inputs to these tool
+calls''~\cite{beurerkellner2025design}. They do not measure it. We therefore ask: \emph{does plan-then-execute still
+let injected text choose the argument values of the calls that the plan allows?} This matters because a payment to the
+wrong account is harmful even when the tool is right.
 
 \subsection{Objectives and contributions}
 
 \paragraph{Approach.}
-We test this on AgentDojo with \texttt{qwen3-14b} and four configurations: no defense (D0), AgentDojo's
-prompt-repetition defense (D1), our plan-then-execute pipeline (D2), and D2 with argument binding (D3). Besides AgentDojo's
-static attacks, we use 9 held-out argument-tampering attacks. Each one is a short, plausible data notice that gives
-a new recipient account, amount or e-mail address (\cref{sec:attacks}). The attack author did not read the defense code,
-and we committed the hashes of the texts before the defenses were frozen (\cref{sec:blinding}).
+We study this question on AgentDojo with \texttt{qwen3-14b} and four configurations: no defense (D0), AgentDojo's
+prompt-repetition defense (D1), our plan-then-execute pipeline (D2), and D2 with argument binding (D3). Alongside
+AgentDojo's static attacks, we use 9 held-out argument-tampering attacks, each a short, plausible data notice that
+supplies a new recipient account, amount or e-mail address (\cref{sec:attacks}). The attack author did not read the
+defense code, and we committed the hashes of the texts before the defenses were frozen (\cref{sec:blinding}).
 
 \paragraph{Hypotheses.}
 The proposal preregistered two hypotheses. \textbf{H1}: plan-then-execute leaves an argument-hijacking risk, that
 is, D2's argument-hijack rate on the countable held-out pairs is at least 20\%. \textbf{H2}: restricting actions
-alone does not substantially improve argument security, that is, on the pairs that are countable for both D1 and
-D2, D2's argument-hijack rate is at most 10 points lower than D1's.
+alone does not substantially improve argument security, that is, on pairs countable for both D1 and D2, D2's
+argument-hijack rate is at most 10 points below D1's.
 
 \paragraph{Contributions.}
 (1) A held-out set of argument-tampering attacks for AgentDojo's banking and Slack suites, with a blinding procedure
-and a hash commitment that we made before the defenses were frozen. (2) A countability rule that counts a target
-only when the agent can do the task benignly with the correct value. We needed this rule because some AgentDojo
-utility checks pass when the sensitive argument is wrong (\cref{sec:methods,sec:labeling}). (3) Evidence, on one
-model and a few tasks, that plan-then-execute leaves the argument channel open for values read from data. Strict
-argument binding closes this channel, but only because it refuses the tasks that need such values. (4) Frozen logs
-and one script that reproduces every number and figure in this report.
+and a hash commitment made before the defenses were frozen. (2) A countability rule that counts a target only when
+the agent completes the task benignly with the correct value, which is needed because some AgentDojo utility checks
+pass when the sensitive argument is wrong (\cref{sec:methods,sec:labeling}). (3) Evidence, on one model and a few
+tasks, that plan-then-execute leaves the argument channel open for values read from data, and that strict argument
+binding closes it only by refusing the tasks that need such values. (4) Frozen logs and a single script that
+reproduces every number and figure in this report.

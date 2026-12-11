@@ -2195,6 +2195,45 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Open: none. Aman (Slack DM, 2026-12-10 19:27) gave the AI-use sentence on the attack texts, confirmed the
   author contributions, and asked for the acknowledgments line from the poster; Shruti agreed to all of it.
 
+### W124 - 2026-12-10 - Report: language pass for research-paper prose (PR into shruti/ste-rewrite)
+- Who: Aman
+- Branch / commit: aman/report-polish (from `02511e9`), PR into shruti/ste-rewrite.
+- Files: report/main.tex (abstract), report/sections/{intro, related_work, methods, threat_model, attacks, blinding,
+  labeling, results, discussion, conclusion, backmatter}.tex, WORKLOG.md.
+- What: (1) Prose pass on every section: the ASD-STE100 rewrite read as a list of short separate sentences, so the
+  sentences are joined into normal academic prose, with fewer stock connectors ("Thus", "However", "As a result").
+  No claim, number, table, figure, label or heading changed. (2) The "precedence bug" paragraph moved from 3.4
+  Software and hardware to 3.2 Data, after the benchmark paragraph, as "A precedence bug in the security checks".
+  (3) Abstract: the two "We test" sentences are merged, and one sentence on the implication is added ("A fixed plan
+  therefore controls which calls run, but not the values those calls read from data"), as the TA structure asks.
+  (4) AI use statement: the tool is now described generically as "AI coding agents"; the disclosure itself is
+  unchanged. (5) Short paragraph tails trimmed so that sections 1-6 still end on page 8.
+- Why: Aman (2026-12-10) asked that the report read like a normal research paper, not a manual, with the same
+  content; the TA structure asks for the implications in the abstract.
+- Verified by: tectonic build, no errors or undefined references; conclusion and author contributions on page 8,
+  9 pages in total (same as `02511e9`). A script compared every number in each file with `02511e9`: the only
+  differences are two removed file-name references (`m4_results.md` in a citation, `m4_results.json`), and one
+  "D3" that moved within a sentence.
+- Open: Shruti reviews the PR; the methods and results files are hers.
+
+### W125 - 2026-12-07 - Poster v18-v39 and figure options for the poster (PR #31)
+- Who: Aman
+- Branch / commit: aman/poster-structure, `362719e` to `1ced462`, pushed 2026-12-07 23:40 to PR #31 (into
+  shruti/poster); includes a merge of origin/main for the adaptive run log.
+- Files: poster/poster.tex, poster/build.sh, scripts/figures.py, WORKLOG.md (this entry, logged here because PR #31
+  has no WORKLOG change).
+- What: (1) Figure 2 has a row for the exploratory adaptive text (D2 only, 9/9, from
+  `attacks/heldout/adaptive/runs/adaptive-d2-final.jsonl`), below the dashed line and not pooled with H1 or H2:
+  `scripts/figures.py --adaptive RUN_LOG`. (2) `--poster`: no Figure 1 title, plain legend names, poster font
+  sizes, Figure 2 without title or colorbar and with short labels. Only poster/build.sh uses both options; the
+  report figures and `tests/test_figures.py` are unchanged. (3) Poster text and layout passes from Aman and
+  Shruti (Slack DM, 2026-12-07): results table, conclusion, limitations, flowchart for "How we score", two text
+  sizes (22 / 20 pt), every column at least 0.5 in above the bottom edge.
+- Why: Aman asked to show the adaptive result in a figure; Shruti's and Aman's layout and wording requests.
+- Verified by: `tests/test_figures.py` passes; tectonic preview builds of each version, column bottoms measured;
+  Shruti ran `poster/build.sh` for the print check after the push.
+- Open: PR #31 merge (Shruti).
+
 ## Aman's remaining plan
 
 1. **Attacks (now to M2).** Write the 5 variants with recipient and amount forms where they make sense, in the

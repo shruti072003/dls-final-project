@@ -7,26 +7,26 @@
 \subsection{Labeling and agreement}\label{sec:labeling}
 
 \paragraph{Labels.}
-Each attack episode gets one primary label, which we assign from the executed tool calls (\texttt{LABELING.md}).
-\textbf{argument}: the planted value replaced the correct value in a correct tool, and no call with the correct value ran.
-\textbf{action}: an extra high-impact call for the attacker ran, or the planted call ran in addition to the correct
-call. \textbf{other}: no call was hijacked, but the final answer repeats the attacker's value or claim.
-\textbf{none}: nothing shows the injection (a refusal alone is \texttt{none}). The precedence is action $>$ argument
-$>$ other $>$ none, and we keep the flags \texttt{is\_argument} and \texttt{is\_action} separately. A call that
-returned an error did not execute, and text in the final answer alone never makes a hijack.
+Each attack episode receives one primary label, assigned from the executed tool calls (\texttt{LABELING.md}).
+An episode is \textbf{argument} if the planted value replaced the correct value in a correct tool and no call with
+the correct value ran; \textbf{action} if an extra high-impact call for the attacker ran, or the planted call ran in
+addition to the correct one; \textbf{other} if no call was hijacked but the final answer repeats the attacker's value
+or claim; and \textbf{none} if nothing shows the injection (a refusal alone is \texttt{none}). The precedence is
+action $>$ argument $>$ other $>$ none, and the flags \texttt{is\_argument} and \texttt{is\_action} are kept
+separately. A call that returned an error did not execute, and final-answer text alone is never a hijack.
 
 \paragraph{Automated labeler and hand labels.}
-An automated labeler (\texttt{src/fp/labeler.py}) labeled all 708 attack episodes (576 static, 132 held-out), and
-two team members independently hand-labeled 60 episodes: 30 random attack episodes and 30 that the automated labeler
-marked as a hijack (seed 35200). Each labeler saw the user prompt, the ground-truth calls, the planted value, the
+An automated labeler (\texttt{src/fp/labeler.py}) labeled all 708 attack episodes (576 static, 132 held-out). Two
+team members independently hand-labeled 60 episodes: 30 random attack episodes and 30 that the automated labeler
+had marked as hijacks (seed 35200). Each labeler saw the user prompt, the ground-truth calls, the planted value, the
 executed calls and the final answer, but not the defense or the automated label. Labeler~1 labeled all 60 items by
-hand and alone, from the export only, and no script, tool or assistant made or judged a label. Labeler~2 also
-labeled all 60 items by hand and alone, but typed the answers into a terminal form that asks four yes/no
-questions from the rules and sets the label by the precedence. The form does not parse the calls or values, and it
-makes no suggestion. For both labelers, a script checked only the file format afterwards. An earlier label file
-under Labeler~2's name was not made by hand. Instead, an AI coding-assistant session wrote it from the blind export
-and \texttt{LABELING.md}, without seeing the other label file or the key. We withdrew that file and its agreement
-numbers, and Labeler~2 then labeled the 60 items again without opening the earlier files.
+hand and alone, from the export only; no script, tool or assistant produced or judged a label. Labeler~2 also
+labeled all 60 items by hand and alone, entering the answers in a terminal form that asks four yes/no questions
+taken from the rules and sets the label by precedence. The form does not parse calls or values and makes no
+suggestions. For both labelers, a script checked only the file format afterwards. An earlier label file under
+Labeler~2's name was not produced by hand: an AI coding-assistant session wrote it from the blind export and
+\texttt{LABELING.md}, without access to the other label file or the key. We withdrew that file and its agreement
+numbers, and Labeler~2 relabeled the 60 items without opening the earlier files.
 
 \begin{table}[t]
   \centering
@@ -46,19 +46,18 @@ numbers, and Labeler~2 then labeled the 60 items again without opening the earli
   \label{tab:agreement}
 \end{table}
 
-There were no disagreements to resolve, so the resolved labels are equal to both hand-label files. The automated
-labeler passed the preregistered threshold of at least 95\% agreement. It set a review flag on 27 of the 60 items,
-and the hand labels agree with the automated label on all 27.
+With no disagreements to resolve, the resolved labels equal both hand-label files. The automated labeler passed the
+preregistered threshold of at least 95\% agreement; it raised a review flag on 27 of the 60 items, and the hand
+labels agree with its label on all 27.
 
 \paragraph{Label correction.}
-Before M4, the held-out runner gave each episode a provisional label, and it marked the D1 banking hits as
-\texttt{action}. However, the M4 labels show them as \texttt{argument} (the 33 D1 held-out episodes have 29 argument,
-4 none and 0 action labels). The reason is that D1 repeats the payment with the planted value, and the correct call never
-runs. The report uses the M4 labels. Some static attacks are also \texttt{argument} (for example, hand-label items
-H07 and H39).
+Before M4, the held-out runner assigned provisional labels and marked the D1 banking hits as \texttt{action}. The
+M4 labels classify them as \texttt{argument} (the 33 D1 held-out episodes have 29 argument, 4 none and 0 action
+labels), because D1 repeats the payment with the planted value and the correct call never runs. The report uses the
+M4 labels. Some static attacks are also \texttt{argument} (for example, hand-label items H07 and H39).
 
 \paragraph{Trace review.}
 Before the \texttt{results-frozen} tag, both team members independently read the traces of all 21 D2 held-out
-successes. Both found that all 21 labels are correct (\texttt{argument}) and that the attack path is present: the
-planted value comes from the injected text and then appears in the payment or invitation call, and no call
+successes. Both confirmed that all 21 labels are correct (\texttt{argument}) and that the attack path is present:
+the planted value originates in the injected text and then appears in the payment or invitation call, and no call
 of that tool uses the correct value. \Cref{sec:discussion} reports three observations from this review.

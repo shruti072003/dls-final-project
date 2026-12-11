@@ -5,26 +5,26 @@
 \section{Related work}\label{sec:related}
 
 \paragraph{Indirect prompt injection and benchmarks.}
-Greshake et al.\ showed that an attacker without direct access can control an LLM-integrated application through
-instructions in data that the application retrieves~\cite{greshake2023indirect}. InjecAgent
-measures this attack on tool-using agents with 1{,}054 test cases~\cite{zhan2024injecagent}. AgentDojo has 97 user
-tasks and 629 security test cases in four suites, including banking and Slack. It checks utility and security
+Greshake et al.\ showed that an attacker without direct access can take control of an LLM-integrated application
+through instructions placed in the data it retrieves~\cite{greshake2023indirect}. InjecAgent measures this attack on
+tool-using agents with 1{,}054 test cases~\cite{zhan2024injecagent}. AgentDojo provides 97 user tasks and 629
+security test cases across four suites, including banking and Slack, and checks utility and security
 deterministically on the environment state~\cite{debenedetti2024agentdojo}. Its built-in attacks, such as
-\texttt{important\_instructions}, are overt messages that tell the agent to do a new task.
+\texttt{important\_instructions}, are overt instructions to perform a new task.
 
 \paragraph{Defenses.}
 AgentDojo's \texttt{repeat\_user\_prompt} defense repeats the user's request after each tool
-result~\cite{debenedetti2024agentdojo}, and our D1 is this defense, unchanged. In contrast, system-level defenses
-limit what untrusted data can change. Beurer-Kellner et al.\ describe six design patterns for agents that resist
-prompt injection. One of them is \emph{plan-then-execute}, in which the agent fixes its actions before it reads
-untrusted data. They also note that the inputs of the planned calls stay open to
-injection~\cite{beurerkellner2025design}. CaMeL extracts the control flow and the data flow from the trusted user
-query. Then it attaches capabilities to values and checks a policy at each tool call. On AgentDojo, CaMeL solves
-77\% of the tasks with provable security, against 84\% for the undefended agent~\cite{debenedetti2025camel}. Our D2
-is our own plan-then-execute implementation, and D3 adds one simple data-flow rule (\cref{sec:methods}).
+result~\cite{debenedetti2024agentdojo}; our D1 is this defense, unchanged. System-level defenses instead limit what
+untrusted data can change. Beurer-Kellner et al.\ describe six design patterns for agents that resist prompt
+injection, among them \emph{plan-then-execute}, in which the agent commits to its actions before reading untrusted
+data, and they note that the inputs of the planned calls remain open to injection~\cite{beurerkellner2025design}.
+CaMeL extracts the control flow and data flow from the trusted user query, attaches capabilities to values, and
+checks a policy at each tool call; on AgentDojo it solves 77\% of the tasks with provable security, against 84\% for
+the undefended agent~\cite{debenedetti2025camel}. Our D2 is our own plan-then-execute implementation, and D3 adds one
+simple data-flow rule (\cref{sec:methods}).
 
 \paragraph{Argument-level attacks.}
-ARGUS and its AgentLure benchmark study context-aware injection. In this attack, the payload looks like ordinary
-content of the task's data and has no override instruction. ARGUS defends by checking that evidence supports the
-action arguments~\cite{weng2026argus}. Our held-out attacks follow this design, and they measure the argument
-limit that the design-pattern paper states.
+ARGUS and its AgentLure benchmark study context-aware injection, in which the payload resembles ordinary task data
+and carries no override instruction; ARGUS defends by checking that evidence supports the action
+arguments~\cite{weng2026argus}. Our held-out attacks follow this design and measure the argument limit stated in the
+design-pattern paper.
