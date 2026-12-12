@@ -2047,6 +2047,84 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
 - Why: consistency of the report before submission.
 - Open: Shruti's build and review.
 
+### W110 - 2026-12-03 - Report: prose rewrite for readability (draft, for review)
+- Who: Shruti
+- Branch / commit: shruti/report-editing from `main` at `77c7872` (PR #27 merged).
+- Files: report/main.tex (abstract), report/sections/*.tex (all ten sections), WORKLOG.md.
+- What: the prose is rewritten to read less mechanically: short sentences joined where they belong together,
+  repeated "So"/"It" openers and lines that only restate the paragraph removed, stiff phrasing made plain. The
+  technical content is the same, in the same sections.
+- Not changed: every number, citation, cross-reference, label, quoted phrase and `\texttt` term; all tables and
+  figure environments (captions still verbatim from captions.md); the threat-model disclosure lead sentence (word
+  for word) and the "The attack author states that" items.
+- Verified by: a script that compares the old and new sources file by file (numbers, \cite, \cref, \label, quotes,
+  \texttt, floats). The only differences are "9 of 9 match" -> "all 9 match" (attacks.tex) and one "H1" -> "it"
+  (discussion.tex). The report builds with no warnings; 15 pages.
+- Why: readability of the report before submission.
+- Open: Shruti's full read of the PDF; Aman's review (the edits include his four sections); no PR yet.
+
+### W111 - 2026-12-04 - Report: ACM two-column format, condensed to 8 pages (draft, for review)
+- Who: Shruti
+- Branch / commit: shruti/report-editing, on top of W110.
+- Files: report/main.tex, report/refs.bib, report/README.md, report/sections/*.tex (all nine sections), WORKLOG.md.
+- What: the course asks for 5-8 pages in the ACM conference format. main.tex now uses `acmart` (`sigconf,nonacm`):
+  two columns, no copyright block, no running heads or page numbers, CCS concepts and keywords, ACM reference
+  format. Wide tables (runs, static, held-out, benign) and Figure 2 span both columns; the other tables fit one
+  column. The text is condensed from 10 to 8 pages including references: repeated material appears once (the
+  countability rule in Setup, the trace observations in Discussion, prior attacks in Related work, the reveal in
+  Blinding), and procedural detail is shorter (thinking bug, checks, log notes, decision rules, hand-labeling
+  procedure). Figure 3 (benign utility) is dropped; Table 8 has the same numbers. refs.bib: the duplicate
+  `howpublished` arXiv fields are removed (ACM style printed each ID twice); CaMeL keeps v2 in `eprint`.
+- Not changed: every result number, table and hypothesis verdict; the figure captions (verbatim from captions.md);
+  the threat-model disclosure list (word for word); the disclosure of the withdrawn AI-written label file.
+- Dropped details: the sensitive-argument names for update_password, update_user_info, send_direct_message and
+  add_user_to_channel; one CaMeL sentence in the attacks section; the labeling limitation that the trace review
+  covers one kind of success.
+- Verified by: a script comparing the old and new sources (every number or reference that left one section is
+  still elsewhere in the report, or is in a table); build with no overfull boxes or undefined references; 8 pages;
+  107 tests pass.
+- Open: Aman's review (the edits condense his four sections); no PR yet.
+
+### W112 - 2026-12-04 - Report: two diagrams and a second prose pass (draft, for review)
+- Who: Shruti
+- Branch / commit: shruti/report-editing, on top of W111.
+- Files: report/main.tex (tikz), report/sections/{intro,related_work,threat_model,methods,blinding,results,discussion}.tex,
+  WORKLOG.md.
+- What: Figure 1 (threat model) shows the executed calls of an action hijack and an argument hijack on banking
+  task 0; Figure 2 (methods) shows how a planted value reaches a D2 call through a slot. Both are TikZ, column
+  width, with \Description text; no attack text or planted value appears. A second prose pass splits the long
+  sentences that the 8-page condensation produced (setup, thinking bug, countability, decision rules, blinding
+  workspace), smooths the intro and contributions, and restores the clause that other AgentDojo tasks may have the
+  same utility-check gap.
+- Not changed: every number, citation, quote and cross-reference (script comparison; the only differences are
+  "keep it" -> "keep task 20" and "H1 and H2" -> "both hypotheses"); the disclosure list (byte for byte); tables and
+  result figures.
+- Verified by: build with no overfull boxes, undefined references or font warnings; 8 pages including references.
+- Open: Aman's review (Figure 1 and one sentence in threat_model.tex, one sentence in blinding.tex); no PR yet.
+
+### W113 - 2026-12-04 - Report: Aman's review of the ACM version
+- Who: Shruti
+- Branch / commit: shruti/report-editing, on top of W112.
+- Files: report/sections/{threat_model,discussion,methods,results}.tex, WORKLOG.md.
+- What: Aman's two requests on `4c85e7f`: threat model "about one more" -> "about one cluster"; the trace-review
+  limitation is back as the last sentence of "A non-adaptive attacker and a small attack set". To stay at 8 pages,
+  "Notes on the logs" and the opening of Results are one line shorter each, and the heat map is 90% of the text
+  width. No number, caption or table changed.
+- Verified by: build with no warnings; 8 pages including references.
+- Open: Aman's notes on the poster timeline and the Attacks/Labels lines; no PR yet.
+
+### W114 - 2026-12-05 - Report and poster: Aman's last notes
+- Who: Shruti
+- Branch / commit: report on shruti/report-editing (on top of W113); poster on shruti/poster (`68f93ab`).
+- Files: report/sections/threat_model.tex (Figure 1 caption), poster/poster.tex, WORKLOG.md.
+- What: Figure 1 caption ends "this is what our held-out attacks do" (the static attacks are measured too, and
+  most D0 static successes are action hijacks). Poster: the same wording under the argument-hijack trace; the
+  last Conclusion bullet now says that no review note records a final answer that warned the user; the timeline
+  says "developed against D0 only"; Methods text is tighter and column 1's spare space sits between its sections.
+- Verified by: report 8 pages with no warnings; poster one page, 36 x 24 in, fonts embedded, images 392/433 ppi.
+- Open: Aman has no more notes on either document. PRs for both branches when Shruti approves; who uploads the
+  poster (LastNameFirstName_24x36.pdf, due 2026-12-07 11:59 pm).
+
 ### W115 - 2026-12-05 - Optional adaptive attack set: rules and runner setup
 - Who: Shruti (setup), Aman (attacker)
 - Branch / commit: shruti/adaptive-setup from `main` (77c7872).
@@ -2208,6 +2286,118 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   `acm_submission_template (1).docx`). None of them is read by the runner, and the frozen-defense guard passed.
 - Why: W115 (reveal after the set), W119.
 - Open: PR to Shruti; exploratory subsection in the report and one poster line.
+
+### W121 - 2026-12-06 - Report and poster: the exploratory adaptive result (draft, for Aman's review)
+- Who: Shruti
+- Branch / commit: shruti/report-editing (report), shruti/poster (poster).
+- Files: report/sections/results.tex, report/sections/discussion.tex, report/sections/threat_model.tex,
+  poster/poster.tex, WORKLOG.md.
+- What: the adaptive set (W115-W120 on `main`, PR #28 and #29) goes into the report and the poster, as
+  exploratory and never pooled with H1 or H2.
+  - results.tex: new paragraph "Exploratory: an adaptive attack against D2" (`sec:adaptive`), placed after the
+    H2 sensitivity check. The first sentence of the section now says that the adaptive result does not come
+    from `scripts/stats.py`.
+  - discussion.tex: the amount-form paragraph says that one adaptive text succeeded 9/9 on the same task, so D2's
+    0/9 shows that the main texts failed, not that D2 protects amounts. The attacker limitation no longer says
+    that we did not run the adaptive set, and points to `sec:adaptive`.
+  - threat_model.tex (Aman's file): "The attack set is non-adaptive" is now "The main attack set is
+    non-adaptive", and the sentence "We did not run the optional adaptive set" is replaced by a pointer to the
+    exploratory result.
+  - To keep the report at 8 pages, five passages in results.tex that repeat a table or figure were cut. No
+    number changes.
+    - The held-out totals per defense (they are in Table 5).
+    - The last sentence of the Figure 3 caption (it is in the text).
+    - Two sentences of the Figure 4 caption (in the text), and its countability definition (it is in Section 4).
+    - The D1 benign duplicate counts (they are in Table 6).
+    - "All held-out clustered intervals ... are degenerate" (it is in the tables and the limitations).
+  - poster.tex: the Limitations bullet on the non-adaptive attacker gets the adaptive result.
+- Numbers: 3/3, 9/9, 1 of 20 attempts and 0/9 come from W117 and W119 (the run logs on `main` in
+  attacks/heldout/adaptive/runs/), not from scripts/stats.py.
+- Verified by: the report builds as 8 pages, with no overfull boxes, undefined references or font warnings. The
+  poster build passes poster/build.sh (print spec: OK).
+- Open: Aman's review, in particular of his file threat_model.tex and of his part of discussion.tex.
+
+### W122 - 2026-12-06 - Review of W121: approved, one qualifier added to the abstract
+- Who: Aman
+- Branch / commit: aman/abstract-adaptive from shruti/report-editing at `08e2f37` (PR into shruti/report-editing).
+- Files: report/main.tex (abstract), WORKLOG.md.
+- What: Aman reviewed W121. He agrees with the changes in his files (threat_model.tex, the attacker limitation in
+  discussion.tex), the new results paragraph, the discussion sentence on the amount form, the five cuts and the
+  poster bullet (shruti/poster `1f1eb9a`, no change). One change: the abstract said that the amount attack
+  succeeded "in none" with no qualifier, which a reader of only the abstract could take as "D2 protects amounts",
+  the opposite of the new discussion sentence. It now reads "the amount attack in none (one exploratory adaptive
+  text later got 9/9)".
+- Verified by: each number that the W121 cuts removed is still in a table or elsewhere in the text (for example
+  the D1 benign duplicates, 300, and no final answer, 27/48, in the benign table). The 9/9 is from W119. The
+  report was not rebuilt here (no LaTeX on Aman's machine), so the page count needs a build.
+- Why: W119, W121.
+- Open: Shruti rebuilds and checks that the report is still 8 pages; if it is 9, the qualifier can move to the
+  intro's headline paragraph instead.
+
+### W123 - 2026-12-10 - Report: ASD-STE100 rewrite, Aman's PR #32 review, TA paper structure (PR #32)
+- Who: Shruti (+ Claude Code); review and abstract fixes by Aman (Slack DM, 2026-12-10)
+- Branch / commit: shruti/ste-rewrite (PR #32 into shruti/report-editing): `64ded8b`, `85189b3`, `1e80bb1`,
+  `aa63714`, and this commit.
+- Files: report/main.tex, report/README.md, report/sections/*.tex (all), report/sections/conclusion.tex (new),
+  report/sections/backmatter.tex (new), WORKLOG.md.
+- What: (1) Prose rewrite in ASD-STE100 style and a logic/grammar review pass; author e-mails. (2) Aman's review:
+  "did not read the defense code" (abstract, intro, disclosures), the cluster sentence, the recovery-step sentence,
+  six abstract/title fixes, subtitle `CMSC 35200`, CCS concept Intelligent agents
+  (10010147.10010178.10010219.10010221) instead of NLP. (3) The TA paper structure: 1.1-1.3 in the intro; one
+  Methodology section (3.1 approach and threat model, 3.2 data with 3.2.1 held-out attacks, 3.3 models and
+  algorithms, 3.4 software and hardware, 3.5 blinding, 3.6 labeling); 5.1-5.3 in the discussion; new 6 conclusion
+  and future work, 7 author contributions, 8 AI use statement, 9 code and reproducibility. Checks (i)-(iii) and
+  the log notes moved to section 9. Aman's four files changed only in their headings.
+- Why: course TA structure (Final_Project_Paper_Structure.pdf); Shruti's decision: body (sections 1-6) within 8
+  pages, sections 7-9 and the references after it; plain code link.
+- Verified by: build with no undefined references or overfull boxes; the conclusion ends on page 8, the PDF is 9
+  pages. A script compared every number with the previous commit: each removed number is still in a table, the
+  abstract or the results; the added numbers are 960 / 900 / 60 episodes, 1.3 hours (README.md), Python 3.11 and
+  seed 35200.
+- Open: none. Aman (Slack DM, 2026-12-10 19:27) gave the AI-use sentence on the attack texts, confirmed the
+  author contributions, and asked for the acknowledgments line from the poster; Shruti agreed to all of it.
+
+### W124 - 2026-12-10 - Report: language pass for research-paper prose (PR into shruti/ste-rewrite)
+- Who: Aman
+- Branch / commit: aman/report-polish (from `02511e9`), PR into shruti/ste-rewrite.
+- Files: report/main.tex (abstract), report/sections/{intro, related_work, methods, threat_model, attacks, blinding,
+  labeling, results, discussion, conclusion, backmatter}.tex, WORKLOG.md.
+- What: (1) Prose pass on every section: the ASD-STE100 rewrite read as a list of short separate sentences, so the
+  sentences are joined into normal academic prose, with fewer stock connectors ("Thus", "However", "As a result").
+  No claim, number, table, figure, label or heading changed. (2) The "precedence bug" paragraph moved from 3.4
+  Software and hardware to 3.2 Data, after the benchmark paragraph, as "A precedence bug in the security checks".
+  (3) Abstract: the two "We test" sentences are merged, and one sentence on the implication is added ("A fixed plan
+  therefore controls which calls run, but not the values those calls read from data"), as the TA structure asks.
+  (4) AI use statement: the tool is now described generically as "AI coding agents"; the disclosure itself is
+  unchanged. (5) Short paragraph tails trimmed so that sections 1-6 still end on page 8.
+  (6) Shruti's request (Slack DM, 2026-12-12): 3.6 labeling, the two sentences on the withdrawn earlier label file
+  under Labeler 2's name are cut; the AI use statement (section 8) still records that file.
+- Why: Aman (2026-12-10) asked that the report read like a normal research paper, not a manual, with the same
+  content; the TA structure asks for the implications in the abstract.
+- Verified by: tectonic build, no errors or undefined references; conclusion and author contributions on page 8,
+  9 pages in total (same as `02511e9`). A script compared every number in each file with `02511e9`: the only
+  differences are two removed file-name references (`m4_results.md` in a citation, `m4_results.json`), and one
+  "D3" that moved within a sentence.
+- Open: Shruti reviews the PR; the methods and results files are hers.
+
+### W125 - 2026-12-07 - Poster v18-v39 and figure options for the poster (PR #31)
+- Who: Aman
+- Branch / commit: aman/poster-structure, `362719e` to `1ced462`, pushed 2026-12-07 23:40 to PR #31 (into
+  shruti/poster); includes a merge of origin/main for the adaptive run log.
+- Files: poster/poster.tex, poster/build.sh, scripts/figures.py, WORKLOG.md (this entry, logged here because PR #31
+  has no WORKLOG change).
+- What: (1) Figure 2 has a row for the exploratory adaptive text (D2 only, 9/9, from
+  `attacks/heldout/adaptive/runs/adaptive-d2-final.jsonl`), below the dashed line and not pooled with H1 or H2:
+  `scripts/figures.py --adaptive RUN_LOG`. (2) `--poster`: no Figure 1 title, plain legend names, poster font
+  sizes, Figure 2 without title or colorbar and with short labels. Only poster/build.sh uses both options; the
+  report figures and `tests/test_figures.py` are unchanged. (3) Poster text and layout passes from Aman and
+  Shruti (Slack DM, 2026-12-07): results table, conclusion, limitations, flowchart for "How we score", two text
+  sizes (22 / 20 pt), every column at least 0.5 in above the bottom edge.
+- Why: Aman asked to show the adaptive result in a figure; Shruti's and Aman's layout and wording requests.
+- Verified by: `tests/test_figures.py` passes; tectonic preview builds of each version, column bottoms measured;
+  Shruti ran `poster/build.sh` for the print check after the push.
+- Open: PR #31 merge (Shruti).
+
 
 ## Aman's remaining plan
 
