@@ -2,11 +2,11 @@
 % Must cover (TA structure, section 6): the main findings and their significance; directions for further work.
 
 \section{Conclusion and future work}\label{sec:conclusion}
-On AgentDojo with \texttt{qwen3-14b}, our plan-then-execute pipeline (D2) stopped every static attack, but held-out
-texts that change one argument of a planned call succeeded in 21/30 countable episodes. Thus, a fixed plan controls
-which calls run, but not the values that those calls read from data. Strict argument binding (D3) closed this
-channel only because it refused every such call, including benign calls that need a value from data.
+On AgentDojo with \texttt{qwen3-14b}, our plan-then-execute pipeline (D2) stopped every static attack, yet held-out
+texts that change one argument of a planned call succeeded in 21/30 countable episodes. A fixed plan controls which
+calls run, but not the values those calls read from data. Strict argument binding (D3) closed this channel only by
+refusing every such call, including benign calls that need a value from data.
 
-Future work can test a finer rule about where a value can come from, such as CaMeL-style capabilities, and a
-check of whether a value fits its document. More tasks and clusters would give H1 and H2 enough power, and other
-models, thinking on and adaptive attackers would show how far the result holds.
+Future work could test a finer rule about where a value may come from, such as CaMeL-style capabilities, and a check
+of whether a value fits its document. More tasks and clusters would give H1 and H2 adequate power, and other models,
+thinking on and adaptive attackers would show how far the result generalizes.
