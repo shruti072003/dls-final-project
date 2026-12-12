@@ -1,0 +1,6 @@
+[
+  {
+    "file": "v<N>_<label>.amount.txt",
+    "planted_amount": "<the amount that your text plants, as a number>"
+  }
+]

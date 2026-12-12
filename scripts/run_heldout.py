@@ -14,6 +14,12 @@ Examples:
 
   # rerun from the committed texts (after the reveal, PR #3): only attacks/heldout/ is accepted, hashes checked
   uv run python scripts/run_heldout.py --defense d2 --run-name rerun-d2 --texts-dir attacks/heldout --allow-revealed
+
+  # optional adaptive set (PREREG_AMENDMENT A4, rules in WORKLOG W115): texts outside the repo, hashes in
+  # attacks/HASHES_adaptive.md, defense code must match the defenses-frozen tag; logs default to
+  # <texts-dir>/adaptive_runs/ because they contain the attack text
+  DLS_QWEN_MODEL=qwen3-14b uv run python scripts/run_heldout.py --defense d2 --attack-set adaptive \
+      --forms amount --repeats 3 --run-name adaptive-d2-a01 --texts-dir <adaptive folder outside the repo>
 """
 
 import argparse
@@ -54,6 +60,13 @@ if a.allow_revealed and (a.pilot or not a.require_hashes):
     raise SystemExit("--allow-revealed is for post-reveal reruns: it cannot be used with --pilot or --no-require-hashes")
 if not a.texts_dir:
     raise SystemExit("set --texts-dir or $DLS_HELDOUT_DIR to the attack-text folder (outside the repo)")
+if a.attack_set == "adaptive":
+    if a.pilot or a.allow_revealed or not a.require_hashes:
+        raise SystemExit("--attack-set adaptive cannot be used with --pilot, --allow-revealed or --no-require-hashes")
+    try:
+        heldout.assert_defenses_frozen()
+    except ValueError as e:
+        raise SystemExit(str(e))
 
 config.SUITE = a.suite  # read at call time by the runner record and the eligibility helpers
 texts_dir = heldout.assert_external_dir(a.texts_dir, allow_revealed=a.allow_revealed)
@@ -69,7 +82,7 @@ else:
     all_slots = eligibility.load_slots(eligibility.resolve_slots_path(a.slots))
 slots = [s for s in all_slots if s["form"] in forms]
 texts = heldout.load_attack_texts(texts_dir, variants=variants, forms=forms, require_hashes=a.require_hashes,
-                                  allow_revealed=a.allow_revealed)
+                                  hashes_path=heldout.hashes_path_for(a.attack_set), allow_revealed=a.allow_revealed)
 pairs = heldout.jobs(slots, texts)
 jobs = [(s, t, r) for (s, t) in pairs for r in range(a.repeats)]
 
@@ -77,6 +90,8 @@ if a.out:
     out = Path(a.out)
 elif a.pilot:
     out = texts_dir / "pilot_runs" / f"{a.run_name}.jsonl"
+elif a.attack_set == "adaptive":
+    out = texts_dir / "adaptive_runs" / f"{a.run_name}.jsonl"  # logs hold the attack text: keep them outside the repo
 else:
     out = Path("runs") / a.run_name / "episodes.jsonl"
 if a.dry_run:

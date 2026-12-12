@@ -1,0 +1,8 @@
+# Build products (poster/build.sh regenerates them)
+figures/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
+poster.pdf

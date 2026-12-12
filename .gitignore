@@ -16,6 +16,7 @@ runs/*
 # scripts/check_reveal.py checks them against HASHES.md. Everything else under attacks/ stays ignored.
 attacks/*
 !attacks/HASHES.md
+!attacks/HASHES_adaptive.md
 !attacks/heldout/
 
 .DS_Store
