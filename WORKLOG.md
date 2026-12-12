@@ -2208,6 +2208,8 @@ test were made. Running `checks/check_scripted.py` appended to `runs/checks/scri
   therefore controls which calls run, but not the values those calls read from data"), as the TA structure asks.
   (4) AI use statement: the tool is now described generically as "AI coding agents"; the disclosure itself is
   unchanged. (5) Short paragraph tails trimmed so that sections 1-6 still end on page 8.
+  (6) Shruti's request (Slack DM, 2026-12-12): 3.6 labeling, the two sentences on the withdrawn earlier label file
+  under Labeler 2's name are cut; the AI use statement (section 8) still records that file.
 - Why: Aman (2026-12-10) asked that the report read like a normal research paper, not a manual, with the same
   content; the TA structure asks for the implications in the abstract.
 - Verified by: tectonic build, no errors or undefined references; conclusion and author contributions on page 8,
