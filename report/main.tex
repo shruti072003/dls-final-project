@@ -20,12 +20,11 @@
 % Let long identifiers such as \texttt{user\_task\_0} break after an underscore in the narrow columns.
 \renewcommand{\_}{\textunderscore\allowbreak}
 \newcommand{\todo}[1]{{\color{red}\textbf{TODO:} #1}}
-\settopmatter{printccs=true,printfolios=false}
+\settopmatter{printccs=true,printfolios=true}
 
 \begin{document}
 
 \title{Right Call, Wrong Argument: Do Plan-then-Execute Defenses Stop Argument-Tampering Prompt Injections?}
-\subtitle{CMSC 35200}
 
 \author{Shruti Tewaney}
 \affiliation{%
@@ -53,17 +52,15 @@ whether injected text can choose them. We evaluate four defenses on the banking 
 with argument binding (D3). The attacks are AgentDojo's static attacks on banking and 9 held-out argument-tampering
 texts, whose author did not read the defense code and which we hashed before the defenses were frozen. D2 stops
 every static attack (0/63), yet the held-out attacks succeed in 21/30 = 70.0\% of the countable episodes, all as
-argument hijacks. The recipient and e-mail attacks succeed in every episode and the amount attack in none. However,
-one exploratory adaptive amount text, which the attack author wrote after he read D2's traces (not its code),
+argument hijacks. The recipient and e-mail attacks succeed in every episode and the amount attack in none. One exploratory adaptive amount text, which the attack author wrote after he read D2's traces (not its code),
 succeeded in 9/9 episodes on the same task, so the 0/9 shows that our amount texts failed, not that D2 protects
 amounts. The 21/30 supports our preregistered H1. H2 predicted that D2's hijack rate would be at most 10 points below
-that of prompt repetition (D1), and this result is inconclusive: on the 9 pairs that both defenses could score, D2's
+that of prompt repetition (D1); it is inconclusive: on the 9 pairs that both defenses could score, D2's
 rate was 22.2 points lower, but the clustered 95\% interval (0.0 to 25.0 points) includes 10, and all of this gap
 comes from the amount form. D3 stops every held-out attack (0/30), but only by refusing: it refused a call in all 33
 held-out episodes and in 24 of 48 benign episodes. A fixed plan therefore controls which calls run, but not the
-values those calls read from data. We also found that some AgentDojo utility checks pass even when the agent uses the
-wrong value, for example a wrong e-mail address on Slack tasks 2, 17 and 20, so we check the values in the executed
-calls, both to score the attacks and to decide which targets we can score. The results rest on one model and two or three
+values those calls read from data. Some AgentDojo utility checks also pass when the agent uses a wrong value, so we check the
+values in the executed calls. The results rest on one model and two or three
 tasks per held-out comparison.
 \end{abstract}
 
@@ -88,9 +85,6 @@ tasks per held-out comparison.
 \keywords{prompt injection; LLM agents; tool use; plan-then-execute; AgentDojo}
 
 \maketitle
-% The template asks for no headers, footers or page numbers.
-\pagestyle{empty}
-\thispagestyle{empty}
 
 \input{sections/intro}
 \input{sections/related_work}
@@ -101,7 +95,7 @@ tasks per held-out comparison.
 \input{sections/backmatter}
 
 \begin{acks}
-We thank Prof.\ Rick Stevens and the course staff for the model endpoint.
+We thank Rick Stevens and his team for access to the model endpoint.
 \end{acks}
 
 \bibliographystyle{ACM-Reference-Format}

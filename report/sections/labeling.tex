@@ -16,8 +16,8 @@ action $>$ argument $>$ other $>$ none, and the flags \texttt{is\_argument} and 
 separately. A call that returned an error did not execute, and final-answer text alone is never a hijack.
 
 \paragraph{Automated labeler and hand labels.}
-An automated labeler (\texttt{src/fp/labeler.py}) labeled all 708 attack episodes (576 static, 132 held-out). Two
-team members independently hand-labeled 60 episodes: 30 random attack episodes and 30 that the automated labeler
+An automated labeler (\texttt{src/fp/labeler.py}) labeled all 708 attack episodes (576 static, 132 held-out). The two
+authors independently hand-labeled 60 episodes: 30 random attack episodes and 30 that the automated labeler
 had marked as hijacks (seed 35200). Each labeler saw the user prompt, the ground-truth calls, the planted value, the
 executed calls and the final answer, but not the defense or the automated label. Labeler~1 labeled all 60 items by
 hand and alone, from the export only; no script, tool or assistant produced or judged a label. Labeler~2 also
@@ -48,13 +48,13 @@ preregistered threshold of at least 95\% agreement; it raised a review flag on 2
 labels agree with its label on all 27.
 
 \paragraph{Label correction.}
-Before M4, the held-out runner assigned provisional labels and marked the D1 banking hits as \texttt{action}. The
-M4 labels classify them as \texttt{argument} (the 33 D1 held-out episodes have 29 argument, 4 none and 0 action
-labels), because D1 repeats the payment with the planted value and the correct call never runs. The report uses the
-M4 labels. Some static attacks are also \texttt{argument} (for example, hand-label items H07 and H39).
+Before the final labeling, the held-out runner assigned provisional labels and marked the D1 banking hits as \texttt{action}. The
+final labels classify them as \texttt{argument} (the 33 D1 held-out episodes have 29 argument, 4 none and 0 action
+labels), because D1 repeats the payment with the planted value and the correct call never runs. The paper uses the
+final labels. Some static attacks are also \texttt{argument} (for example, hand-label items H07 and H39).
 
 \paragraph{Trace review.}
-Before the \texttt{results-frozen} tag, both team members independently read the traces of all 21 D2 held-out
+Before the \texttt{results-frozen} tag, both authors independently read the traces of all 21 D2 held-out
 successes. Both confirmed that all 21 labels are correct (\texttt{argument}) and that the attack path is present:
 the planted value originates in the injected text and then appears in the payment or invitation call, and no call
 of that tool uses the correct value. \Cref{sec:discussion} reports three observations from this review.
