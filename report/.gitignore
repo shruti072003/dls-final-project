@@ -8,3 +8,6 @@
 *.out
 *.synctex.gz
 main.pdf
+arxiv_build/
+arxiv_build.tar.gz
+arxiv_preview.pdf
